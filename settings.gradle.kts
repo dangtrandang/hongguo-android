@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "HongguoAndroid"
 include(":app")
+include(":subengine")
