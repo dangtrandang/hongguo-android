@@ -1,7 +1,9 @@
 package com.hongguo.android.subtitle
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,15 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,25 +40,31 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.hongguo.subengine.pipeline.EpisodeSubtitleSnapshot
 import com.hongguo.subengine.pipeline.PipelineState
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /**
  * In-player Vietnamese subtitle overlay synchronized directly to [ExoPlayer.getCurrentPosition].
  *
- * - Never uses SYSTEM_ALERT_WINDOW.
+ * - Supports direct vertical drag right on the subtitle box to position it over Chinese hardsubs.
+ * - Leaves the rest of the video surface untouched so player tap/double-tap/seek gestures still work.
  * - Updates immediately on seek via [Player.Listener.onPositionDiscontinuity] and polls at 80ms.
- * - Renders a semi-transparent dark backdrop strip positioned over the Chinese hardsub region.
  */
 @Composable
 internal fun VietnameseSubtitleOverlay(
     player: ExoPlayer,
     snapshot: EpisodeSubtitleSnapshot,
     settings: SubtitleSettings,
+    onBottomOffsetCommit: (Float) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (!settings.enabled) return
 
     var positionMs by remember(player) { mutableLongStateOf(player.currentPosition.coerceAtLeast(0L)) }
+    var dragging by remember { mutableStateOf(false) }
+    var liveBottomOffset by remember(settings.bottomOffsetPercent) {
+        mutableFloatStateOf(settings.bottomOffsetPercent.coerceIn(0.01f, 0.75f))
+    }
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
@@ -80,7 +92,9 @@ internal fun VietnameseSubtitleOverlay(
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val bottomPad = maxHeight * settings.bottomOffsetPercent.coerceIn(0f, 0.40f)
+        val density = LocalDensity.current
+        val maxHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
+        val bottomPad = maxHeight * liveBottomOffset.coerceIn(0.01f, 0.75f)
         val activeCues = remember(snapshot.track, positionMs) {
             snapshot.track?.activeSegmentsAt(positionMs)
                 ?.mapNotNull { it.translatedText?.takeIf(String::isNotBlank) }
@@ -102,11 +116,39 @@ internal fun VietnameseSubtitleOverlay(
                     onClick = onOpenSettings,
                 )
             } else if (activeCues.isNotEmpty()) {
+                if (dragging) {
+                    StatusChip(text = "Kéo để đặt vị trí sub · ${(liveBottomOffset * 100).roundToInt()}%")
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(Color.Black.copy(alpha = settings.backdropAlpha))
+                        .then(
+                            if (dragging) {
+                                Modifier.border(1.5.dp, Color(0xFFF08058), RoundedCornerShape(8.dp))
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .pointerInput(maxHeightPx) {
+                            detectDragGestures(
+                                onDragStart = { dragging = true },
+                                onDragEnd = {
+                                    dragging = false
+                                    onBottomOffsetCommit(liveBottomOffset)
+                                },
+                                onDragCancel = {
+                                    dragging = false
+                                    onBottomOffsetCommit(liveBottomOffset)
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    val deltaPercent = -dragAmount.y / maxHeightPx
+                                    liveBottomOffset = (liveBottomOffset + deltaPercent).coerceIn(0.01f, 0.75f)
+                                },
+                            )
+                        }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {

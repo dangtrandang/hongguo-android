@@ -42,6 +42,7 @@ internal class SubtitleController private constructor(
     private val audioTempDir = File(appContext.cacheDir, "subengine_audio_tmp")
     private val repository = DefaultSubtitleRepository(LocalFileSubtitleCache(cacheRoot))
     private val audioExtractor = AndroidAudioExtractor(tempDir = audioTempDir)
+    private val metadataTranslator = DramaMetadataTranslator(File(cacheRoot, "metadata_vi"), scope)
     private val seriesMetadata = ConcurrentHashMap<String, SeriesContext>()
 
     private val pipelineLock = Any()
@@ -63,6 +64,19 @@ internal class SubtitleController private constructor(
     fun observeEpisode(seriesId: String, episodeId: String): StateFlow<EpisodeSubtitleSnapshot> {
         val activePipeline = getOrBuildPipeline(settings.value) ?: return fallbackIdleFlow
         return activePipeline.observe(seriesId, episodeId)
+    }
+
+    fun observeMetadata(seriesId: String): StateFlow<TranslatedDramaMetadata> =
+        metadataTranslator.observe(seriesId)
+
+    fun translateMetadataIfNeeded(seriesId: String, title: String, summary: String) {
+        val current = settings.value
+        if (!current.translateMetadataEnabled || !current.isLlmConfigured) return
+        metadataTranslator.translateIfNeeded(seriesId, title, summary, current)
+    }
+
+    fun setTranslateMetadataEnabled(enabled: Boolean) {
+        settingsStore.update { it.copy(translateMetadataEnabled = enabled) }
     }
 
     fun requestActiveEpisode(seriesId: String, video: PreparedVideo) {

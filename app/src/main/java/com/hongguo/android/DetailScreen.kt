@@ -1,6 +1,10 @@
 package com.hongguo.android
 
 import android.os.Build
+import android.widget.Toast
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hongguo.android.subtitle.MetadataTranslationStatus
+import com.hongguo.android.subtitle.SubtitleController
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -123,6 +127,23 @@ private fun CinemaDetailContent(
     }
     val coverUrl = detail?.cover?.takeIf { it.isNotBlank() } ?: card.cover
     val title = detail?.title?.takeIf { it.isNotBlank() } ?: card.title
+    val rawSummary = detail?.summary?.takeIf { it.isNotBlank() } ?: card.summary
+    val detailContext = LocalContext.current
+    val subtitleController = remember(detailContext) { SubtitleController.getInstance(detailContext) }
+    val subtitleSettings by subtitleController.settings.collectAsStateWithLifecycle()
+    val translatedMeta by remember(card.id) {
+        subtitleController.observeMetadata(card.id)
+    }.collectAsStateWithLifecycle()
+    LaunchedEffect(card.id, title, rawSummary, subtitleSettings.translateMetadataEnabled, subtitleSettings.pipelineFingerprint()) {
+        if (subtitleSettings.translateMetadataEnabled) {
+            subtitleController.translateMetadataIfNeeded(card.id, title, rawSummary)
+        }
+    }
+    val displayTitle = if (subtitleSettings.translateMetadataEnabled && !translatedMeta.titleVi.isNullOrBlank()) {
+        translatedMeta.titleVi!!
+    } else {
+        title
+    }
     val totalEpisodes = detail?.episodes?.size ?: card.episodeCount
     val favorite = state.chaseFavorites.any { it.entry.card.id == card.id }
 
@@ -293,7 +314,7 @@ private fun CinemaDetailContent(
                                     verticalArrangement = Arrangement.spacedBy(5.dp),
                                 ) {
                                     Text(
-                                        text = title,
+                                        text = displayTitle,
                                         color = Ink,
                                         fontSize = 19.sp,
                                         lineHeight = 25.sp,
@@ -301,6 +322,45 @@ private fun CinemaDetailContent(
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        val metaOn = subtitleSettings.translateMetadataEnabled
+                                        val chipText = when {
+                                            !metaOn -> "Dịch Việt: Tắt"
+                                            translatedMeta.status == MetadataTranslationStatus.TRANSLATING -> "Đang dịch..."
+                                            translatedMeta.status == MetadataTranslationStatus.FAILED -> "Lỗi dịch · Thử lại"
+                                            else -> "Dịch Việt: Bật"
+                                        }
+                                        Text(
+                                            text = chipText,
+                                            color = if (metaOn) AccentInk else Muted,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(
+                                                    if (metaOn) AccentInk.copy(alpha = 0.14f) else Ink.copy(alpha = 0.08f),
+                                                )
+                                                .clickable {
+                                                    if (!metaOn && !subtitleSettings.isLlmConfigured) {
+                                                        Toast.makeText(
+                                                            detailContext,
+                                                            "Hãy nhập LLM API Key trong Phụ đề Việt (AI) ở màn hình phát",
+                                                            Toast.LENGTH_SHORT,
+                                                        ).show()
+                                                        return@clickable
+                                                    }
+                                                    if (metaOn && translatedMeta.status == MetadataTranslationStatus.FAILED) {
+                                                        subtitleController.translateMetadataIfNeeded(card.id, title, rawSummary)
+                                                    } else {
+                                                        subtitleController.setTranslateMetadataEnabled(!metaOn)
+                                                    }
+                                                }
+                                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                                        )
+                                    }
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -357,9 +417,14 @@ private fun CinemaDetailContent(
 
                 if (detail != null) {
                     if (detail.summary.isNotBlank()) {
+                        val displaySummary = if (subtitleSettings.translateMetadataEnabled && !translatedMeta.summaryVi.isNullOrBlank()) {
+                            translatedMeta.summaryVi!!
+                        } else {
+                            detail.summary
+                        }
                         item(key = "summary") {
                             DetailSummary(
-                                detail.summary, summaryExpanded, { summaryExpanded = !summaryExpanded },
+                                displaySummary, summaryExpanded, { summaryExpanded = !summaryExpanded },
                                 modifier = Modifier.padding(horizontal = 16.dp),
                             )
                         }

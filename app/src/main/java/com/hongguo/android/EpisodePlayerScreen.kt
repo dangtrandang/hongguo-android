@@ -136,8 +136,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongguo.account.AccountSessionStatus
 import com.hongguo.android.danmaku.DanmakuOverlay
 import com.hongguo.android.danmaku.DanmakuPrefs
+import com.hongguo.android.subtitle.MetadataTranslationStatus
 import com.hongguo.android.subtitle.SubtitleController
 import com.hongguo.android.subtitle.SubtitleSettingsSheetContent
+import com.hongguo.android.subtitle.TranslatedDramaMetadata
 import com.hongguo.android.subtitle.VietnameseSubtitleOverlay
 import androidx.media3.common.Player
 import android.widget.Toast
@@ -334,8 +336,21 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
     val subtitleSnapshot by remember(detail.id, selectedEpisodeId, subtitleSettings.pipelineFingerprint()) {
         subtitleController.observeEpisode(detail.id, selectedEpisodeId)
     }.collectAsStateWithLifecycle()
+    val translatedMeta by remember(detail.id) {
+        subtitleController.observeMetadata(detail.id)
+    }.collectAsStateWithLifecycle()
     LaunchedEffect(detail.id, detail.title, detail.summary) {
         subtitleController.registerSeriesContext(detail.id, detail.title, detail.summary)
+    }
+    LaunchedEffect(detail.id, detail.title, detail.summary, subtitleSettings.translateMetadataEnabled, subtitleSettings.pipelineFingerprint()) {
+        if (subtitleSettings.translateMetadataEnabled) {
+            subtitleController.translateMetadataIfNeeded(detail.id, detail.title, detail.summary)
+        }
+    }
+    val displayDramaTitle = if (subtitleSettings.translateMetadataEnabled && !translatedMeta.titleVi.isNullOrBlank()) {
+        translatedMeta.titleVi!!
+    } else {
+        detail.title
     }
     LaunchedEffect(activeVideo?.requestId, subtitleSettings.enabled, subtitleSettings.pipelineFingerprint()) {
         val currentVideo = activeVideo ?: return@LaunchedEffect
@@ -762,14 +777,6 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                             }
                         }
                     }
-                    if (!inPip && !showComments) {
-                        VietnameseSubtitleOverlay(
-                            player = playback.player,
-                            snapshot = subtitleSnapshot,
-                            settings = subtitleSettings,
-                            onOpenSettings = { showViSubSettings = true },
-                        )
-                    }
                     // A tap toggles controls and a double tap toggles playback. Swipe sideways to seek
                     // when enabled. Once a long press starts, moving keeps the temporary speed until release.
                     if (showComments) {
@@ -800,6 +807,17 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                                 if (direction > 0) model.nextEpisode() else model.previousEpisode()
                             }
                         })
+                    if (!inPip && !showComments) {
+                        VietnameseSubtitleOverlay(
+                            player = playback.player,
+                            snapshot = subtitleSnapshot,
+                            settings = subtitleSettings,
+                            onBottomOffsetCommit = { pct ->
+                                subtitleController.updateSettings { it.copy(bottomOffsetPercent = pct) }
+                            },
+                            onOpenSettings = { showViSubSettings = true },
+                        )
+                    }
                 }
                 when {
                     // The small window shows only the picture, or a small spinner while the next one loads.
@@ -1029,7 +1047,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            detail.title,
+                            displayDramaTitle,
                             modifier = Modifier.weight(1f, fill = false),
                             color = Color.White,
                             fontSize = if (LocalConfiguration.current.screenWidthDp < 380) 15.sp else 16.sp,
@@ -1150,7 +1168,22 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
             }
         }
         PlayerSidePanel(visible = landscape && showInfo, onDismiss = { showInfo = false }, tag = "player_info_panel", fromStart = true) {
-            DramaInfo(detail, selected, Modifier.weight(1f), onEpisodes = { showInfo = false; showEpisodes = true })
+            DramaInfo(
+                detail = detail,
+                selected = selected,
+                modifier = Modifier.weight(1f),
+                translatedMeta = translatedMeta,
+                translateEnabled = subtitleSettings.translateMetadataEnabled,
+                onToggleTranslate = {
+                    if (!subtitleSettings.translateMetadataEnabled && !subtitleSettings.isLlmConfigured) {
+                        showInfo = false
+                        showViSubSettings = true
+                    } else {
+                        subtitleController.setTranslateMetadataEnabled(!subtitleSettings.translateMetadataEnabled)
+                    }
+                },
+                onEpisodes = { showInfo = false; showEpisodes = true },
+            )
         }
         // 弹幕设置：右侧面板不压暗画面，改参数时还能看清弹幕本身的变化。
         PlayerSidePanel(visible = landscape && showDanmaku, onDismiss = { showDanmaku = false },
@@ -1447,20 +1480,56 @@ private fun PlayerRailAction(text: String, icon: androidx.compose.ui.graphics.ve
 
 /** Full screen 剧集详情: cover, title, episode count and the story, with a way on to 选集. */
 @Composable
-private fun DramaInfo(detail: DramaDetail, selected: Int, modifier: Modifier = Modifier, onEpisodes: () -> Unit) {
+private fun DramaInfo(
+    detail: DramaDetail,
+    selected: Int,
+    modifier: Modifier = Modifier,
+    translatedMeta: TranslatedDramaMetadata? = null,
+    translateEnabled: Boolean = false,
+    onToggleTranslate: (() -> Unit)? = null,
+    onEpisodes: () -> Unit,
+) {
+    val shownTitle = if (translateEnabled && !translatedMeta?.titleVi.isNullOrBlank()) {
+        translatedMeta!!.titleVi!!
+    } else {
+        detail.title
+    }
+    val shownSummary = if (translateEnabled && !translatedMeta?.summaryVi.isNullOrBlank()) {
+        translatedMeta!!.summaryVi!!
+    } else {
+        detail.summary.ifBlank { "暂无简介" }
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Cover(detail.cover, detail.title, Modifier.width(84.dp).aspectRatio(DramaPosterRatio))
+        Cover(detail.cover, shownTitle, Modifier.width(84.dp).aspectRatio(DramaPosterRatio))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(detail.title, modifier = Modifier.testTag("player_info_title"), fontSize = 19.sp, lineHeight = 26.sp,
+            Text(shownTitle, modifier = Modifier.testTag("player_info_title"), fontSize = 19.sp, lineHeight = 26.sp,
                 fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Text("共 ${detail.episodes.size} 集 · 正在看第 ${detail.episodes[selected].index} 集",
                 color = Color.White.copy(alpha = .62f), fontSize = 13.sp)
+            if (onToggleTranslate != null) {
+                val label = when {
+                    !translateEnabled -> "Dịch Việt: Tắt"
+                    translatedMeta?.status == MetadataTranslationStatus.TRANSLATING -> "Đang dịch..."
+                    else -> "Dịch Việt: Bật"
+                }
+                Text(
+                    text = label,
+                    color = if (translateEnabled) Orange else Color.White.copy(alpha = 0.72f),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (translateEnabled) Orange.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.10f))
+                        .clickable(onClick = onToggleTranslate)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
         }
     }
     Spacer(Modifier.height(18.dp))
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("故事简介", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-        Text(detail.summary.ifBlank { "暂无简介" }, modifier = Modifier.testTag("player_info_summary"),
+        Text(shownSummary, modifier = Modifier.testTag("player_info_summary"),
             color = Color.White.copy(alpha = .72f), fontSize = 14.sp, lineHeight = 23.sp)
     }
     TextButton(onClick = onEpisodes, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("player_info_episodes")) {

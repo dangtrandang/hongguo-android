@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 internal data class SubtitleSettings(
     val enabled: Boolean = false,
+    val translateMetadataEnabled: Boolean = false,
     val asrProviderId: String = "groq",
     val asrBaseUrl: String = OpenAiCompatibleAsrEngine.GROQ_BASE_URL,
     val asrApiKey: String = "",
@@ -22,13 +23,14 @@ internal data class SubtitleSettings(
     val backdropAlpha: Float = 0.78f,
     val bottomOffsetPercent: Float = 0.08f,
 ) {
+    val isLlmConfigured: Boolean
+        get() = llmApiKey.isNotBlank() && llmBaseUrl.isNotBlank() && llmModel.isNotBlank()
+
     val isConfigured: Boolean
         get() = asrApiKey.isNotBlank() &&
             asrBaseUrl.isNotBlank() &&
             asrModel.isNotBlank() &&
-            llmApiKey.isNotBlank() &&
-            llmBaseUrl.isNotBlank() &&
-            llmModel.isNotBlank()
+            isLlmConfigured
 
     fun pipelineFingerprint(): String = listOf(
         asrProviderId,
@@ -60,6 +62,7 @@ internal class SubtitleSettingsStore(context: Context) {
             .getOrDefault(TranslationApiFormat.OPENAI_COMPATIBLE)
         return SubtitleSettings(
             enabled = prefs.getBoolean(KEY_ENABLED, false),
+            translateMetadataEnabled = prefs.getBoolean(KEY_TRANSLATE_METADATA, false),
             asrProviderId = prefs.getString(KEY_ASR_PROVIDER, "groq") ?: "groq",
             asrBaseUrl = prefs.getString(KEY_ASR_BASE_URL, OpenAiCompatibleAsrEngine.GROQ_BASE_URL)
                 ?: OpenAiCompatibleAsrEngine.GROQ_BASE_URL,
@@ -74,13 +77,14 @@ internal class SubtitleSettingsStore(context: Context) {
             llmModel = prefs.getString(KEY_LLM_MODEL, "gpt-4o-mini") ?: "gpt-4o-mini",
             fontSizeSp = prefs.getFloat(KEY_FONT_SIZE, 16f).coerceIn(12f, 26f),
             backdropAlpha = prefs.getFloat(KEY_BACKDROP_ALPHA, 0.78f).coerceIn(0f, 1f),
-            bottomOffsetPercent = prefs.getFloat(KEY_BOTTOM_OFFSET, 0.08f).coerceIn(0f, 0.40f),
+            bottomOffsetPercent = prefs.getFloat(KEY_BOTTOM_OFFSET, 0.08f).coerceIn(0.01f, 0.75f),
         )
     }
 
     private fun save(value: SubtitleSettings) {
         prefs.edit()
             .putBoolean(KEY_ENABLED, value.enabled)
+            .putBoolean(KEY_TRANSLATE_METADATA, value.translateMetadataEnabled)
             .putString(KEY_ASR_PROVIDER, value.asrProviderId)
             .putString(KEY_ASR_BASE_URL, value.asrBaseUrl)
             .putString(KEY_ASR_API_KEY, value.asrApiKey)
@@ -99,6 +103,7 @@ internal class SubtitleSettingsStore(context: Context) {
     companion object {
         private const val PREFS_NAME = "hongguo_vi_sub_prefs"
         private const val KEY_ENABLED = "enabled"
+        private const val KEY_TRANSLATE_METADATA = "translate_metadata_enabled"
         private const val KEY_ASR_PROVIDER = "asr_provider"
         private const val KEY_ASR_BASE_URL = "asr_base_url"
         private const val KEY_ASR_API_KEY = "asr_api_key"

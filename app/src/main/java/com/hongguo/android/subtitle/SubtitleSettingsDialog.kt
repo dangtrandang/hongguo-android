@@ -53,6 +53,7 @@ internal fun SubtitleSettingsSheetContent(
     onDismiss: () -> Unit,
 ) {
     var enabled by remember(current) { mutableStateOf(current.enabled) }
+    var translateMetadata by remember(current) { mutableStateOf(current.translateMetadataEnabled) }
     var asrProvider by remember(current) { mutableStateOf(current.asrProviderId) }
     var asrBaseUrl by remember(current) { mutableStateOf(current.asrBaseUrl) }
     var asrApiKey by remember(current) { mutableStateOf(current.asrApiKey) }
@@ -231,8 +232,20 @@ internal fun SubtitleSettingsSheetContent(
             Text("Độ mờ nền che sub Trung: ${(backdropAlpha * 100).roundToInt()}%", color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp)
             Slider(value = backdropAlpha, onValueChange = { backdropAlpha = it }, valueRange = 0f..1f)
 
-            Text("Vị trí từ đáy: ${(bottomOffset * 100).roundToInt()}%", color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp)
-            Slider(value = bottomOffset, onValueChange = { bottomOffset = it }, valueRange = 0.02f..0.35f)
+            Text("Vị trí từ đáy: ${(bottomOffset * 100).roundToInt()}% (hoặc kéo trực tiếp khung sub)", color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp)
+            Slider(value = bottomOffset, onValueChange = { bottomOffset = it }, valueRange = 0.01f..0.75f)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Dịch tiêu đề & mô tả phim", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                Switch(
+                    checked = translateMetadata,
+                    onCheckedChange = { translateMetadata = it },
+                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = SubAccent),
+                )
+            }
         }
 
         Row(
@@ -243,6 +256,7 @@ internal fun SubtitleSettingsSheetContent(
                 onClick = {
                     val updated = SubtitleSettings(
                         enabled = true,
+                        translateMetadataEnabled = translateMetadata,
                         asrProviderId = asrProvider,
                         asrBaseUrl = asrBaseUrl,
                         asrApiKey = asrApiKey,
@@ -268,6 +282,7 @@ internal fun SubtitleSettingsSheetContent(
                 onClick = {
                     val updated = SubtitleSettings(
                         enabled = enabled,
+                        translateMetadataEnabled = translateMetadata,
                         asrProviderId = asrProvider,
                         asrBaseUrl = asrBaseUrl,
                         asrApiKey = asrApiKey,
