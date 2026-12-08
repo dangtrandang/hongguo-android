@@ -136,6 +136,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hongguo.account.AccountSessionStatus
 import com.hongguo.android.danmaku.DanmakuOverlay
 import com.hongguo.android.danmaku.DanmakuPrefs
+import com.hongguo.android.subtitle.SubtitleController
+import com.hongguo.android.subtitle.SubtitleSettingsSheetContent
+import com.hongguo.android.subtitle.VietnameseSubtitleOverlay
 import androidx.media3.common.Player
 import android.widget.Toast
 import kotlinx.coroutines.delay
@@ -266,6 +269,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
     var showDanmaku by rememberSaveable(detail.id) { mutableStateOf(false) }
     var showComments by rememberSaveable(detail.id) { mutableStateOf(false) }
     var showMore by rememberSaveable(detail.id) { mutableStateOf(false) }
+    var showViSubSettings by rememberSaveable(detail.id) { mutableStateOf(false) }
     var moreSubview by rememberSaveable(detail.id) { mutableStateOf(PlayerMoreSubview.MAIN) }
     var doubleSpeedHeld by remember(state.video?.requestId) { mutableStateOf(false) }
     var seeking by remember(state.video?.requestId) { mutableStateOf(false) }
@@ -324,8 +328,23 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
     val selectedEpisodeId = detail.episodes[selected].id
     val selectedPageSettled = animatingSync == null && (state.lastTransitionAutomatic || pager.settledPage == selected)
     val activeVideo = state.video?.takeIf { selectedPageSettled && it.episodeId == selectedEpisodeId }
+    val subtitleContext = LocalContext.current
+    val subtitleController = remember(subtitleContext) { SubtitleController.getInstance(subtitleContext) }
+    val subtitleSettings by subtitleController.settings.collectAsStateWithLifecycle()
+    val subtitleSnapshot by remember(detail.id, selectedEpisodeId, subtitleSettings.pipelineFingerprint()) {
+        subtitleController.observeEpisode(detail.id, selectedEpisodeId)
+    }.collectAsStateWithLifecycle()
+    LaunchedEffect(detail.id, detail.title, detail.summary) {
+        subtitleController.registerSeriesContext(detail.id, detail.title, detail.summary)
+    }
+    LaunchedEffect(activeVideo?.requestId, subtitleSettings.enabled, subtitleSettings.pipelineFingerprint()) {
+        val currentVideo = activeVideo ?: return@LaunchedEffect
+        if (subtitleSettings.enabled && subtitleSettings.isConfigured) {
+            subtitleController.requestActiveEpisode(detail.id, currentVideo)
+        }
+    }
     // A temporary drag disables the owner without discarding this request's pause/resume intent.
-    val playerPanelOpen = showEpisodes || showSpeed || showQuality || showInfo || showDanmaku || showComments || showMore
+    val playerPanelOpen = showEpisodes || showSpeed || showQuality || showInfo || showDanmaku || showComments || showMore || showViSubSettings
     val sheetOpen = playerPanelOpen || levelControl != null
     val temporaryDoubleSpeed = doubleSpeedHeld && activeVideo != null && !sheetOpen
     val holdSpeed = maxOf(2f, state.playbackSpeed)
@@ -743,6 +762,14 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                             }
                         }
                     }
+                    if (!inPip && !showComments) {
+                        VietnameseSubtitleOverlay(
+                            player = playback.player,
+                            snapshot = subtitleSnapshot,
+                            settings = subtitleSettings,
+                            onOpenSettings = { showViSubSettings = true },
+                        )
+                    }
                     // A tap toggles controls and a double tap toggles playback. Swipe sideways to seek
                     // when enabled. Once a long press starts, moving keeps the temporary speed until release.
                     if (showComments) {
@@ -1155,6 +1182,8 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                 onSleepTimerCustomClock = { h, m -> model.setSleepTimerCustomClock(h, m) },
                 onSleepTimerFinishEpisodeChange = { model.setSleepTimerFinishCurrentEpisode(it) },
                 onChangeDanmaku = model::setDanmaku,
+                viSubEnabled = subtitleSettings.enabled,
+                onOpenViSubSettings = { showMore = false; showViSubSettings = true },
                 onDismiss = { showMore = false; moreSubview = PlayerMoreSubview.MAIN },
             )
         }
@@ -1265,10 +1294,34 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                     onSleepTimerCustomClock = { h, m -> model.setSleepTimerCustomClock(h, m) },
                     onSleepTimerFinishEpisodeChange = { model.setSleepTimerFinishCurrentEpisode(it) },
                     onChangeDanmaku = model::setDanmaku,
+                    viSubEnabled = subtitleSettings.enabled,
+                    onOpenViSubSettings = { showMore = false; showViSubSettings = true },
                     onDismiss = { showMore = false; moreSubview = PlayerMoreSubview.MAIN },
                 )
                 Spacer(Modifier.height(16.dp))
             }
+        }
+    }
+
+    if (showViSubSettings) {
+        ModalBottomSheet(
+            onDismissRequest = { showViSubSettings = false },
+            containerColor = Color(0xFF18181C),
+            contentColor = Color.White,
+            scrimColor = Color.Black.copy(alpha = 0.48f),
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            val statusSummary = "Trạng thái: ${subtitleSnapshot.state.name}" +
+                (subtitleSnapshot.errorMessage?.let { " · $it" } ?: "")
+            SubtitleSettingsSheetContent(
+                current = subtitleSettings,
+                statusSummary = statusSummary,
+                onSave = { updated -> subtitleController.updateSettings { updated } },
+                onRetryCurrentEpisode = {
+                    activeVideo?.let { subtitleController.retryEpisode(detail.id, it) }
+                },
+                onDismiss = { showViSubSettings = false },
+            )
         }
     }
 }

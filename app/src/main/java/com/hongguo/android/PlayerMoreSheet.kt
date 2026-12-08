@@ -106,6 +106,8 @@ internal fun PlayerMoreContent(
     onSleepTimerCustomClock: (Int, Int) -> Unit,
     onSleepTimerFinishEpisodeChange: (Boolean) -> Unit,
     onChangeDanmaku: (com.hongguo.android.danmaku.DanmakuSettings) -> Unit,
+    viSubEnabled: Boolean = false,
+    onOpenViSubSettings: () -> Unit = {},
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -131,6 +133,8 @@ internal fun PlayerMoreContent(
                 onToggleAutoPlayNext = onToggleAutoPlayNext,
                 onEnterPiP = onEnterPiP,
                 onCleanScreen = onCleanScreen,
+                viSubEnabled = viSubEnabled,
+                onOpenViSubSettings = onOpenViSubSettings,
                 onDismiss = onDismiss,
             )
             PlayerMoreSubview.TIMER -> MoreTimerView(
@@ -178,6 +182,8 @@ private fun MoreMainView(
     onToggleAutoPlayNext: () -> Unit,
     onEnterPiP: () -> Unit,
     onCleanScreen: () -> Unit,
+    viSubEnabled: Boolean = false,
+    onOpenViSubSettings: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val summary = buildString {
@@ -270,6 +276,15 @@ private fun MoreMainView(
                 onClick = onToggleAutoPlayNext,
             )
         }
+        MoreActionTile(
+            icon = Icons.Rounded.Subtitles,
+            label = if (viSubEnabled) "Phụ đề Việt (AI) · Đang bật" else "Phụ đề Việt (AI) · Cài đặt",
+            active = viSubEnabled,
+            showDot = viSubEnabled,
+            tag = "player_more_vi_subtitle",
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onOpenViSubSettings,
+        )
     }
 
     // Quality grouped card
