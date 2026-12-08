@@ -91,7 +91,7 @@ private fun RankHeader(state: HongguoUiState, model: HongguoViewModel) {
             IconButton(onClick = model::closeRank, modifier = Modifier.testTag("rank_back")) {
                 Icon(AppIcons.ArrowBack, "返回", tint = Ink)
             }
-            Text("榜单", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text("Bảng xếp hạng", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }
         val boards = RankBoard.entries
         val selectedIndex = if (state.actorRankSelected) boards.size else state.rankBoard.ordinal
@@ -99,7 +99,7 @@ private fun RankHeader(state: HongguoUiState, model: HongguoViewModel) {
             boards.forEachIndexed { index, board ->
                 RankTab(board.label, "rank_board_${board.route}", selectedIndex == index) { model.selectRankBoard(board) }
             }
-            RankTab("演员榜", "rank_board_actors", state.actorRankSelected, model::selectActorRank)
+            RankTab("BXH Diễn viên", "rank_board_actors", state.actorRankSelected, model::selectActorRank)
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val minimumTabWidth = with(LocalDensity.current) { 45.sp.toDp() } + 16.dp
@@ -155,7 +155,7 @@ private fun RankList(state: HongguoUiState, model: HongguoViewModel, listState: 
                 LaunchedEffect(state.actorRankSelected, state.rankBoard, state.actorRankBoard, state.rankPage) { model.loadMoreRank() }
             }
             state.actorRankSelected && state.actorRankEntries.isEmpty() -> item {
-                EmptyPrompt("暂无演员榜数据", "请稍后再来看看。")
+                EmptyPrompt("Chưa có dữ liệu BXH diễn viên", "Vui lòng quay lại sau.")
             }
         }
     }
@@ -198,7 +198,7 @@ private fun RankRow(entry: RankEntry, onOpen: () -> Unit) {
         Cover(entry.series.cover, entry.series.title, Modifier.width(78.dp).aspectRatio(DramaPosterRatio))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(entry.series.title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(listOf(entry.heat, if (entry.episodeCount > 0) "全 ${entry.episodeCount} 集" else "").filter { it.isNotBlank() }.joinToString(" · "),
+            Text(listOf(entry.heat, if (entry.episodeCount > 0) "Trọn bộ ${entry.episodeCount} tập" else "").filter { it.isNotBlank() }.joinToString(" · "),
                 color = AccentInk, fontSize = 12.sp, maxLines = 1)
             if (entry.series.description.isNotBlank()) Text(entry.series.description, color = Muted, fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

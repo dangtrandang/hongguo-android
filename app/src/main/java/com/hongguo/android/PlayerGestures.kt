@@ -71,10 +71,10 @@ import kotlin.math.roundToInt
 
 /** Configurable action for left or right vertical swipe during landscape full-screen playback. */
 enum class LandscapeVerticalGesture(val key: String, val label: String) {
-    BRIGHTNESS("brightness", "调节亮度"),
-    VOLUME("volume", "调节音量"),
-    SWITCH_EPISODE("switch_episode", "切换剧集"),
-    NONE("none", "关闭");
+    BRIGHTNESS("brightness", "Chỉnh độ sáng"),
+    VOLUME("volume", "Chỉnh âm lượng"),
+    SWITCH_EPISODE("switch_episode", "Chuyển tập"),
+    NONE("none", "Tắt");
 
     companion object {
         fun fromKey(key: String?, default: LandscapeVerticalGesture): LandscapeVerticalGesture =
@@ -84,8 +84,8 @@ enum class LandscapeVerticalGesture(val key: String, val label: String) {
 
 /** Configurable action for direct horizontal swipe (without holding first) during landscape full-screen playback. */
 enum class LandscapeHorizontalGesture(val key: String, val label: String) {
-    SEEK("seek", "调节进度"),
-    NONE("none", "关闭");
+    SEEK("seek", "Tua tiến độ"),
+    NONE("none", "Tắt");
 
     companion object {
         fun fromKey(key: String?, default: LandscapeHorizontalGesture): LandscapeHorizontalGesture =
@@ -318,8 +318,8 @@ internal fun rememberPlayerVolumeController(): PlayerVolumeController {
 }
 
 internal enum class PlayerLevelControl(val label: String, val tag: String) {
-    BRIGHTNESS("亮度", "player_brightness"),
-    VOLUME("音量", "player_volume"),
+    BRIGHTNESS("Độ sáng", "player_brightness"),
+    VOLUME("Âm lượng", "player_volume"),
 }
 
 @Composable
@@ -408,7 +408,7 @@ internal fun PlayerGestureHud(
         }
         LandscapeGestureKind.HORIZONTAL_SEEK, LandscapeGestureKind.SWITCH_EPISODE -> return
     }
-    val label = if (kind == LandscapeGestureKind.BRIGHTNESS) "亮度" else "音量"
+    val label = if (kind == LandscapeGestureKind.BRIGHTNESS) "Độ sáng" else "Âm lượng"
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))

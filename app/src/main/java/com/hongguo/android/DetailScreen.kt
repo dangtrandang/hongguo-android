@@ -291,7 +291,7 @@ private fun CinemaDetailContent(
                                             .padding(6.dp),
                                     ) {
                                         Text(
-                                            text = "看原图",
+                                            text = "Ảnh gốc",
                                             color = Color.White.copy(alpha = 0.92f),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Medium,
@@ -367,9 +367,9 @@ private fun CinemaDetailContent(
                                     ) {
                                         Text(
                                             text = when {
-                                                totalEpisodes > 0 -> "全 $totalEpisodes 集"
-                                                state.loadingDetail -> "正在读取剧集"
-                                                else -> "短剧详情"
+                                                totalEpisodes > 0 -> "Trọn bộ $totalEpisodes tập"
+                                                state.loadingDetail -> "Đang tải tập phim"
+                                                else -> "Chi tiết phim"
                                             },
                                             color = Muted,
                                             fontSize = 12.sp,
@@ -378,7 +378,7 @@ private fun CinemaDetailContent(
                                         if (episodeLabel != null) {
                                             Text("·", color = Muted, fontSize = 12.sp)
                                             Text(
-                                                text = "看至第 $episodeLabel 集",
+                                                text = "Đã xem tập $episodeLabel",
                                                 color = AccentInk,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold,
@@ -515,7 +515,7 @@ private fun LazyListScope.detailLoadState(state: HongguoUiState, model: HongguoV
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = AccentInk)
-                Text("正在获取完整选集…", Modifier.padding(start = 10.dp), color = Muted, fontSize = 14.sp)
+                Text("Đang tải danh sách tập…", Modifier.padding(start = 10.dp), color = Muted, fontSize = 14.sp)
             }
         }
     }
@@ -553,10 +553,10 @@ private fun DetailActions(
             Spacer(Modifier.width(6.dp))
             Text(
                 text = when {
-                    episodeLabel != null -> "立即播放 第 $episodeLabel 集"
-                    detail != null -> "暂无可播放剧集"
-                    loading -> "正在读取选集…"
-                    else -> "暂时无法播放"
+                    episodeLabel != null -> "Xem ngay Tập $episodeLabel"
+                    detail != null -> "Chưa có tập để phát"
+                    loading -> "Đang tải tập…"
+                    else -> "Tạm không phát được"
                 },
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
@@ -602,7 +602,7 @@ private fun DetailActions(
                     )
                 }
                 Text(
-                    text = if (uncertain) "核对" else if (favorite) "已收藏" else "收藏",
+                    text = if (uncertain) "Kiểm tra" else if (favorite) "Đã thích" else "Yêu thích",
                     color = if (favorite) AccentInk else Ink,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -627,10 +627,10 @@ private fun DetailSummary(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("简介", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("Tóm tắt", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             if (summary.length > 68) {
                 Text(
-                    text = if (expanded) "收起" else "展开",
+                    text = if (expanded) "Thu gọn" else "Xem thêm",
                     color = AccentInk,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -678,7 +678,7 @@ private fun LazyListScope.detailEpisodes(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("选集", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text("Chọn tập", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Row(
                 modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -712,7 +712,7 @@ private fun LazyListScope.detailEpisodes(
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Icon(AppIcons.SwapVert, null, Modifier.size(14.dp), tint = Muted)
-                    Text(if (reverseOrder) "倒序" else "正序", color = Muted, fontSize = 12.sp)
+                    Text(if (reverseOrder) "Mới nhất" else "Từ đầu", color = Muted, fontSize = 12.sp)
                 }
             }
         }
@@ -807,7 +807,7 @@ private fun DetailPosterLightbox(url: String, title: String, wide: Boolean, onDi
                                 .clip(RoundedCornerShape(16.dp)),
                         )
                         Text(
-                            text = "完整海报 · 点击任意位置关闭",
+                            text = "Ảnh gốc · Bấm bất kỳ đâu để đóng",
                             color = Color.White.copy(alpha = 0.72f),
                             fontSize = 12.sp,
                         )
@@ -834,7 +834,7 @@ private fun DetailPosterLightbox(url: String, title: String, wide: Boolean, onDi
 internal fun CastSection(cast: List<CastMember>) {
     var expandedId by remember { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("演员表", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Diễn viên", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             items(cast, key = { it.id }) { member ->
                 Column(
@@ -874,7 +874,7 @@ internal fun CastSection(cast: List<CastMember>) {
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = if (member.role.isBlank()) "演员" else "饰 ${member.role}",
+                        text = if (member.role.isBlank()) "Diễn viên" else "Vai ${member.role}",
                         color = Muted,
                         fontSize = 11.sp,
                         maxLines = 1,

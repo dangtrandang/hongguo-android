@@ -87,7 +87,7 @@ internal fun MyScreen(
     updateModel: UpdateViewModel,
     onOpenAccountSection: (AccountSection) -> Unit,
     accountName: String? = null,
-    accountStatus: String = "登录后查看收藏、历史与预约",
+    accountStatus: String = "Đăng nhập để xem yêu thích, lịch sử & hẹn xem",
     accountAvatar: String? = null,
     accountSignedIn: Boolean = false,
 ) {
@@ -232,7 +232,7 @@ private fun RefinedAccountCard(
 
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
-                        text = accountName ?: "登录红果账号",
+                        text = accountName ?: "Đăng nhập tài khoản Hongguo",
                         color = Ink,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
@@ -261,7 +261,7 @@ private fun RefinedAccountCard(
                     color = if (signedIn) Cream else SoftOrange,
                 ) {
                     Text(
-                        text = if (signedIn) "我的账号" else "去登录",
+                        text = if (signedIn) "Tài khoản" else "Đăng nhập",
                         color = if (signedIn) Ink else AccentInk,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -272,7 +272,7 @@ private fun RefinedAccountCard(
 
             if (signedIn) {
                 HorizontalDivider(color = Line, modifier = Modifier.padding(horizontal = 16.dp))
-                AccountShortcut("我的预约", Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("my_reservations")) {
+                AccountShortcut("Hẹn xem của tôi", Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("my_reservations")) {
                     onOpenAccountSection(AccountSection.RESERVATIONS)
                 }
             }
@@ -333,7 +333,7 @@ private fun MyBentoSection(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 BentoStatTile(
-                    label = "我的收藏",
+                    label = "Yêu thích",
                     count = favoriteCount,
                     icon = AppIcons.Star,
                     iconTint = AccentInk,
@@ -341,7 +341,7 @@ private fun MyBentoSection(
                     onClick = onFavorites,
                 )
                 BentoStatTile(
-                    label = "观看历史",
+                    label = "Lịch sử xem",
                     count = historyCount,
                     icon = AppIcons.History,
                     iconTint = StatusBlue,
@@ -357,14 +357,14 @@ private fun MyBentoSection(
 private fun ContinueWatchingCard(latest: LibraryEntry?, titleLines: Int, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     val progress = latest?.completedCaption ?: when {
-        latest == null -> "去首页找部好剧"
+        latest == null -> "Ra trang chủ tìm phim hay"
         latest.episodeIndex > 0 && latest.card.episodeCount > 0 -> {
             val percent = (100L * latest.episodeIndex / latest.card.episodeCount).coerceIn(1L, 100L)
-            "第 ${latest.episodeIndex} 集 · 已看 $percent%"
+            "Tập ${latest.episodeIndex} · Đã xem $percent%"
         }
-        latest.episodeIndex > 0 -> "第 ${latest.episodeIndex} 集 · ${libraryPositionLabel(latest.positionMs)}"
-        latest.positionMs > 0 -> "看到 ${libraryPositionLabel(latest.positionMs)}"
-        else -> "查看剧集"
+        latest.episodeIndex > 0 -> "Tập ${latest.episodeIndex} · ${libraryPositionLabel(latest.positionMs)}"
+        latest.positionMs > 0 -> "Đã xem ${libraryPositionLabel(latest.positionMs)}"
+        else -> "Xem phim"
     }
     Box(
         modifier.fillMaxHeight().clip(shape)
@@ -390,9 +390,9 @@ private fun ContinueWatchingCard(latest: LibraryEntry?, titleLines: Int, modifie
                 .padding(start = 11.dp, end = 11.dp, top = 32.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            PosterCaption("继续观看", 10.sp, 12.sp, Color(0xFFFFCEB6), FontWeight.SemiBold)
+            PosterCaption("Xem tiếp", 10.sp, 12.sp, Color(0xFFFFCEB6), FontWeight.SemiBold)
             PosterCaption(
-                latest?.card?.title ?: "还没有观看记录", 13.sp, 20.sp, Color.White, FontWeight.Bold,
+                latest?.card?.title ?: "Chưa có lịch sử xem", 13.sp, 20.sp, Color.White, FontWeight.Bold,
                 maxLines = titleLines, modifier = Modifier.weight(1f, fill = false),
             )
             PosterCaption(progress, 10.sp, 12.sp, Color.White.copy(alpha = .9f))
@@ -445,7 +445,7 @@ private fun BentoStatTile(
             }
             Spacer(Modifier.height(6.dp))
             Text(label, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("$count 部", color = Muted, fontSize = 12.sp, maxLines = 1)
+            Text("$count bộ", color = Muted, fontSize = 12.sp, maxLines = 1)
         }
     }
 }
@@ -489,8 +489,8 @@ private fun MyMainMenuCard(
                     Icon(AppIcons.Settings, null, Modifier.size(19.dp), tint = Ink)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("软件设置", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text("外观 · 播放 · 账号 · 存储", color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Cài đặt ứng dụng", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Giao diện · Phát phim · Tài khoản · Bộ nhớ", color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(themeLabel, color = Muted, fontSize = 12.sp, maxLines = 1)
                 Icon(AppIcons.ChevronRight, null, Modifier.size(18.dp), tint = Muted)
@@ -533,14 +533,14 @@ private fun MyMainMenuCard(
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("关于软件", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Giới thiệu", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     val pct = updateState.downloadProgress?.let { (it.coerceIn(0f, 1f) * 100).toInt() }
                     Text(
                         text = when {
-                            updateState.downloading -> if (pct != null) "后台下载更新中 $pct%" else "后台下载更新中…"
-                            updateState.downloadedFile != null && update != null -> "v${update.versionName} 已下载就绪 · 点此安装"
-                            update != null -> "发现新版本 v${update.versionName} · 版本与许可"
-                            else -> "红果独立版 v${BuildConfig.VERSION_NAME} · 检查更新"
+                            updateState.downloading -> if (pct != null) "Đang tải cập nhật $pct%" else "Đang tải cập nhật…"
+                            updateState.downloadedFile != null && update != null -> "v${update.versionName} đã tải xong · Bấm để cài"
+                            update != null -> "Có bản mới v${update.versionName} · Phiên bản & giấy phép"
+                            else -> "Hongguo VN v${BuildConfig.VERSION_NAME} · Kiểm tra cập nhật"
                         },
                         color = Muted,
                         fontSize = 12.sp,
@@ -558,7 +558,7 @@ private fun MyMainMenuCard(
                             .clickable(onClick = onQuickUpdate),
                     ) {
                         Text(
-                            text = if (pct != null) "下载 $pct%" else "下载中",
+                            text = if (pct != null) "Tải $pct%" else "Đang tải",
                             color = AccentInk,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -574,7 +574,7 @@ private fun MyMainMenuCard(
                             .clickable(onClick = onQuickUpdate),
                     ) {
                         Text(
-                            text = "待安装",
+                            text = "Chờ cài",
                             color = StatusOk,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -590,7 +590,7 @@ private fun MyMainMenuCard(
                             .clickable(onClick = onQuickUpdate),
                     ) {
                         Text(
-                            text = "新版 ${update.versionName}",
+                            text = "Bản mới ${update.versionName}",
                             color = AccentInk,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -645,7 +645,7 @@ internal fun SystemSettingsScreen(
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp + navClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PageHeader("软件设置", "返回我的", "settings_back", onBack)
+        PageHeader("Cài đặt ứng dụng", "Quay lại Của tôi", "settings_back", onBack)
         val shape = RoundedCornerShape(22.dp)
         Surface(
             shape = shape,
@@ -656,8 +656,8 @@ internal fun SystemSettingsScreen(
         ) {
             Column {
                 SettingsHubRow(
-                    title = "外观设置",
-                    subtitle = "主题样式、外观模式、底栏与电视模式",
+                    title = "Giao diện",
+                    subtitle = "Chủ đề, chế độ sáng/tối, thanh điều hướng & TV",
                     pill = state.themeStyle.label,
                     icon = AppIcons.Palette,
                     iconBg = SoftOrange,
@@ -670,8 +670,8 @@ internal fun SystemSettingsScreen(
                     modifier = Modifier.padding(start = 68.dp, end = 16.dp),
                 )
                 SettingsHubRow(
-                    title = "播放设置",
-                    subtitle = "连播、画中画、画质、倍速、弹幕与手势",
+                    title = "Phát phim",
+                    subtitle = "Chuyển tập, PiP, chất lượng, tốc độ, đạn mạc & cử chỉ",
                     pill = playbackSpeedLabel(state.playbackSpeed),
                     icon = AppIcons.PlayCircle,
                     iconBg = StatusBlueSoft,
@@ -684,8 +684,8 @@ internal fun SystemSettingsScreen(
                     modifier = Modifier.padding(start = 68.dp, end = 16.dp),
                 )
                 SettingsHubRow(
-                    title = "账号设置",
-                    subtitle = "登录状态、观看进度同步与云端管理",
+                    title = "Tài khoản",
+                    subtitle = "Đăng nhập, đồng bộ tiến độ & quản lý đám mây",
                     pill = accountSettingsStatusPill(accountState),
                     icon = AppIcons.ManageAccounts,
                     iconBg = StatusWarnSoft,
@@ -698,9 +698,9 @@ internal fun SystemSettingsScreen(
                     modifier = Modifier.padding(start = 68.dp, end = 16.dp),
                 )
                 SettingsHubRow(
-                    title = "存储设置",
-                    subtitle = "查看缓存占用与清理缓存",
-                    pill = cacheBytes?.let(CacheStorage::formatBytes) ?: "计算中…",
+                    title = "Bộ nhớ & Cache",
+                    subtitle = "Xem dung lượng bộ nhớ đệm và dọn dẹp",
+                    pill = cacheBytes?.let(CacheStorage::formatBytes) ?: "Đang tính…",
                     icon = AppIcons.Storage,
                     iconBg = StatusOkSoft,
                     iconTint = StatusOk,
@@ -772,7 +772,7 @@ internal fun ThemeStyleScreen(state: HongguoUiState, model: HongguoViewModel, on
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp + navClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PageHeader("外观设置", "返回软件设置", "theme_back", onBack)
+        PageHeader("Giao diện", "Quay lại Cài đặt", "theme_back", onBack)
         Surface(
             shape = cardShape,
             color = CardSurface,
@@ -791,7 +791,7 @@ internal fun ThemeStyleScreen(state: HongguoUiState, model: HongguoViewModel, on
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("主题样式", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Kiểu chủ đề", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(state.themeStyle.label, color = AccentInk, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
                 Row(
@@ -832,7 +832,7 @@ internal fun ThemeStyleScreen(state: HongguoUiState, model: HongguoViewModel, on
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("外观模式", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text("Chế độ sáng/tối", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 val current = state.themeMode.orDefaultFor(state.themeStyle)
                 Row(
                     modifier = Modifier
@@ -865,7 +865,7 @@ internal fun ThemeStyleScreen(state: HongguoUiState, model: HongguoViewModel, on
                     }
                 }
                 Text(
-                    text = "三套主题均有浅色与深色；沉浸暗场的刷剧画面始终保持深色。",
+                    text = "Cả 3 chủ đề đều hỗ trợ Sáng & Tối; giao diện lướt phim tối luôn giữ nền tối.",
                     color = Muted,
                     fontSize = 12.sp,
                     lineHeight = 19.sp,
@@ -905,7 +905,7 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp + navClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PageHeader("播放设置", "返回软件设置", "playback_back", onBack)
+        PageHeader("Phát phim", "Quay lại Cài đặt", "playback_back", onBack)
         Surface(
             shape = cardShape,
             color = CardSurface,
@@ -915,8 +915,8 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
         ) {
             Column {
                 SettingSwitch(
-                    title = "自动连播下一集",
-                    subtitle = "本集结束后自动切集，也可上下滑动切换",
+                    title = "Tự động phát tập tiếp theo",
+                    subtitle = "Tự chuyển tập khi hết tập hiện tại, hoặc vuốt lên/xuống",
                     checked = state.autoPlayNext,
                     tag = "settings_autoplay",
                     onChange = model::setAutoPlayNext,
@@ -926,8 +926,8 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 SettingSwitch(
-                    title = "下一集预加载",
-                    subtitle = "提前准备少量内容，关闭可节省流量",
+                    title = "Tải trước tập tiếp theo",
+                    subtitle = "Chuẩn bị sẵn dữ liệu tập sau, tắt để tiết kiệm dung lượng",
                     checked = state.preloadNext,
                     tag = "settings_preload",
                     onChange = model::setPreloadNext,
@@ -937,8 +937,8 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 SettingSwitch(
-                    title = "返回桌面时自动进入画中画",
-                    subtitle = "播放时按主页键或用手势返回桌面，可在小窗中继续观看",
+                    title = "Tự bật cửa sổ nhỏ (PiP) khi thoát",
+                    subtitle = "Tiếp tục xem trong cửa sổ nổi khi quay về màn hình chính",
                     checked = state.autoPictureInPicture,
                     tag = "settings_auto_pip",
                     onChange = model::setAutoPictureInPicture,
@@ -948,15 +948,15 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 SettingSwitch(
-                    title = "后台播放（息屏听剧）",
-                    subtitle = "切出应用或锁屏时继续播放音频，并显示锁屏与通知栏播控",
+                    title = "Phát nền (nghe khi tắt màn hình)",
+                    subtitle = "Tiếp tục phát âm thanh khi thoát ứng dụng hoặc khóa màn hình",
                     checked = state.backgroundPlayback,
                     tag = "settings_background_playback",
                     onChange = model::setBackgroundPlayback,
                 )
                 SettingSwitch(
-                    title = "竖屏默认隐藏状态栏",
-                    subtitle = "竖屏播放时自动隐藏顶部时间与电量栏；也可随时双指放大/捏合切换沉浸模式",
+                    title = "Ẩn thanh trạng thái khi xem dọc",
+                    subtitle = "Tự ẩn giờ & pin ở cạnh trên khi xem dọc; có thể chụm/phóng 2 ngón để bật tắt",
                     checked = state.portraitHideStatusBar,
                     tag = "settings_portrait_hide_status_bar",
                     onChange = model::setPortraitHideStatusBar,
@@ -985,9 +985,9 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text("默认播放清晰度", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Chất lượng mặc định", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            text = "默认自动，本集无所选档位时自动匹配最接近画质",
+                            text = "Mặc định tự động; nếu tập không có mức đã chọn sẽ tự khớp mức gần nhất",
                             color = Muted,
                             fontSize = 12.sp,
                             lineHeight = 19.sp,
@@ -1057,7 +1057,7 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("默认播放倍速", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Tốc độ phát mặc định", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         text = playbackSpeedLabel(state.playbackSpeed),
                         color = AccentInk,
@@ -1115,8 +1115,8 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                 .border(1.dp, Line, cardShape),
         ) {
             SettingSwitch(
-                title = "默认开启官方弹幕",
-                subtitle = "播放页仍可随时微调显示区域、字号与透明度",
+                title = "Mặc định bật đạn mạc chính thức",
+                subtitle = "Vẫn có thể chỉnh vùng hiển thị, cỡ chữ và độ mờ trong màn hình phát",
                 checked = state.danmaku.enabled,
                 tag = "settings_danmaku",
                 onChange = model::setDanmakuEnabled,
@@ -1137,16 +1137,16 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("横屏手势设置", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Cử chỉ màn hình ngang", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        text = "左右两侧默认上滑播放下一集、下滑播放上一集，可分别设置。横屏播放时可点按两侧图标调节亮度和音量。",
+                        text = "Mặc định vuốt lên/xuống hai bên để chuyển tập. Có thể tùy chỉnh riêng từng bên.",
                         color = Muted,
                         fontSize = 12.sp,
                         lineHeight = 19.sp,
                     )
                 }
                 PlaybackGestureOptionGroup(
-                    title = "左侧上下滑动",
+                    title = "Vuốt dọc bên trái",
                     currentLabel = state.playerGestures.leftVertical.label,
                     options = LandscapeVerticalGesture.entries,
                     selected = state.playerGestures.leftVertical,
@@ -1156,7 +1156,7 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                 )
                 HorizontalDivider(color = Line.copy(alpha = 0.55f))
                 PlaybackGestureOptionGroup(
-                    title = "右侧上下滑动",
+                    title = "Vuốt dọc bên phải",
                     currentLabel = state.playerGestures.rightVertical.label,
                     options = LandscapeVerticalGesture.entries,
                     selected = state.playerGestures.rightVertical,
@@ -1166,7 +1166,7 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                 )
                 HorizontalDivider(color = Line.copy(alpha = 0.55f))
                 PlaybackGestureOptionGroup(
-                    title = "横向左右滑动",
+                    title = "Vuốt ngang trái/phải",
                     currentLabel = state.playerGestures.horizontal.label,
                     options = LandscapeHorizontalGesture.entries,
                     selected = state.playerGestures.horizontal,
@@ -1175,7 +1175,7 @@ internal fun PlaybackSettingsScreen(state: HongguoUiState, model: HongguoViewMod
                     onSelect = model::setLandscapeHorizontalGesture,
                 )
                 Text(
-                    text = "长按画面可临时加速，松手恢复。",
+                    text = "Nhấn giữ màn hình để tua nhanh tạm thời, thả tay để về tốc độ cũ.",
                     color = Muted,
                     fontSize = 12.sp,
                     lineHeight = 19.sp,
@@ -1265,7 +1265,7 @@ internal fun StorageSettingsScreen(
     fun clearSingle(category: CacheCategory, label: String) {
         if (clearing) return
         if (category == CacheCategory.UPDATES && updateState.downloading) {
-            feedback = "更新包正在下载中，暂不可清理"
+            feedback = "Đang tải gói cập nhật, tạm thời không thể xóa"
             return
         }
         val before = when (category) {
@@ -1280,7 +1280,7 @@ internal fun StorageSettingsScreen(
             if (category == CacheCategory.UPDATES && !updateState.downloading) {
                 updateModel.clearDownloadedFile()
             }
-            feedback = "已清理$label（释放 ${CacheStorage.formatBytes(before)}）"
+            feedback = "Đã xóa $label (giải phóng ${CacheStorage.formatBytes(before)})"
             clearing = false
         }
     }
@@ -1294,8 +1294,8 @@ internal fun StorageSettingsScreen(
             snapshot = CacheStorage.clearAll(context, allowUpdatesCleanup = allowUpdates)
             if (allowUpdates) updateModel.clearDownloadedFile()
             val freed = (before - snapshot.totalBytes).coerceAtLeast(0L)
-            feedback = if (allowUpdates) "已清理全部缓存（释放 ${CacheStorage.formatBytes(freed)}）"
-            else "已清理视频与图片缓存，正在下载的更新包已跳过"
+            feedback = if (allowUpdates) "Đã xóa toàn bộ bộ nhớ đệm (giải phóng ${CacheStorage.formatBytes(freed)})"
+            else "Đã xóa cache video & ảnh, bỏ qua gói cập nhật đang tải"
             clearing = false
         }
     }
@@ -1310,7 +1310,7 @@ internal fun StorageSettingsScreen(
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp + navClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PageHeader("存储设置", "返回软件设置", "storage_back", onBack)
+        PageHeader("Bộ nhớ & Cache", "Quay lại Cài đặt", "storage_back", onBack)
         Surface(
             shape = cardShape,
             color = CardSurface,
@@ -1330,9 +1330,9 @@ internal fun StorageSettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("当前缓存占用", color = Muted, fontSize = 12.sp)
+                        Text("Dung lượng bộ nhớ đệm", color = Muted, fontSize = 12.sp)
                         Text(
-                            text = if (loading) "计算中…" else CacheStorage.formatBytes(snapshot.totalBytes),
+                            text = if (loading) "Đang tính…" else CacheStorage.formatBytes(snapshot.totalBytes),
                             color = Ink,
                             fontSize = 28.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -1340,7 +1340,7 @@ internal fun StorageSettingsScreen(
                     }
                     Surface(shape = CircleShape, color = Cream) {
                         Text(
-                            text = if (snapshot.totalBytes > 0L) "均可安全清理" else "空间整洁",
+                            text = if (snapshot.totalBytes > 0L) "Có thể xóa an toàn" else "Bộ nhớ sạch",
                             color = Muted,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -1389,8 +1389,8 @@ internal fun StorageSettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    CacheLegendDot("视频", CacheStorage.formatBytes(snapshot.mediaBytes), Orange)
-                    CacheLegendDot("图片", CacheStorage.formatBytes(snapshot.imageBytes), StatusBlue)
+                    CacheLegendDot("Video", CacheStorage.formatBytes(snapshot.mediaBytes), Orange)
+                    CacheLegendDot("Ảnh", CacheStorage.formatBytes(snapshot.imageBytes), StatusBlue)
                     CacheLegendDot("安装包", CacheStorage.formatBytes(snapshot.updatesBytes), StatusOk)
                 }
 
@@ -1426,7 +1426,7 @@ internal fun StorageSettingsScreen(
                             text = when {
                                 clearing -> "正在清理缓存…"
                                 canClearAll -> "一键清理全部缓存（${CacheStorage.formatBytes(snapshot.totalBytes)}）"
-                                else -> "缓存已清空"
+                                else -> "Bộ nhớ đệm trống"
                             },
                             color = if (canClearAll) OnOrange else Muted,
                             fontSize = 14.sp,
@@ -1462,8 +1462,8 @@ internal fun StorageSettingsScreen(
         ) {
             Column {
                 CacheItemRow(
-                    title = "视频播放缓存",
-                    subtitle = "剧集分段缓冲与预加载文件",
+                    title = "Cache phát video",
+                    subtitle = "Các đoạn phim đệm & tải trước",
                     bytes = snapshot.mediaBytes,
                     dotColor = Orange,
                     enabled = !loading && !clearing && snapshot.mediaBytes > 0L,
@@ -1475,8 +1475,8 @@ internal fun StorageSettingsScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 CacheItemRow(
-                    title = "封面图片缓存",
-                    subtitle = "首页、榜单与收藏剧集封面",
+                    title = "Cache ảnh bìa",
+                    subtitle = "Ảnh bìa trang chủ, bảng xếp hạng & tủ phim",
                     bytes = snapshot.imageBytes,
                     dotColor = StatusBlue,
                     enabled = !loading && !clearing && snapshot.imageBytes > 0L,
@@ -1488,8 +1488,8 @@ internal fun StorageSettingsScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 CacheItemRow(
-                    title = "更新安装包",
-                    subtitle = if (updateState.downloading) "正在下载更新包，暂不可清理" else "已下载待安装或残留的 APK",
+                    title = "Gói cài đặt cập nhật",
+                    subtitle = if (updateState.downloading) "Đang tải gói cập nhật, chưa thể xóa" else "File APK cập nhật còn lưu trên máy",
                     bytes = snapshot.updatesBytes,
                     dotColor = StatusOk,
                     enabled = !loading && !clearing && !updateState.downloading && snapshot.updatesBytes > 0L,
@@ -1517,7 +1517,7 @@ internal fun StorageSettingsScreen(
                     tint = StatusOk,
                 )
                 Text(
-                    text = "清理缓存仅删除临时播放与图片文件，不会移除登录状态、收藏与观看记录。",
+                    text = "Xóa cache chỉ xóa file video/ảnh tạm, không ảnh hưởng đăng nhập, yêu thích hay lịch sử xem.",
                     color = Muted,
                     fontSize = 12.sp,
                     lineHeight = 19.sp,
@@ -1572,7 +1572,7 @@ private fun CacheItemRow(
                 .clickable(enabled = enabled, onClick = onClear),
         ) {
             Text(
-                text = if (bytes > 0L) "清理" else "已清",
+                text = if (bytes > 0L) "Xóa" else "Trống",
                 color = if (enabled) Ink else Muted.copy(alpha = 0.65f),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1602,7 +1602,7 @@ internal fun AboutSoftwareScreen(
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp + navClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PageHeader("关于软件", "返回我的", "about_back", onBack)
+        PageHeader("Giới thiệu", "Quay lại Của tôi", "about_back", onBack)
         Surface(
             shape = cardShape,
             color = CardSurface,
@@ -1628,7 +1628,7 @@ internal fun AboutSoftwareScreen(
                     Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(34.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("红果独立版", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("Hongguo VN", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Text(
                         text = "Android ${BuildConfig.VERSION_NAME}（Build ${BuildConfig.VERSION_CODE}）",
                         color = Muted,
@@ -1665,14 +1665,14 @@ internal fun AboutSoftwareScreen(
                     }
                     val pct = updateState.downloadProgress?.let { (it.coerceIn(0f, 1f) * 100).toInt() }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("检查更新", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Kiểm tra cập nhật", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             text = when {
-                                updateState.downloading -> if (pct != null) "正在后台下载更新 $pct%，完成后自动安装" else "正在后台下载更新，完成后自动安装"
-                                updateState.downloadedFile != null && update != null -> "v${update.versionName} 已校验就绪，点此安装"
-                                updateState.checking -> "正在检查新版本…"
-                                update != null -> "发现新版 v${update.versionName}，点此下载"
-                                else -> "当前已是最新版本"
+                                updateState.downloading -> if (pct != null) "Đang tải bản cập nhật $pct%..." else "Đang tải bản cập nhật..."
+                                updateState.downloadedFile != null && update != null -> "v${update.versionName} đã sẵn sàng, bấm để cài"
+                                updateState.checking -> "Đang kiểm tra bản mới…"
+                                update != null -> "Có bản mới v${update.versionName}, bấm để tải"
+                                else -> "Đang ở phiên bản mới nhất"
                             },
                             color = Muted,
                             fontSize = 12.sp,
@@ -1685,7 +1685,7 @@ internal fun AboutSoftwareScreen(
                     } else if (updateState.downloading) {
                         Surface(shape = CircleShape, color = SoftOrange) {
                             Text(
-                                text = if (pct != null) "$pct%" else "下载中",
+                                text = if (pct != null) "$pct%" else "Đang tải",
                                 color = AccentInk,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
@@ -1695,7 +1695,7 @@ internal fun AboutSoftwareScreen(
                     } else if (updateState.downloadedFile != null && update != null) {
                         Surface(shape = CircleShape, color = StatusOk) {
                             Text(
-                                text = "安装",
+                                text = "Cài đặt",
                                 color = Color.White,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
@@ -1722,8 +1722,8 @@ internal fun AboutSoftwareScreen(
                 )
 
                 SettingSwitch(
-                    title = "启动时检查更新",
-                    subtitle = "后台静默检查，下载与安装仍需确认",
+                    title = "Kiểm tra cập nhật khi mở app",
+                    subtitle = "Tự kiểm tra ngầm, vẫn cần bạn xác nhận trước khi tải và cài",
                     checked = updateState.automaticChecksEnabled,
                     tag = "settings_auto_update",
                     onChange = updateModel::setAutomaticChecksEnabled,
@@ -1747,7 +1747,7 @@ internal fun AboutSoftwareScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("更新线路", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("Nguồn cập nhật", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1780,7 +1780,7 @@ internal fun AboutSoftwareScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("开源项目与发布页", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("Mã nguồn & trang phát hành", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Text(BuildConfig.UPDATE_REPOSITORY, color = Muted, fontSize = 12.sp)
                 }
                 HorizontalDivider(
@@ -1794,7 +1794,7 @@ internal fun AboutSoftwareScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("开源许可", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("Giấy phép mã nguồn mở", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Text("GPL-3.0-only", color = Muted, fontSize = 12.sp)
                 }
             }
@@ -1965,7 +1965,7 @@ private fun DisplayModeSetting() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("界面模式", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text("Chế độ giao diện", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2002,7 +2002,7 @@ private fun DisplayModeSetting() {
             }
         }
         Text(
-            text = "自动识别电视与机顶盒；选择「电视」可立即切换至遥控器大屏界面，在电视版「我的」中可随时切回。",
+            text = "Tự nhận diện TV/Box; chọn TV để chuyển ngay sang giao diện điều khiển từ xa màn hình lớn.",
             color = Muted,
             fontSize = 12.sp,
             lineHeight = 19.sp,
@@ -2015,8 +2015,8 @@ private fun DisplayModeSetting() {
 private fun NavBarStyleSetting(selected: NavBarStyle, onSelect: (NavBarStyle) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("底栏样式", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Text("液态玻璃：页面在半透明胶囊下滚动，Android 12 及以上有模糊与折射效果", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
+            Text("Kiểu thanh đáy", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text("Kính lỏng: nội dung cuộn mượt dưới thanh bán trong suốt (Android 12+ có hiệu ứng mờ)", color = Muted, fontSize = 12.sp, lineHeight = 19.sp)
         }
         val pill = rememberTabIndicator()
         Row(

@@ -76,9 +76,9 @@ internal fun SearchScreen(state: HongguoUiState, model: HongguoViewModel, trendi
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = close, modifier = Modifier.testTag("search_back")) {
-                            Icon(AppIcons.ArrowBack, "返回", tint = Ink)
+                            Icon(AppIcons.ArrowBack, "Quay lại", tint = Ink)
                         }
-                        Text("搜索", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("Tìm kiếm", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -119,7 +119,7 @@ internal fun SearchScreen(state: HongguoUiState, model: HongguoViewModel, trendi
         Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconButton(onClick = close, modifier = Modifier.testTag("search_back")) {
-                Icon(AppIcons.ArrowBack, "返回", tint = Ink)
+                Icon(AppIcons.ArrowBack, "Quay lại", tint = Ink)
             }
             SearchField(state, model, submit, Modifier.weight(1f))
             SearchSubmit(state, submit)
@@ -143,11 +143,11 @@ internal fun SearchScreen(state: HongguoUiState, model: HongguoViewModel, trendi
 private fun SearchField(state: HongguoUiState, model: HongguoViewModel, submit: () -> Unit, modifier: Modifier) {
     OutlinedTextField(value = state.query, onValueChange = model::updateQuery,
         modifier = modifier.testTag("search_input"),
-        placeholder = { Text("搜索剧名或关键词", fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        placeholder = { Text("Tìm tên phim hoặc từ khóa", fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         textStyle = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, color = Ink),
         trailingIcon = if (state.query.isNotEmpty()) {
             { IconButton(onClick = { model.updateQuery("") }, modifier = Modifier.testTag("search_clear")) {
-                Icon(AppIcons.Close, "清空搜索词", tint = Muted)
+                Icon(AppIcons.Close, "Xóa từ khóa", tint = Muted)
             } }
         } else null,
         colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Cream, unfocusedContainerColor = Cream,
@@ -161,7 +161,7 @@ private fun SearchField(state: HongguoUiState, model: HongguoViewModel, submit: 
 private fun SearchSubmit(state: HongguoUiState, submit: () -> Unit) {
     Button(onClick = submit, enabled = state.query.isNotBlank(), shape = RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-        modifier = Modifier.heightIn(min = 48.dp).testTag("search_button")) { Text("搜索", fontSize = 14.sp) }
+        modifier = Modifier.heightIn(min = 48.dp).testTag("search_button")) { Text("Tìm", fontSize = 14.sp) }
 }
 
 @Composable
@@ -184,15 +184,15 @@ private fun SearchStatus(state: HongguoUiState, model: HongguoViewModel, modifie
     if (state.searching) {
         Row(modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            Text("正在寻找相关短剧…", Modifier.padding(start = 12.dp).weight(1f), color = Muted, fontSize = 14.sp)
-            TextButton(onClick = model::cancelSearch, modifier = Modifier.testTag("search_cancel")) { Text("取消", fontSize = 14.sp) }
+            Text("Đang tìm phim liên quan…", Modifier.padding(start = 12.dp).weight(1f), color = Muted, fontSize = 14.sp)
+            TextButton(onClick = model::cancelSearch, modifier = Modifier.testTag("search_cancel")) { Text("Hủy", fontSize = 14.sp) }
         }
     } else if (state.searchedQuery.isNotEmpty()) {
         Row(modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("“${state.searchedQuery}”的结果", fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 26.sp,
+            Text("Kết quả cho “${state.searchedQuery}”", fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 26.sp,
                 modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, color = Ink)
-            Text("${state.results.size} 部", color = Muted, fontSize = 13.sp)
+            Text("${state.results.size} bộ", color = Muted, fontSize = 13.sp)
         }
     }
 }
@@ -220,8 +220,8 @@ private fun LazyListScope.searchResultItems(
     } else if (state.results.isEmpty() && !state.searching && state.searchError == null &&
         (state.searchedQuery.isNotBlank() || state.searchHistory.isEmpty())) {
         item {
-            EmptyPrompt(if (state.searchedQuery.isBlank()) "搜索你想看的短剧" else "没有找到相关剧集",
-                if (state.searchedQuery.isBlank()) "输入剧名或关键词，查看完整选集。" else "试试缩短关键词，或换个剧名再搜索。")
+            EmptyPrompt(if (state.searchedQuery.isBlank()) "Tìm bộ phim bạn muốn xem" else "Không tìm thấy phim phù hợp",
+                if (state.searchedQuery.isBlank()) "Nhập tên phim hoặc từ khóa để xem danh sách tập." else "Thử rút gọn từ khóa hoặc đổi tên phim khác.")
         }
     }
     itemsIndexed(state.results, key = { _, item -> item.id }) { index, card ->
@@ -232,7 +232,7 @@ private fun LazyListScope.searchResultItems(
     }
     if (state.hasMore && state.searchError == null) item { LoadAheadFooter("search_load_more") }
     if (state.results.isNotEmpty() && !state.hasMore && !state.loadingMore) {
-        item { Text("已经到底了", Modifier.fillMaxWidth().padding(vertical = 16.dp), color = Muted,
+        item { Text("Đã hết kết quả", Modifier.fillMaxWidth().padding(vertical = 16.dp), color = Muted,
             fontSize = 12.sp, textAlign = TextAlign.Center) }
     }
 }
@@ -246,11 +246,11 @@ internal fun DramaResult(card: DramaCard, index: Int, tag: String = "result_$ind
             Column(Modifier.weight(1f).heightIn(min = 108.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(card.title, color = Ink, fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(if (card.episodeCount > 0) "${card.episodeCount} 集" else "查看剧集", fontSize = 13.sp, lineHeight = 20.sp, color = Muted)
+                Text(if (card.episodeCount > 0) "${card.episodeCount} tập" else "Xem phim", fontSize = 13.sp, lineHeight = 20.sp, color = Muted)
                 if (card.summary.isNotBlank()) Text(card.summary, color = Muted, fontSize = 13.sp, lineHeight = 20.sp,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("查看选集", color = AccentText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("Xem tập", color = AccentText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     Icon(AppIcons.ChevronRight, null, tint = AccentText, modifier = Modifier.size(16.dp))
                 }
             }
@@ -282,7 +282,7 @@ internal fun FailurePanel(message: String, onRetry: () -> Unit, tag: String = "r
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(message, modifier = Modifier.weight(1f), color = NoticeText, fontSize = 14.sp, lineHeight = 22.sp)
-            TextButton(onClick = onRetry, modifier = Modifier.testTag(tag)) { Text("重试", fontSize = 14.sp) }
+            TextButton(onClick = onRetry, modifier = Modifier.testTag(tag)) { Text("Thử lại", fontSize = 14.sp) }
         }
     }
 }
@@ -304,9 +304,9 @@ private fun SearchHistorySection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("最近搜索", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("Tìm kiếm gần đây", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
-                text = "清空",
+                text = "Xóa",
                 color = Muted,
                 fontSize = 13.sp,
                 modifier = Modifier

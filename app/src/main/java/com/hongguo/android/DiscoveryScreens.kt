@@ -70,13 +70,13 @@ import java.util.Locale
 @Composable
 internal fun HomeScreen(state: HongguoUiState, model: HongguoViewModel) {
     CatalogGrid(
-        feed = state.home, tagPrefix = "home", emptyTitle = "这一页暂时没有剧集", columns = warmColumns(),
-        emptyHint = "可以刷新，或切换上方内容类型。", onOpen = model::openDrama,
+        feed = state.home, tagPrefix = "home", emptyTitle = "Chưa có phim nào ở mục này", columns = warmColumns(),
+        emptyHint = "Hãy làm mới hoặc chuyển sang danh mục khác ở phía trên.", onOpen = model::openDrama,
         onRefresh = model::refreshHome, onMore = model::loadMoreHome, skipLeading = 1,
         feedTabs = { HomeFeedTabs(state, model) },
         header = {
             item(key = "home_search", span = { GridItemSpan(maxLineSpan) }) {
-                CatalogSearchEntry("搜索剧名，发现好故事", "home_search") { model.selectTab(AppTab.SEARCH) }
+                CatalogSearchEntry("Tìm tên phim, khám phá truyện hay", "home_search") { model.selectTab(AppTab.SEARCH) }
             }
             state.home.items.firstOrNull()?.let { featured ->
                 item(key = "home_featured", span = { GridItemSpan(maxLineSpan) }) {
@@ -101,7 +101,7 @@ private fun HomeFeedTabs(state: HongguoUiState, model: HongguoViewModel) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState(Int.MAX_VALUE))
             .slidingIndicator(tabs, state.homeFeed, Orange, width = 32.dp, height = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-            listOf(HomeFeed.LATEST to "最新短剧", HomeFeed.COMIC to "漫剧榜单", HomeFeed.GUESS to "推荐")
+            listOf(HomeFeed.LATEST to "Phim mới", HomeFeed.COMIC to "Hoạt hình", HomeFeed.GUESS to "Đề xuất")
                 .forEach { (feed, label) ->
                     CatalogTextTab(label, state.homeFeed == feed, "home_feed_${feed.name.lowercase(Locale.ROOT)}",
                         Modifier.tabAnchor(tabs, feed)) { model.selectHomeFeed(feed) }
@@ -109,7 +109,7 @@ private fun HomeFeedTabs(state: HongguoUiState, model: HongguoViewModel) {
         }
         IconButton(onClick = model::refreshHome, enabled = !state.home.loading,
             modifier = Modifier.size(36.dp).testTag("home_refresh")) {
-            Icon(AppIcons.Refresh, "刷新首页", tint = Muted)
+            Icon(AppIcons.Refresh, "Làm mới trang chủ", tint = Muted)
         }
     }
 }
@@ -132,14 +132,14 @@ private fun WarmFeaturedBanner(card: DramaCard, onOpen: () -> Unit, onPlay: () -
             horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Cover(card.cover, card.title, Modifier.width(posterWidth).aspectRatio(DramaPosterRatio))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("今日推荐", color = AccentInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text("Đề xuất hôm nay", color = AccentInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(card.title, color = Ink, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold,
                     maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (card.episodeCount > 0) Text("全 ${card.episodeCount} 集", color = Muted, fontSize = 12.sp)
+                if (card.episodeCount > 0) Text("Trọn bộ ${card.episodeCount} tập", color = Muted, fontSize = 12.sp)
                 Button(onClick = onPlay, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                     modifier = Modifier.heightIn(min = 44.dp).testTag("home_featured_play")) {
                     Icon(AppIcons.Play, null, Modifier.size(18.dp))
-                    Text("播放", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Xem ngay", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -150,10 +150,10 @@ private fun WarmFeaturedBanner(card: DramaCard, onOpen: () -> Unit, onPlay: () -
 private fun WarmContinueRail(entries: List<LibraryEntry>, onOpen: (LibraryEntry) -> Unit, onHistory: () -> Unit) {
     Column(Modifier.fillMaxWidth().testTag("home_continue"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("继续观看", fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
+            Text("Xem tiếp", fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
             TextButton(onClick = onHistory, modifier = Modifier.testTag("home_continue_history")) {
-                Text("全部", color = Muted, fontSize = 13.sp)
-                Icon(AppIcons.ChevronRight, "查看观看历史", tint = Muted, modifier = Modifier.size(18.dp))
+                Text("Tất cả", color = Muted, fontSize = 13.sp)
+                Icon(AppIcons.ChevronRight, "Xem lịch sử", tint = Muted, modifier = Modifier.size(18.dp))
             }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -166,7 +166,7 @@ private fun WarmContinueRail(entries: List<LibraryEntry>, onOpen: (LibraryEntry)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(entry.card.title, color = Ink, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(entry.completedCaption ?: "看到第 ${entry.episodeIndex.coerceAtLeast(1)} 集 · ${catalogPosition(entry.positionMs)}",
+                            Text(entry.completedCaption ?: "Đang xem tập ${entry.episodeIndex.coerceAtLeast(1)} · ${catalogPosition(entry.positionMs)}",
                                 color = Muted, fontSize = 12.sp, maxLines = 1)
                             WatchProgress(entry)
                         }
@@ -193,24 +193,24 @@ internal fun CategoryScreen(state: HongguoUiState, model: HongguoViewModel) {
     val dirty = state.browseDraft != state.browseApplied
     val filterHeight = (LocalConfiguration.current.screenHeightDp * .34f).coerceIn(150f, 320f).dp
     CatalogGrid(
-        feed = state.category, tagPrefix = "category", emptyTitle = "没有符合条件的剧集",
-        emptyHint = "试试减少筛选条件，或切换内容类型。", onOpen = model::openDrama,
+        feed = state.category, tagPrefix = "category", emptyTitle = "Không có phim phù hợp",
+        emptyHint = "Thử bỏ bớt bộ lọc hoặc đổi thể loại.", onOpen = model::openDrama,
         onRefresh = model::applyBrowse, onMore = model::loadMoreBrowse, canLoadMore = !dirty,
         header = {
             item(key = "category_title", span = { GridItemSpan(maxLineSpan) }) {
-                Text("发现", color = Ink, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold,
+                Text("Khám phá", color = Ink, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 8.dp))
             }
             item(key = "category_search", span = { GridItemSpan(maxLineSpan) }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.weight(1f)) { CatalogSearchEntry("搜索剧名或关键词", "category_search") { model.selectTab(AppTab.SEARCH) } }
+                    Box(Modifier.weight(1f)) { CatalogSearchEntry("Tìm tên phim hoặc từ khóa", "category_search") { model.selectTab(AppTab.SEARCH) } }
                     NewDramaCalendarEntryButton(model, "category_calendar")
                     RankEntryButton(model, "category_rank")
                 }
             }
             item(key = "category_genres", span = { GridItemSpan(maxLineSpan) }) {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    listOf("short_play" to "短剧", "comic_series" to "漫剧", "ai_series" to "AI 剧").forEach { (genre, label) ->
+                    listOf("short_play" to "Phim ngắn", "comic_series" to "Hoạt hình", "ai_series" to "Phim AI").forEach { (genre, label) ->
                         SelectorChip(label, state.browseDraft.genre == genre, "genre_$genre") { model.changeGenre(genre) }
                     }
                 }
@@ -222,29 +222,29 @@ internal fun CategoryScreen(state: HongguoUiState, model: HongguoViewModel) {
                             Icon(AppIcons.Tune, null, tint = Muted, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(if (dirty) "筛选已更改，尚未应用" else "筛选条件", fontSize = 14.sp, lineHeight = 21.sp,
+                                Text(if (dirty) "Bộ lọc đã đổi, chưa áp dụng" else "Bộ lọc", fontSize = 14.sp, lineHeight = 21.sp,
                                     fontWeight = FontWeight.Medium, color = if (dirty) AccentInk else Ink)
                                 val selectedCount = state.browseDraft.options.values.count { it.isNotBlank() }
-                                Text(if (state.filtersLoading) "正在读取可选条件…"
-                                    else if (selectedCount > 0) "已选 $selectedCount 项条件" else "按题材、排序等条件查找",
+                                Text(if (state.filtersLoading) "Đang tải bộ lọc…"
+                                    else if (selectedCount > 0) "Đã chọn $selectedCount mục" else "Tìm theo thể loại, sắp xếp...",
                                     fontSize = 12.sp, lineHeight = 18.sp, color = Muted)
                             }
                             TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("toggle_filters")) {
-                                Text(if (expanded) "收起" else "筛选", fontSize = 14.sp)
+                                Text(if (expanded) "Thu gọn" else "Lọc", fontSize = 14.sp)
                                 Icon(if (expanded) AppIcons.ExpandLess else AppIcons.ExpandMore, null, modifier = Modifier.size(20.dp))
                             }
                         }
                         if (expanded) {
                             Column(Modifier.fillMaxWidth().heightIn(max = filterHeight).verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                if (state.filtersLoading) CatalogLoading("正在加载筛选…")
+                                if (state.filtersLoading) CatalogLoading("Đang tải bộ lọc…")
                                 state.filterGroups.forEach { group ->
                                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                         Text(group.label, fontSize = 13.sp, lineHeight = 20.sp, color = Muted)
                                         val selected = state.browseDraft.options[group.key].orEmpty()
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             item {
-                                                SelectorChip("全部", selected.isBlank(), "filter_${group.key}_") { model.selectFilter(group.key, "") }
+                                                SelectorChip("Tất cả", selected.isBlank(), "filter_${group.key}_") { model.selectFilter(group.key, "") }
                                             }
                                             items(group.options.filter { it.id.isNotBlank() }, key = { it.id }) { option ->
                                                 SelectorChip(option.label, selected == option.id, "filter_${group.key}_${option.id}") {
@@ -255,7 +255,7 @@ internal fun CategoryScreen(state: HongguoUiState, model: HongguoViewModel) {
                                     }
                                 }
                                 if (!state.filtersLoading && state.filterGroups.isEmpty() && state.filtersError == null) {
-                                    Text("当前类型暂无更多筛选条件。", fontSize = 13.sp, lineHeight = 20.sp, color = Muted)
+                                    Text("Hiện chưa có thêm bộ lọc cho mục này.", fontSize = 13.sp, lineHeight = 20.sp, color = Muted)
                                 }
                             }
                         }
@@ -264,11 +264,11 @@ internal fun CategoryScreen(state: HongguoUiState, model: HongguoViewModel) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 OutlinedButton(onClick = model::resetBrowse,
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("reset_filters"),
-                                    shape = RoundedCornerShape(12.dp)) { Text("重置", fontSize = 14.sp) }
+                                    shape = RoundedCornerShape(12.dp)) { Text("Đặt lại", fontSize = 14.sp) }
                                 Button(onClick = model::applyBrowse, enabled = !state.category.loading,
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("apply_filters"),
                                     shape = RoundedCornerShape(12.dp)) {
-                                    Text(if (dirty) "应用筛选" else "重新查询", fontSize = 14.sp)
+                                    Text(if (dirty) "Áp dụng" else "Tìm lại", fontSize = 14.sp)
                                 }
                             }
                         }
@@ -337,7 +337,7 @@ private fun CatalogGrid(
                 header()
                 if (feedTabs != null) item(key = "home_feeds", span = { GridItemSpan(maxLineSpan) }) { feedTabs() }
             }
-            if (feed.loading && feed.items.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { CatalogLoading("正在读取剧集…") }
+            if (feed.loading && feed.items.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { CatalogLoading("Đang tải danh sách phim…") }
             if (feed.loaded && !feed.loading && feed.items.isEmpty() && feed.error == null) {
                 item(span = { GridItemSpan(maxLineSpan) }) { EmptyPrompt(emptyTitle, emptyHint) }
             }
@@ -351,10 +351,10 @@ private fun CatalogGrid(
             }
             if (feed.hasMore && feed.items.isNotEmpty() && feed.error == null) item(span = { GridItemSpan(maxLineSpan) }) {
                 if (canLoadMore) LoadAheadFooter("${tagPrefix}_load_more")
-                else Text("请先应用新的筛选条件", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
+                else Text("Hãy bấm Áp dụng bộ lọc mới", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
             }
             if (!feed.loading && !feed.hasMore && feed.items.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                Text("已经到底了", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
+                Text("Đã hết danh sách", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
             }
         }
     }
@@ -384,7 +384,7 @@ private fun CatalogPoster(card: DramaCard, tag: String, tall: Boolean = false, m
             .clip(RoundedCornerShape(if (tall) 12.dp else 16.dp)))
         Text(card.title, color = Ink, fontSize = if (tall) 13.sp else 14.sp, lineHeight = if (tall) 18.sp else 20.sp,
             fontWeight = FontWeight.Medium, maxLines = if (tall) 2 else 1, overflow = TextOverflow.Ellipsis)
-        Text(if (card.episodeCount > 0) "${card.episodeCount} 集" else "查看剧集", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+        Text(if (card.episodeCount > 0) "${card.episodeCount} tập" else "Xem phim", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
     }
 }
 

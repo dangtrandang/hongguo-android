@@ -169,13 +169,13 @@ internal fun ImmersiveHome(
             items.isEmpty() && (state.home.loading || !state.home.loaded) -> Row(Modifier.align(Alignment.Center),
                 verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
-                Text("正在准备推荐…", Modifier.padding(start = 12.dp), color = Color.White.copy(alpha = .8f), fontSize = 14.sp)
+                Text("Đang tải đề xuất…", Modifier.padding(start = 12.dp), color = Color.White.copy(alpha = .8f), fontSize = 14.sp)
             }
             items.isEmpty() -> Column(Modifier.align(Alignment.Center).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(state.home.error ?: "这一组暂时没有剧集", color = Color.White, fontSize = 15.sp)
+                Text(state.home.error ?: "Chưa có phim nào ở mục này", color = Color.White, fontSize = 15.sp)
                 OutlinedButton(onClick = model::refreshHome, modifier = Modifier.testTag("immersive_retry")) {
-                    Text("重新加载", color = Color.White)
+                    Text("Tải lại", color = Color.White)
                 }
             }
             else -> {
@@ -224,9 +224,9 @@ internal fun ImmersiveHome(
                 if (!commentsVisible && pager.currentPage >= items.lastIndex) {
                     val home = state.home
                     val (message, action, onAction) = when {
-                        home.error != null -> Triple(home.error, "重试", model::loadMoreHome)
-                        home.loadingMore -> Triple("正在加载更多…", null, {})
-                        !home.hasMore -> Triple("已经看到最后一部了", "刷新", model::refreshHome)
+                        home.error != null -> Triple(home.error, "Thử lại", model::loadMoreHome)
+                        home.loadingMore -> Triple("Đang tải thêm…", null, {})
+                        !home.hasMore -> Triple("Đã xem đến bộ cuối cùng", "Làm mới", model::refreshHome)
                         else -> Triple(null, null, {})
                     }
                     if (message != null) Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp, start = 24.dp + railClearance, end = 24.dp)
@@ -268,7 +268,7 @@ internal fun ImmersiveHome(
             Row(Modifier.weight(1f).then(if (wide) Modifier else Modifier.slidingIndicator(tabs, state.homeFeed, CoralGlow)),
                 horizontalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.Bottom) {
-                listOf(HomeFeed.LATEST to "最新", HomeFeed.COMIC to "漫剧", HomeFeed.GUESS to "推荐").forEach { (feed, label) ->
+                listOf(HomeFeed.LATEST to "Mới nhất", HomeFeed.COMIC to "Hoạt hình", HomeFeed.GUESS to "Đề xuất").forEach { (feed, label) ->
                     val selected = state.homeFeed == feed
                     val color by animatedTabColor(selected, Color.White, Color.White.copy(alpha = .72f))
                     Column(Modifier.tabAnchor(tabs, feed).quietSelectable(selected) { model.selectHomeFeed(feed) }
@@ -319,7 +319,7 @@ private fun ImmersiveEpisodeComments(
     val first = detail?.episodes?.firstOrNull()
     if (detail == null || first == null) {
         EpisodeCommentsDrawerPlaceholder(
-            message = if (failed) "未能读取试播分集" else "正在读取试播分集…",
+            message = if (failed) "Không tải được tập xem thử" else "Đang tải tập xem thử…",
             loading = !failed,
             onRetry = { failed = false; attempt++ },
             onDismiss = onDismiss,
@@ -367,7 +367,7 @@ private fun ImmersiveFeedPage(card: DramaCard, page: Int, favorite: Boolean, wat
                 .border(0.75.dp, Color.White.copy(alpha = .18f), RoundedCornerShape(50))
                 .padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(AppIcons.FastForward, null, Modifier.size(16.dp), tint = CoralGlow)
-                Text(" 2× 临时加速中", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(" 2× Đang tua nhanh", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (playing != null && preview.paused && !preview.ended) {
@@ -421,11 +421,11 @@ private fun FeedStatusPill(card: DramaCard, preview: FeedPreviewUi?, watchedEpis
     val playing = preview?.player != null
     val totalEpisodes = preview?.detail?.episodes?.size?.takeIf { it > 0 } ?: card.episodeCount
     val statusText = when {
-        ended -> "EP.01 已看完"
-        watchedEpisode != null -> "看至第 $watchedEpisode 集"
-        playing -> "试播 · EP.01"
-        totalEpisodes > 0 -> "全 $totalEpisodes 集"
-        else -> "精选短剧"
+        ended -> "Đã xem hết tập 1"
+        watchedEpisode != null -> "Đã xem tập $watchedEpisode"
+        playing -> "Xem thử · Tập 1"
+        totalEpisodes > 0 -> "Trọn bộ $totalEpisodes tập"
+        else -> "Phim chọn lọc"
     }
     val heat = preview?.detail?.let { detail ->
         when {
@@ -448,7 +448,7 @@ private fun FeedStatusPill(card: DramaCard, preview: FeedPreviewUi?, watchedEpis
             maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (heat.isNotBlank()) {
             Text("|", color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp)
-            Text("${heat}热播", color = WarmPeach, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text("${heat} hot", color = WarmPeach, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
@@ -514,10 +514,10 @@ private fun FeedTitle(card: DramaCard, page: Int, roomy: Boolean, onOpenDetail: 
 private fun FeedActionRail(card: DramaCard, page: Int, favorite: Boolean, model: HongguoViewModel, spacing: Dp,
                            onOpenComments: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = Alignment.CenterHorizontally) {
-        RailAction(if (favorite) AppIcons.StarFilled else AppIcons.Star, if (favorite) "已收藏" else "收藏",
+        RailAction(if (favorite) AppIcons.StarFilled else AppIcons.Star, if (favorite) "Đã thích" else "Yêu thích",
             tint = if (favorite) Gold else Color.White, tag = "immersive_favorite_$page") { model.toggleFavorite(card) }
-        RailAction(AppIcons.Comment, "评论", tag = "immersive_comments_$page", onClick = onOpenComments)
-        RailAction(AppIcons.Grid, "选集", tag = "immersive_episodes_$page") { model.openDrama(card) }
+        RailAction(AppIcons.Comment, "Bình luận", tag = "immersive_comments_$page", onClick = onOpenComments)
+        RailAction(AppIcons.Grid, "Chọn tập", tag = "immersive_episodes_$page") { model.openDrama(card) }
     }
 }
 
@@ -586,9 +586,9 @@ private fun FeedPlayButton(card: DramaCard, page: Int, preview: FeedPreviewUi?, 
                 ) {
                     Icon(if (target != null) AppIcons.SkipNext else AppIcons.Play, null, Modifier.size(18.dp), tint = Color.White)
                     Spacer(Modifier.width(6.dp))
-                    Text(if (target != null) "继续播放" else "立即播放", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                    if (target != null) Text(" · 第 ${target.index} 集", fontSize = 13.sp, color = Color.White.copy(alpha = .88f))
-                    else if (totalEpisodes > 0) Text(" · 全 $totalEpisodes 集", fontSize = 13.sp, color = Color.White.copy(alpha = .8f))
+                    Text(if (target != null) "Xem tiếp" else "Xem ngay", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    if (target != null) Text(" · Tập ${target.index}", fontSize = 13.sp, color = Color.White.copy(alpha = .88f))
+                    else if (totalEpisodes > 0) Text(" · Trọn bộ $totalEpisodes tập", fontSize = 13.sp, color = Color.White.copy(alpha = .8f))
                 }
             }
         }
@@ -628,11 +628,11 @@ internal fun ImmersiveTheater(state: HongguoUiState, model: HongguoViewModel) {
                 item(span = { GridItemSpan(maxLineSpan) }) { TheaterFilters(state, model, stacked = false) { showFilters = true } }
                 if (ranked.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { TheaterRanking(ranked, model, compact = false) }
             }
-            if (state.category.loading && items.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { DarkLoading("正在读取发现…") }
+            if (state.category.loading && items.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { DarkLoading("Đang tải mục Khám phá…") }
             if (state.category.loaded && !state.category.loading && items.isEmpty() && state.category.error == null)
-                item(span = { GridItemSpan(maxLineSpan) }) { EmptyPrompt("没有符合条件的剧集", "试试减少筛选条件，或切换类型。") }
+                item(span = { GridItemSpan(maxLineSpan) }) { EmptyPrompt("Không có phim phù hợp", "Thử bỏ bớt bộ lọc hoặc đổi thể loại.") }
             if (items.size > 3) item(span = { GridItemSpan(maxLineSpan) }) {
-                Text("全部剧集", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                Text("Tất cả phim", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
             }
             itemsIndexed(items.drop(3), key = { _, card -> card.id }) { index, card ->
                 Column(Modifier.animateItem().clickable(role = Role.Button) { model.openDrama(card) }.testTag("theater_result_${index + 3}"),
@@ -648,7 +648,7 @@ internal fun ImmersiveTheater(state: HongguoUiState, model: HongguoViewModel) {
                 LoadAheadFooter("theater_load_more")
             }
             if (!state.category.loading && !state.category.hasMore && items.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                Text("已经到底了", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
+                Text("Đã hết danh sách", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
             }
         }
     }
@@ -682,7 +682,7 @@ private fun TheaterTopBar(state: HongguoUiState, model: HongguoViewModel) {
         val tabs = rememberTabIndicator()
         Row(Modifier.weight(1f).slidingIndicator(tabs, state.browseDraft.genre, Orange, width = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.Bottom) {
-            listOf("short_play" to "短剧", "comic_series" to "漫剧", "ai_series" to "AI 剧").forEach { (genre, label) ->
+            listOf("short_play" to "Phim ngắn", "comic_series" to "Hoạt hình", "ai_series" to "Phim AI").forEach { (genre, label) ->
                 val selected = state.browseDraft.genre == genre
                 val color by animatedTabColor(selected, Ink, Muted)
                 Text(label, color = color, fontSize = animatedTabSize(selected, 24.sp, 17.sp),
@@ -707,10 +707,17 @@ private fun TheaterFilters(state: HongguoUiState, model: HongguoViewModel, stack
 
     @Composable
     fun Chips() {
-        DarkChip(if (selected > 0) "筛选 · $selected" else "筛选", selected > 0, "theater_filters", AppIcons.Tune, onMore)
+        DarkChip(if (selected > 0) "Bộ lọc · $selected" else "Bộ lọc", selected > 0, "theater_filters", AppIcons.Tune, onMore)
         state.filterGroups.firstOrNull { it.key == "sort" }?.options?.filter { it.id.isNotBlank() }?.forEach { option ->
             val on = state.browseApplied.options["sort"] == option.id
-            DarkChip(option.label, on, "theater_sort_${option.id}") {
+            val viLabel = when (option.label.trim()) {
+                "最新上架", "最新" -> "Mới nhất"
+                "最高热度", "最热" -> "Hot nhất"
+                "最高收藏", "最多收藏" -> "Yêu thích nhất"
+                "综合排序", "综合" -> "Phổ biến"
+                else -> option.label
+            }
+            DarkChip(viLabel, on, "theater_sort_${option.id}") {
                 model.selectFilter("sort", option.id)
                 model.applyBrowse()
             }
@@ -729,7 +736,7 @@ private fun TheaterFilters(state: HongguoUiState, model: HongguoViewModel, stack
 private fun TheaterRanking(ranked: List<DramaCard>, model: HongguoViewModel, compact: Boolean) {
     Surface(color = CardSurface, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().testTag("theater_ranking")) {
         Column(Modifier.fillMaxWidth().padding(horizontal = if (compact) 12.dp else 14.dp, vertical = if (compact) 8.dp else 10.dp)) {
-            Text("热播榜", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+            Text("BXH Hot", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = if (compact) 2.dp else 4.dp))
             ranked.forEachIndexed { index, card ->
                 Row(Modifier.fillMaxWidth().clickable { model.openDrama(card) }.padding(vertical = if (compact) 4.dp else 8.dp)
@@ -742,13 +749,13 @@ private fun TheaterRanking(ranked: List<DramaCard>, model: HongguoViewModel, com
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp)) {
                         Text(card.title, color = Ink, fontSize = if (compact) 14.sp else 15.sp, fontWeight = FontWeight.SemiBold,
                             maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis)
-                        if (card.episodeCount > 0) Text("全 ${card.episodeCount} 集", color = Muted, fontSize = 12.sp)
+                        if (card.episodeCount > 0) Text("Trọn bộ ${card.episodeCount} tập", color = Muted, fontSize = 12.sp)
                     }
                     Surface(onClick = { model.playDrama(card) }, shape = RoundedCornerShape(50), color = Cream,
                         modifier = Modifier.heightIn(min = 36.dp).testTag("theater_rank_play_$index")) {
                         Row(Modifier.padding(horizontal = if (compact) 8.dp else 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(AppIcons.Play, null, tint = Ink, modifier = Modifier.size(16.dp))
-                            if (!compact) Text("播放", color = Ink, fontSize = 13.sp)
+                            if (!compact) Text("Xem", color = Ink, fontSize = 13.sp)
                         }
                     }
                 }
@@ -762,8 +769,8 @@ private fun TheaterRanking(ranked: List<DramaCard>, model: HongguoViewModel, com
 internal fun FilterSheetContent(state: HongguoUiState, model: HongguoViewModel, onDone: () -> Unit) {
     Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).padding(horizontal = 20.dp)
         .verticalScroll(rememberScrollState()).testTag("filter_sheet"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("筛选", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        if (state.filtersLoading) DarkLoading("正在读取可选条件…")
+        Text("Bộ lọc", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        if (state.filtersLoading) DarkLoading("Đang tải bộ lọc…")
         state.filtersError?.let { FailurePanel(it, model::reloadFilters, "retry_filters") }
         state.filterGroups.forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -779,9 +786,9 @@ internal fun FilterSheetContent(state: HongguoUiState, model: HongguoViewModel, 
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = { model.resetBrowse(); onDone() }, shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("sheet_reset")) { Text("重置", color = Ink) }
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("sheet_reset")) { Text("Đặt lại", color = Ink) }
             Button(onClick = { model.applyBrowse(); onDone() }, shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("sheet_apply")) { Text("查看结果") }
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("sheet_apply")) { Text("Xem kết quả") }
         }
     }
 }

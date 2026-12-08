@@ -1497,14 +1497,14 @@ private fun DramaInfo(
     val shownSummary = if (translateEnabled && !translatedMeta?.summaryVi.isNullOrBlank()) {
         translatedMeta!!.summaryVi!!
     } else {
-        detail.summary.ifBlank { "暂无简介" }
+        detail.summary.ifBlank { "Chưa có tóm tắt" }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Cover(detail.cover, shownTitle, Modifier.width(84.dp).aspectRatio(DramaPosterRatio))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(shownTitle, modifier = Modifier.testTag("player_info_title"), fontSize = 19.sp, lineHeight = 26.sp,
                 fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Text("共 ${detail.episodes.size} 集 · 正在看第 ${detail.episodes[selected].index} 集",
+            Text("Tổng ${detail.episodes.size} tập · Đang xem tập ${detail.episodes[selected].index}",
                 color = Color.White.copy(alpha = .62f), fontSize = 13.sp)
             if (onToggleTranslate != null) {
                 val label = when {
@@ -1528,12 +1528,12 @@ private fun DramaInfo(
     }
     Spacer(Modifier.height(18.dp))
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("故事简介", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text("Tóm tắt nội dung", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(shownSummary, modifier = Modifier.testTag("player_info_summary"),
             color = Color.White.copy(alpha = .72f), fontSize = 14.sp, lineHeight = 23.sp)
     }
     TextButton(onClick = onEpisodes, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("player_info_episodes")) {
-        Text("选集 · 全 ${detail.episodes.size} 集", color = Color.White, fontSize = 14.sp)
+        Text("Chọn tập · Tổng ${detail.episodes.size} tập", color = Color.White, fontSize = 14.sp)
         Icon(AppIcons.ChevronRight, null, tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(20.dp))
     }
 }
@@ -1547,7 +1547,7 @@ private fun EpisodeChooser(detail: DramaDetail, selected: Int, modifier: Modifie
                            onChoose: (Int) -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(13.dp)) {
         Text(detail.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text("共 ${detail.episodes.size} 集 · 当前第 ${detail.episodes[selected].index} 集", color = Color.White.copy(alpha = .65f), fontSize = 12.sp)
+        Text("Tổng ${detail.episodes.size} tập · Đang xem tập ${detail.episodes[selected].index}", color = Color.White.copy(alpha = .65f), fontSize = 12.sp)
         val grid = rememberLazyGridState(initialFirstVisibleItemIndex = (selected / 5) * 5)
         LazyVerticalGrid(columns = GridCells.Fixed(5), state = grid,
             modifier = (if (maxGridHeight != null) Modifier.heightIn(max = maxGridHeight) else Modifier.weight(1f, fill = false))

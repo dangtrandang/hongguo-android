@@ -79,7 +79,7 @@ internal fun SeriesReviewStats(
     }
     val favorites = detail.favorites
     val favoriteValue = if (favorites > 0L) SeriesReviewFormat.compactWan(favorites) else ""
-    val reviewLabel = reviewCount?.let { "$it 条剧评" } ?: "剧评"
+    val reviewLabel = reviewCount?.let { "$it đánh giá" } ?: "Đánh giá"
     val statCardColor = if (palette.isDark) CardSurface.copy(alpha = 0.78f) else CardSurface.copy(alpha = 0.88f)
     val statCardBorder = if (palette.isDark) Color.White.copy(alpha = 0.11f) else Line
     val starTint = if (palette.isDark) Color(0xFFF5B841) else Color(0xFFD68910)
@@ -97,7 +97,7 @@ internal fun SeriesReviewStats(
                     DetailMetricCard(
                         icon = AppIcons.Fire,
                         iconTint = AccentInk,
-                        label = "热度",
+                        label = "Độ hot",
                         value = heatValue,
                         containerColor = statCardColor,
                         borderColor = statCardBorder,
@@ -108,7 +108,7 @@ internal fun SeriesReviewStats(
                     DetailMetricCard(
                         icon = AppIcons.Star,
                         iconTint = starTint,
-                        label = "收藏",
+                        label = "Yêu thích",
                         value = favoriteValue,
                         containerColor = statCardColor,
                         borderColor = statCardBorder,
@@ -153,7 +153,7 @@ internal fun SeriesReviewStats(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(1.dp),
                 ) {
-                    Text("查看", color = AccentInk, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Xem", color = AccentInk, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     Icon(AppIcons.ChevronRight, contentDescription = null, tint = AccentInk, modifier = Modifier.size(14.dp))
                 }
             }
@@ -293,9 +293,9 @@ private fun SeriesReviewsContent(
             onLoad()
         }
     }
-    val scoreLabel = page?.let { SeriesReviewFormat.score(it.averageScore) }?.takeIf { it.isNotEmpty() }?.let { "$it 分" }
-    val countLabel = page?.total?.let { "$it 条" }
-    val heading = listOfNotNull("剧评", scoreLabel, countLabel).joinToString(" · ")
+    val scoreLabel = page?.let { SeriesReviewFormat.score(it.averageScore) }?.takeIf { it.isNotEmpty() }?.let { "$it điểm" }
+    val countLabel = page?.total?.let { "$it bài" }
+    val heading = listOfNotNull("Đánh giá", scoreLabel, countLabel).joinToString(" · ")
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -316,12 +316,12 @@ private fun SeriesReviewsContent(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = AccentInk)
                     Text(when {
-                        loading -> "正在读取剧评…"
-                        reviews.failed -> "剧评加载失败，请稍后重试"
-                        else -> "这部剧还没有剧评"
+                        loading -> "Đang tải đánh giá…"
+                        reviews.failed -> "Không tải được đánh giá, thử lại sau"
+                        else -> "Phim này chưa có đánh giá"
                     }, color = Muted, fontSize = 13.sp)
                     if (reviews.failed) {
-                        Text("点击重试", color = AccentInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        Text("Bấm để thử lại", color = AccentInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp)).testTag("reviews_retry")
                                 .clickable(role = Role.Button, onClick = onLoad).padding(horizontal = 12.dp, vertical = 10.dp))
                     }
@@ -350,10 +350,10 @@ private fun ReviewsFooter(loading: Boolean, failed: Boolean, hasMore: Boolean, o
             loading -> Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = AccentInk)
-                Text("正在加载更多…", color = Muted, fontSize = 12.sp)
+                Text("Đang tải thêm…", color = Muted, fontSize = 12.sp)
             }
             failed -> Text(
-                "加载失败，点击重试",
+                "Tải thất bại, bấm thử lại",
                 color = AccentInk,
                 fontSize = 12.sp,
                 modifier = Modifier
@@ -363,7 +363,7 @@ private fun ReviewsFooter(loading: Boolean, failed: Boolean, hasMore: Boolean, o
                     .testTag("reviews_retry"),
             )
             hasMore -> Text(
-                "加载更多",
+                "Tải thêm",
                 color = AccentInk,
                 fontSize = 12.sp,
                 modifier = Modifier
@@ -371,7 +371,7 @@ private fun ReviewsFooter(loading: Boolean, failed: Boolean, hasMore: Boolean, o
                     .clickable(onClick = onLoad)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             )
-            else -> Text("没有更多剧评了", color = Muted, fontSize = 12.sp)
+            else -> Text("Đã hết đánh giá", color = Muted, fontSize = 12.sp)
         }
     }
 }
@@ -426,7 +426,7 @@ private fun SeriesReviewRow(review: SeriesReview) {
                     )
                     val meta = listOfNotNull(
                         SeriesReviewFormat.time(review.createdAt).takeIf { it.isNotBlank() },
-                        if (review.likes > 0) "${review.likes} 赞" else null,
+                        if (review.likes > 0) "${review.likes} thích" else null,
                     ).joinToString(" · ")
                     if (meta.isNotBlank()) {
                         Text(meta, color = Muted, fontSize = 11.sp, maxLines = 1,

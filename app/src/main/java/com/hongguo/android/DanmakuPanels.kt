@@ -95,7 +95,7 @@ internal fun DanmakuSettingsPanel(
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
-            Text("弹幕", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("Đạn mạc", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Switch(checked = settings.enabled, onCheckedChange = { onChange(settings.copy(enabled = it)) },
                 modifier = Modifier.scale(.85f),
                 colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Orange,
@@ -103,27 +103,27 @@ internal fun DanmakuSettingsPanel(
                     uncheckedTrackColor = Color.White.copy(alpha = .22f),
                     uncheckedBorderColor = Color.White.copy(alpha = .35f)))
         }
-        DanmakuChoiceRow("屏幕占比", DanmakuPrefs.COVERAGE_LABELS, settings.coverage, settings.enabled) {
+        DanmakuChoiceRow("Vùng hiển thị", DanmakuPrefs.COVERAGE_LABELS, settings.coverage, settings.enabled) {
             onChange(settings.copy(coverage = it))
         }
-        DanmakuChoiceRow("字体大小", DanmakuPrefs.FONT_LABELS, settings.font, settings.enabled) {
+        DanmakuChoiceRow("Cỡ chữ", DanmakuPrefs.FONT_LABELS, settings.font, settings.enabled) {
             onChange(settings.copy(font = it))
         }
         // 存的是百分比，按钮按下标排，这里把两者对上，才不会出现「一格都不亮」的情况。
-        DanmakuChoiceRow("不透明度", DanmakuPrefs.OPACITY_LABELS, DanmakuPrefs.opacityIndex(settings.opacity),
+        DanmakuChoiceRow("Độ rõ", DanmakuPrefs.OPACITY_LABELS, DanmakuPrefs.opacityIndex(settings.opacity),
             settings.enabled) {
             onChange(settings.copy(opacity = DanmakuPrefs.OPACITY_STEPS[it]))
         }
-        DanmakuChoiceRow("文字效果", DanmakuPrefs.EFFECT_LABELS, settings.effect, settings.enabled) {
+        DanmakuChoiceRow("Hiệu ứng chữ", DanmakuPrefs.EFFECT_LABELS, settings.effect, settings.enabled) {
             onChange(settings.copy(effect = it))
         }
-        DanmakuChoiceRow("弹幕密度", DanmakuPrefs.DENSITY_LABELS, settings.density, settings.enabled) {
+        DanmakuChoiceRow("Mật độ", DanmakuPrefs.DENSITY_LABELS, settings.density, settings.enabled) {
             onChange(settings.copy(density = it))
         }
-        DanmakuChoiceRow("移动速度", DanmakuPrefs.SPEED_LABELS, settings.speed, settings.enabled) {
+        DanmakuChoiceRow("Tốc độ chạy", DanmakuPrefs.SPEED_LABELS, settings.speed, settings.enabled) {
             onChange(settings.copy(speed = it))
         }
-        Text("恢复默认设置", color = Color.White.copy(alpha = .7f), fontSize = 12.sp,
+        Text("Khôi phục mặc định", color = Color.White.copy(alpha = .7f), fontSize = 12.sp,
             modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(8.dp))
                 .clickable(onClickLabel = "恢复弹幕默认设置") {
                     // 只重置显示参数，开关状态和屏蔽词列表保持用户当前的选择。
@@ -158,13 +158,13 @@ private fun DanmakuBlocklistSection(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("屏蔽词", color = Color.White.copy(alpha = if (enabled) .94f else .48f),
+                Text("Từ khóa chặn", color = Color.White.copy(alpha = if (enabled) .94f else .48f),
                     fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text("${words.size}/${DanmakuPrefs.MAX_BLOCKED_WORDS}",
                     color = Color.White.copy(alpha = .5f), fontSize = 11.sp)
             }
             if (words.isNotEmpty()) {
-                Text("清空", color = Color.White.copy(alpha = .68f), fontSize = 12.sp,
+                Text("Xóa hết", color = Color.White.copy(alpha = .68f), fontSize = 12.sp,
                     modifier = Modifier.clip(RoundedCornerShape(6.dp))
                         .clickable(onClickLabel = "清空弹幕屏蔽词") { onChange(emptyList()) }
                         .padding(horizontal = 6.dp, vertical = 3.dp)
@@ -184,7 +184,7 @@ private fun DanmakuBlocklistSection(
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (input.isEmpty()) {
-                    Text("输入关键词（逗号分隔可批量添加）", color = Color.White.copy(alpha = .42f),
+                    Text("Nhập từ khóa (cách nhau bởi dấu phẩy)", color = Color.White.copy(alpha = .42f),
                         fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 BasicTextField(
@@ -209,12 +209,12 @@ private fun DanmakuBlocklistSection(
                     .testTag("player_danmaku_block_add"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("添加", color = if (canAdd) Color.White else Color.White.copy(alpha = .4f),
+                Text("Thêm", color = if (canAdd) Color.White else Color.White.copy(alpha = .4f),
                     fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         if (words.isEmpty()) {
-            Text("包含屏蔽词的弹幕会自动隐藏，不区分大小写，最多支持 ${DanmakuPrefs.MAX_BLOCKED_WORDS} 条。",
+            Text("Đạn mạc chứa từ khóa sẽ tự ẩn (không phân biệt hoa/thường), tối đa ${DanmakuPrefs.MAX_BLOCKED_WORDS} từ.",
                 color = Color.White.copy(alpha = .48f), fontSize = 11.sp, lineHeight = 16.sp)
         } else {
             FlowRow(

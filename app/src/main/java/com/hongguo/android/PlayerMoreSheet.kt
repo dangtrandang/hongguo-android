@@ -75,14 +75,14 @@ private val MoreSheetTrackBg = Color.Black.copy(alpha = 0.34f)
 private val MoreQualityOrder = listOf("", "1080p", "720p", "480p")
 
 private fun moreQualityHint(quality: String): String = when (quality.lowercase(Locale.ROOT)) {
-    "1080p" -> "超清画质 · 细节更锐利"
-    "720p" -> "高清均衡 · 兼顾流量"
-    "480p" -> "标清省流 · 弱网更稳"
-    else -> "智能匹配当前网络"
+    "1080p" -> "Siêu nét · Chi tiết rõ ràng"
+    "720p" -> "HD cân bằng · Tiết kiệm dung lượng"
+    "480p" -> "Tiêu chuẩn · Mượt khi mạng yếu"
+    else -> "Tự động theo tốc độ mạng"
 }
 
 private fun moreQualityShortLabel(quality: String): String =
-    if (quality.isEmpty()) "自动" else quality.uppercase(Locale.ROOT)
+    if (quality.isEmpty()) "Tự động" else quality.uppercase(Locale.ROOT)
 
 @Composable
 internal fun PlayerMoreContent(
@@ -190,7 +190,7 @@ private fun MoreMainView(
         append(moreQualityShortLabel(state.playbackQuality))
         append(" · ")
         append(playbackSpeedLabel(state.playbackSpeed))
-        if (state.sleepTimer.isActive) append(" · 定时")
+        if (state.sleepTimer.isActive) append(" · Hẹn giờ")
     }
     Row(
         Modifier.fillMaxWidth(),
@@ -198,7 +198,7 @@ private fun MoreMainView(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("更多设置", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("Cài đặt thêm", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Box(
                 Modifier
                     .clip(RoundedCornerShape(50))
@@ -225,7 +225,7 @@ private fun MoreMainView(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MoreActionTile(
                 icon = Icons.Rounded.Bedtime,
-                label = state.sleepTimer.badgeText ?: "定时关闭",
+                label = state.sleepTimer.badgeText ?: "Hẹn giờ tắt",
                 active = state.sleepTimer.isActive,
                 tag = "player_more_sleep_timer",
                 modifier = Modifier.weight(1f),
@@ -233,7 +233,7 @@ private fun MoreMainView(
             )
             MoreActionTile(
                 icon = Icons.Rounded.Headphones,
-                label = if (state.backgroundPlayback) "后台已开" else "后台播放",
+                label = if (state.backgroundPlayback) "Đang phát nền" else "Phát nền",
                 active = state.backgroundPlayback,
                 tag = "player_more_background_playback",
                 modifier = Modifier.weight(1f),
@@ -241,7 +241,7 @@ private fun MoreMainView(
             )
             MoreActionTile(
                 icon = AppIcons.PictureInPicture,
-                label = "小窗播放",
+                label = "Cửa sổ nhỏ",
                 active = false,
                 enabled = pipSupported,
                 tag = "player_more_pip",
@@ -252,7 +252,7 @@ private fun MoreMainView(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MoreActionTile(
                 icon = Icons.Rounded.Subtitles,
-                label = "弹幕设置",
+                label = "Đạn mạc",
                 active = false,
                 showDot = state.danmaku.enabled,
                 tag = "player_more_danmaku_settings",
@@ -261,7 +261,7 @@ private fun MoreMainView(
             )
             MoreActionTile(
                 icon = Icons.Rounded.OpenInFull,
-                label = if (isPortrait) (if (portraitImmersive) "退出沉浸" else "竖屏沉浸") else "清屏播放",
+                label = if (isPortrait) (if (portraitImmersive) "Thoát toàn màn" else "Toàn màn dọc") else "Ẩn giao diện",
                 active = isPortrait && portraitImmersive,
                 tag = "player_more_clean_screen",
                 modifier = Modifier.weight(1f),
@@ -269,7 +269,7 @@ private fun MoreMainView(
             )
             MoreActionTile(
                 icon = Icons.Rounded.Repeat,
-                label = if (state.autoPlayNext) "自动连播" else "连播已关",
+                label = if (state.autoPlayNext) "Tự chuyển tập" else "Tắt chuyển tập",
                 active = state.autoPlayNext,
                 tag = "player_more_auto_next",
                 modifier = Modifier.weight(1f),
@@ -298,7 +298,7 @@ private fun MoreMainView(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("清晰度", color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text("Chất lượng", color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
             Text(moreQualityHint(state.playbackQuality), color = Color.White.copy(alpha = 0.50f), fontSize = 11.sp)
         }
         Row(
@@ -334,8 +334,8 @@ private fun MoreMainView(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("播放倍速", color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-            Text("长按画面临时 ${playbackSpeedLabel(holdSpeed)}", color = Color.White.copy(alpha = 0.48f), fontSize = 11.sp)
+            Text("Tốc độ phát", color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text("Nhấn giữ màn hình để tạm tua ${playbackSpeedLabel(holdSpeed)}", color = Color.White.copy(alpha = 0.48f), fontSize = 11.sp)
         }
         Column(
             Modifier
@@ -459,9 +459,9 @@ private fun MoreTimerView(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.ChevronLeft, contentDescription = "返回", tint = Color.White.copy(alpha = 0.82f), modifier = Modifier.size(20.dp))
-            Text("返回", color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp)
+            Text("Quay lại", color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp)
         }
-        Text("定时关闭", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text("Hẹn giờ tắt", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(
             sleepTimer.detailedStatusText,
             color = if (sleepTimer.isActive) MoreSheetAccent else Color.White.copy(alpha = 0.48f),
@@ -478,9 +478,9 @@ private fun MoreTimerView(
             .background(MoreSheetCardBg)
             .border(1.dp, MoreSheetBorder, RoundedCornerShape(16.dp))
     ) {
-        TimerOptionRow("不开启", "持续播放，不自动暂停", sleepTimer.mode == SleepTimerMode.Off, onOff)
+        TimerOptionRow("Không bật", "Phát liên tục, không tự dừng", sleepTimer.mode == SleepTimerMode.Off, onOff)
         HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
-        TimerOptionRow("播完本集关闭", "当前集播放结束后自动暂停", sleepTimer.mode == SleepTimerMode.EndOfEpisode, onEndOfEpisode)
+        TimerOptionRow("Hết tập này thì tắt", "Tự dừng sau khi phát xong tập hiện tại", sleepTimer.mode == SleepTimerMode.EndOfEpisode, onEndOfEpisode)
         SleepTimerRules.PRESET_MINUTES.forEach { mins ->
             HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
             val desc = when (mins) {

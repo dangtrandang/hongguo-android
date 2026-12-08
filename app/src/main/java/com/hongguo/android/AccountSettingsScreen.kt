@@ -53,11 +53,11 @@ import java.util.Date
 import java.util.Locale
 
 internal fun accountSettingsStatusPill(state: AccountState): String = when (state.sessionStatus) {
-    AccountSessionStatus.LOGGED_IN -> if (state.syncEnabled) "同步已开" else "已登录"
-    AccountSessionStatus.WEBSITE_ONLY -> "待连接"
-    AccountSessionStatus.NEEDS_VERIFICATION -> "待验证"
-    AccountSessionStatus.RESTORING -> "确认中"
-    AccountSessionStatus.SIGNED_OUT -> if (state.localClearFailed) "需清理" else "未登录"
+    AccountSessionStatus.LOGGED_IN -> if (state.syncEnabled) "Đang đồng bộ" else "Đã đăng nhập"
+    AccountSessionStatus.WEBSITE_ONLY -> "Chờ kết nối"
+    AccountSessionStatus.NEEDS_VERIFICATION -> "Cần xác minh"
+    AccountSessionStatus.RESTORING -> "Đang kiểm tra"
+    AccountSessionStatus.SIGNED_OUT -> if (state.localClearFailed) "Cần dọn dẹp" else "Chưa đăng nhập"
 }
 
 internal fun formatAccountSyncTime(epochMs: Long): String {
@@ -119,7 +119,7 @@ internal fun AccountSettingsScreen(
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp + navClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PageHeader("账号设置", "返回软件设置", "account_settings_back", onBack)
+        PageHeader("Cài đặt tài khoản", "Quay lại Cài đặt", "account_settings_back", onBack)
 
         if (state.message != null || state.loginDiagnostic != null) {
             Surface(
@@ -199,14 +199,14 @@ internal fun AccountSettingsScreen(
         ) {
             Column {
                 SettingSwitch(
-                    title = "同步此后观看进度",
+                    title = "Đồng bộ tiến độ xem từ bây giờ",
                     subtitle = when {
-                        signedIn && state.syncEnabled -> "已开启：此后实际播放的剧集与进度将自动同步至红果账号"
-                        signedIn -> "默认关闭：开启后仅同步此后实际播放的进度，不上传本机旧记录"
-                        sessionStatus == AccountSessionStatus.WEBSITE_ONLY -> "完成云账号连接后，才可开启观看进度同步"
-                        sessionStatus == AccountSessionStatus.NEEDS_VERIFICATION -> "重新验证账号后，可管理观看进度同步"
-                        sessionStatus == AccountSessionStatus.RESTORING -> "正在确认账号状态…"
-                        else -> "登录红果账号后可开启，开启后不会上传本机旧记录"
+                        signedIn && state.syncEnabled -> "Đã bật: các tập phát từ bây giờ sẽ tự đồng bộ lên tài khoản Hongguo"
+                        signedIn -> "Mặc định tắt: khi bật chỉ đồng bộ tiến độ mới, không tải lịch sử cũ trên máy"
+                        sessionStatus == AccountSessionStatus.WEBSITE_ONLY -> "Hoàn tất kết nối tài khoản đám mây để bật đồng bộ"
+                        sessionStatus == AccountSessionStatus.NEEDS_VERIFICATION -> "Xác minh lại tài khoản để quản lý đồng bộ tiến độ"
+                        sessionStatus == AccountSessionStatus.RESTORING -> "Đang kiểm tra trạng thái tài khoản…"
+                        else -> "Đăng nhập tài khoản Hongguo để bật đồng bộ tiến độ"
                     },
                     checked = signedIn && state.syncEnabled,
                     enabled = signedIn && !state.busy,
@@ -244,14 +244,14 @@ internal fun AccountSettingsScreen(
                         )
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("进度上报状态", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Trạng thái đồng bộ tiến độ", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             text = when {
-                                !signedIn -> "未连接云账号，播放进度仅保存在当前设备"
-                                state.pendingProgressCount > 0 -> "还有 ${state.pendingProgressCount} 条观看进度待确认上报"
-                                state.lastSyncAt > 0L -> "最近云端同步：${formatAccountSyncTime(state.lastSyncAt)}"
-                                state.syncEnabled -> "等待新的播放记录触发自动上报"
-                                else -> "已暂停上报，本机观看记录不受影响"
+                                !signedIn -> "Chưa kết nối tài khoản đám mây, tiến độ chỉ lưu trên máy"
+                                state.pendingProgressCount > 0 -> "Còn ${state.pendingProgressCount} mục tiến độ chờ đồng bộ"
+                                state.lastSyncAt > 0L -> "Đồng bộ gần nhất: ${formatAccountSyncTime(state.lastSyncAt)}"
+                                state.syncEnabled -> "Chờ lịch sử phát mới để tự động đồng bộ"
+                                else -> "Đã tạm dừng đồng bộ, lịch sử trên máy vẫn giữ nguyên"
                             },
                             color = if (signedIn && state.pendingProgressCount > 0) StatusWarn else Muted,
                             fontSize = 12.sp,
@@ -269,7 +269,7 @@ internal fun AccountSettingsScreen(
                                 .clickable { accountModel.flushProgress(ownerKey) },
                         ) {
                             Text(
-                                text = "立即上报",
+                                text = "Đồng bộ ngay",
                                 color = AccentInk,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -287,9 +287,9 @@ internal fun AccountSettingsScreen(
                         ) {
                             Text(
                                 text = when {
-                                    !signedIn -> "仅本机"
-                                    state.syncEnabled -> "自动上报"
-                                    else -> "已关闭"
+                                    !signedIn -> "Chỉ trên máy"
+                                    state.syncEnabled -> "Tự động"
+                                    else -> "Đã tắt"
                                 },
                                 color = if (signedIn && state.syncEnabled) StatusOk else Muted,
                                 fontSize = 11.sp,
@@ -336,7 +336,7 @@ internal fun AccountSettingsScreen(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
-                            text = if (sessionStatus == AccountSessionStatus.NEEDS_VERIFICATION) "重新验证并刷新账号" else "刷新账号数据",
+                            text = if (sessionStatus == AccountSessionStatus.NEEDS_VERIFICATION) "Xác minh lại & làm mới" else "Làm mới dữ liệu tài khoản",
                             color = if (canRefresh || state.busy) Ink else Ink.copy(alpha = 0.55f),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -399,13 +399,13 @@ internal fun AccountSettingsScreen(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
-                            text = if (signedIn) "我的账号" else "登录与连接方式",
+                            text = if (signedIn) "Tài khoản của tôi" else "Cách đăng nhập & kết nối",
                             color = Ink,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = if (signedIn) "查看账号的收藏、点赞和预约" else "支持手机验证码和扫码登录",
+                            text = if (signedIn) "Xem yêu thích, lượt thích và hẹn xem của tài khoản" else "Hỗ trợ mã OTP điện thoại và quét mã QR",
                             color = Muted,
                             fontSize = 12.sp,
                             maxLines = 1,
@@ -441,16 +441,16 @@ internal fun AccountSettingsScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
                                 text = when {
-                                    localResetRequired -> "清除本机保存的登录态"
-                                    sessionStatus == AccountSessionStatus.WEBSITE_ONLY -> "退出已保存的官网登录"
-                                    else -> "退出红果账号"
+                                    localResetRequired -> "Xóa phiên đăng nhập trên máy"
+                                    sessionStatus == AccountSessionStatus.WEBSITE_ONLY -> "Đăng xuất phiên web đã lưu"
+                                    else -> "Đăng xuất tài khoản Hongguo"
                                 },
                                 color = AccentInk,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                text = "退出后停止账号同步，未登录时的记录会继续保留",
+                                text = "Sau khi đăng xuất sẽ dừng đồng bộ, lịch sử chưa đăng nhập vẫn giữ lại",
                                 color = Muted,
                                 fontSize = 12.sp,
                                 maxLines = 1,
@@ -485,7 +485,7 @@ internal fun AccountSettingsScreen(
                     tint = StatusOk,
                 )
                 Text(
-                    text = "收藏与观看历史会在登录后自动合并展示。开启同步后，只上传此后的观看进度。账号凭据加密保存在本机。",
+                    text = "Yêu thích và lịch sử xem sẽ tự gộp sau khi đăng nhập. Thông tin đăng nhập được mã hóa an toàn trên máy.",
                     color = Muted,
                     fontSize = 12.sp,
                     lineHeight = 19.sp,
@@ -535,14 +535,14 @@ private fun AccountSettingsIdentityCard(
         AccountSessionStatus.WEBSITE_ONLY -> state.websiteProfile?.nickname ?: "官网登录已保存"
         AccountSessionStatus.NEEDS_VERIFICATION -> state.profile?.nickname?.ifBlank { "已保存账号" } ?: "已保存账号"
         AccountSessionStatus.RESTORING -> "正在确认已保存账号"
-        AccountSessionStatus.SIGNED_OUT -> "未登录红果账号"
+        AccountSessionStatus.SIGNED_OUT -> "Chưa đăng nhập tài khoản"
     }
     val statusSubtitle = when (status) {
         AccountSessionStatus.LOGGED_IN -> "红果号 ${state.profile?.id.orEmpty()} · 账号已连接"
         AccountSessionStatus.WEBSITE_ONLY -> "官网已登录，手机云账号待连接"
         AccountSessionStatus.NEEDS_VERIFICATION -> "登录态需要重新验证后继续同步"
         AccountSessionStatus.RESTORING -> "正在读取本机加密登录态…"
-        AccountSessionStatus.SIGNED_OUT -> "登录后可同步收藏并开启进度同步"
+        AccountSessionStatus.SIGNED_OUT -> "Đăng nhập để đồng bộ yêu thích và tiến độ xem"
     }
     val dotColor = when (status) {
         AccountSessionStatus.LOGGED_IN -> StatusOk
@@ -616,9 +616,9 @@ private fun AccountSettingsIdentityCard(
                 ) {
                     Text(
                         text = when (status) {
-                            AccountSessionStatus.LOGGED_IN -> "我的账号"
-                            AccountSessionStatus.SIGNED_OUT -> "去登录"
-                            else -> "管理"
+                            AccountSessionStatus.LOGGED_IN -> "Tài khoản"
+                            AccountSessionStatus.SIGNED_OUT -> "Đăng nhập"
+                            else -> "Quản lý"
                         },
                         color = if (signedIn) Ink else AccentInk,
                         fontSize = 12.sp,
@@ -640,26 +640,26 @@ private fun AccountSettingsIdentityCard(
                 ) {
                     AccountQuickStat(
                         value = historyCount.toString(),
-                        label = "观看历史",
+                        label = "Lịch sử",
                         modifier = Modifier.weight(1f),
                         onClick = onOpenHistory,
                     )
                     AccountQuickStat(
                         value = favoriteCount.toString(),
-                        label = "收藏",
+                        label = "Yêu thích",
                         valueColor = AccentInk,
                         modifier = Modifier.weight(1f),
                         onClick = { onOpenSection(AccountSection.FAVORITES) },
                     )
                     AccountQuickStat(
                         value = state.likes.size.toString(),
-                        label = "点赞",
+                        label = "Đã thích",
                         modifier = Modifier.weight(1f),
                         onClick = { onOpenSection(AccountSection.LIKES) },
                     )
                     AccountQuickStat(
                         value = state.reservations.size.toString(),
-                        label = "预约",
+                        label = "Hẹn xem",
                         modifier = Modifier.weight(1f),
                         onClick = { onOpenSection(AccountSection.RESERVATIONS) },
                     )

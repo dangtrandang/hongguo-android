@@ -258,14 +258,14 @@ class MainActivity : ComponentActivity() {
                                 }
                                 AppTab.MINE -> MyScreen(state, model, updateState, updateModel,
                                     accountName = if (accountState.sessionStatus == AccountSessionStatus.WEBSITE_ONLY)
-                                        accountState.websiteProfile?.nickname ?: "官网登录已保存" else accountState.profile?.nickname,
+                                        accountState.websiteProfile?.nickname ?: "Đã lưu phiên web" else accountState.profile?.nickname,
                                     accountAvatar = if (accountState.sessionStatus == AccountSessionStatus.WEBSITE_ONLY)
                                         accountState.websiteProfile?.avatarUrl else accountState.profile?.avatarUrl,
                                     accountStatus = when (accountState.sessionStatus) {
-                                        AccountSessionStatus.WEBSITE_ONLY -> "官网已登录，手机云账号未接通"
-                                        AccountSessionStatus.LOGGED_IN -> if (accountState.syncEnabled) "观看进度同步已开启" else "观看进度同步已关闭"
-                                        AccountSessionStatus.NEEDS_VERIFICATION -> "已保存账号，等待重新验证"
-                                        else -> "登录后查看收藏、历史与预约"
+                                        AccountSessionStatus.WEBSITE_ONLY -> "Đã đăng nhập web, chưa kết nối đám mây"
+                                        AccountSessionStatus.LOGGED_IN -> if (accountState.syncEnabled) "Đã bật đồng bộ tiến độ xem" else "Đã tắt đồng bộ tiến độ xem"
+                                        AccountSessionStatus.NEEDS_VERIFICATION -> "Đã lưu tài khoản, cần xác minh lại"
+                                        else -> "Đăng nhập để xem yêu thích, lịch sử & hẹn xem"
                                     },
                                     accountSignedIn = signedIn,
                                     onOpenAccountSection = model::openAccountSection)
@@ -337,7 +337,7 @@ class MainActivity : ComponentActivity() {
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Orange)
-                                Text("正在打开剧集…", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text("Đang mở tập phim…", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -389,7 +389,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val result = snackbar.showSnackbar(
                         message = updateNotice,
-                        actionLabel = if (failed) "查看" else null,
+                        actionLabel = if (failed) "Xem" else null,
                         duration = if (failed) SnackbarDuration.Long else SnackbarDuration.Short,
                     )
                     if (result == SnackbarResult.ActionPerformed) updateModel.showUpdateDialog()
@@ -424,7 +424,7 @@ private fun BrandHeader() {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         // Minimal red-fruit brand mark, shared with the launcher icon (res/drawable/ic_logo.xml, vector).
         Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(34.dp))
-        Text("红果剧场", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text("Hongguo VN", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
     }
 }
 

@@ -167,20 +167,20 @@ internal fun AppNavigation(selected: AppTab, onSelect: (AppTab) -> Unit, modifie
 /** Same four destinations in every theme; labels, icons and the selection mark differ per layout. */
 internal fun navTabs(style: AppThemeStyle): List<AppNavTab> = when (style) {
     AppThemeStyle.IMMERSIVE -> listOf(
-        AppNavTab(AppTab.HOME, "首页", AppIcons.Home, AppIcons.HomeFilled),
-        AppNavTab(AppTab.CATEGORY, "发现", AppIcons.Explore, AppIcons.ExploreFilled),
-        AppNavTab(AppTab.FAVORITES, "片单", AppIcons.VideoLibrary, AppIcons.VideoLibraryFilled),
-        AppNavTab(AppTab.MINE, "我的", AppIcons.Person, AppIcons.PersonFilled))
+        AppNavTab(AppTab.HOME, "Trang chủ", AppIcons.Home, AppIcons.HomeFilled),
+        AppNavTab(AppTab.CATEGORY, "Khám phá", AppIcons.Explore, AppIcons.ExploreFilled),
+        AppNavTab(AppTab.FAVORITES, "Tủ phim", AppIcons.VideoLibrary, AppIcons.VideoLibraryFilled),
+        AppNavTab(AppTab.MINE, "Của tôi", AppIcons.Person, AppIcons.PersonFilled))
     AppThemeStyle.CARDS -> listOf(
-        AppNavTab(AppTab.HOME, "首页", AppIcons.Home, AppIcons.HomeFilled),
-        AppNavTab(AppTab.CATEGORY, "发现", AppIcons.Explore, AppIcons.ExploreFilled),
-        AppNavTab(AppTab.FAVORITES, "片单", AppIcons.VideoLibrary, AppIcons.VideoLibraryFilled),
-        AppNavTab(AppTab.MINE, "我的", AppIcons.Person, AppIcons.PersonFilled))
+        AppNavTab(AppTab.HOME, "Trang chủ", AppIcons.Home, AppIcons.HomeFilled),
+        AppNavTab(AppTab.CATEGORY, "Khám phá", AppIcons.Explore, AppIcons.ExploreFilled),
+        AppNavTab(AppTab.FAVORITES, "Tủ phim", AppIcons.VideoLibrary, AppIcons.VideoLibraryFilled),
+        AppNavTab(AppTab.MINE, "Của tôi", AppIcons.Person, AppIcons.PersonFilled))
     AppThemeStyle.WARM -> listOf(
-        AppNavTab(AppTab.HOME, "首页", AppIcons.Home, AppIcons.Home),
-        AppNavTab(AppTab.CATEGORY, "发现", AppIcons.Explore, AppIcons.Explore),
-        AppNavTab(AppTab.FAVORITES, "片单", AppIcons.VideoLibrary, AppIcons.VideoLibrary),
-        AppNavTab(AppTab.MINE, "我的", AppIcons.Person, AppIcons.Person))
+        AppNavTab(AppTab.HOME, "Trang chủ", AppIcons.Home, AppIcons.Home),
+        AppNavTab(AppTab.CATEGORY, "Khám phá", AppIcons.Explore, AppIcons.Explore),
+        AppNavTab(AppTab.FAVORITES, "Tủ phim", AppIcons.VideoLibrary, AppIcons.VideoLibrary),
+        AppNavTab(AppTab.MINE, "Của tôi", AppIcons.Person, AppIcons.Person))
 }
 
 /**

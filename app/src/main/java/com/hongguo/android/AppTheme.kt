@@ -42,9 +42,9 @@ import androidx.core.graphics.drawable.toDrawable
 
 /** User-selectable interface styles. The key is what is persisted, so never rename an existing key. */
 enum class AppThemeStyle(val key: String, val label: String, val summary: String) {
-    WARM("warm", "暖白精修", "温暖留白的经典布局：推荐位、继续观看横滑和三列封面，适合日常找剧。"),
-    IMMERSIVE("immersive", "沉浸暗场", "竖屏沉浸布局：首页上下滑动刷剧，发现看榜单，片单页接着看。"),
-    CARDS("cards", "内容卡片", "切换推荐、新剧和漫剧频道，用双列卡片浏览剧集。");
+    WARM("warm", "Trắng ấm cổ điển", "Bố cục cổ điển: mục đề xuất, xem tiếp và lưới 3 cột dễ tìm phim."),
+    IMMERSIVE("immersive", "Lướt dọc tối", "Bố cục lướt dọc toàn màn hình kiểu video ngắn, xem bảng xếp hạng & tủ phim."),
+    CARDS("cards", "Thẻ nội dung", "Chuyển kênh đề xuất, phim mới, hoạt hình với lưới thẻ 2 cột.");
 
     companion object {
         fun fromKey(key: String?): AppThemeStyle = entries.firstOrNull { it.key == key } ?: IMMERSIVE
@@ -53,7 +53,7 @@ enum class AppThemeStyle(val key: String, val label: String, val summary: String
 
 /** Whether the interface is light or dark, independent of the layout. */
 enum class ThemeMode(val key: String, val label: String) {
-    SYSTEM("system", "跟随系统"), LIGHT("light", "浅色"), DARK("dark", "深色");
+    SYSTEM("system", "Theo hệ thống"), LIGHT("light", "Sáng"), DARK("dark", "Tối");
 
     companion object {
         /** The old switch meant following the system. Null means nothing was chosen yet. */
@@ -90,8 +90,8 @@ internal object ThemePreferences {
 
 /** Bottom bar look, chosen in 我的 › 设置. */
 enum class NavBarStyle(val key: String, val label: String) {
-    CLASSIC("classic", "经典"),
-    GLASS("glass", "液态玻璃");
+    CLASSIC("classic", "Cổ điển"),
+    GLASS("glass", "Kính lỏng");
 
     companion object {
         /** A saved choice wins; otherwise HyperOS (澎湃OS) starts with the glass capsule and other phones with the classic bar. */

@@ -102,7 +102,7 @@ internal fun CinemaChaseScreen(
             val historyColor by animatedTabColor(history, Ink, Muted)
 
             Text(
-                text = "收藏",
+                text = "Yêu thích",
                 color = chaseColor,
                 fontSize = animatedTabSize(!history, 24.sp, 15.sp),
                 fontWeight = if (!history) FontWeight.Black else FontWeight.Medium,
@@ -113,7 +113,7 @@ internal fun CinemaChaseScreen(
                     .testTag("library_favorites"),
             )
             Text(
-                text = "历史",
+                text = "Lịch sử",
                 color = historyColor,
                 fontSize = animatedTabSize(history, 24.sp, 15.sp),
                 fontWeight = if (history) FontWeight.Black else FontWeight.Medium,
@@ -130,7 +130,7 @@ internal fun CinemaChaseScreen(
                     onClick = { confirmClear = true },
                     modifier = Modifier.testTag("clear_$kind"),
                 ) {
-                    Text("清空", color = AccentInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Xóa hết", color = AccentInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             if (canManage) {
@@ -139,7 +139,7 @@ internal fun CinemaChaseScreen(
                     modifier = Modifier.testTag("library_manage"),
                 ) {
                     Text(
-                        text = if (managing) "完成" else "管理",
+                        text = if (managing) "Xong" else "Quản lý",
                         color = if (managing) AccentInk else Muted,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
@@ -154,15 +154,15 @@ internal fun CinemaChaseScreen(
             val busy = id in account.favoriteBusyIds
             val uncertain = id in account.favoriteUncertainIds
             val message = when {
-                busy -> "正在同步收藏…"
-                uncertain -> account.message ?: "本次收藏变更尚未确认。"
+                busy -> "Đang đồng bộ yêu thích…"
+                uncertain -> account.message ?: "Thay đổi yêu thích chưa được xác nhận."
                 else -> account.message
             }
             if (message != null) Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 AccountNotice(message, when {
                     busy -> null
-                    uncertain -> "核对状态"
-                    else -> "知道了"
+                    uncertain -> "Kiểm tra lại"
+                    else -> "Đã hiểu"
                 }, onAction = {
                     if (uncertain) {
                         if (owner != null && owner == accountModel.ownerKey) accountModel.resolveFavorite(id)
@@ -218,16 +218,16 @@ internal fun CinemaChaseScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = if (history) "全部看过（${activeEntries.size}）" else "全部收藏（${activeEntries.size}）",
+                        text = if (history) "Đã xem (${activeEntries.size})" else "Yêu thích (${activeEntries.size})",
                         color = Muted,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     if (managing && history) {
-                        Text("从本设备移除", color = AccentInk, fontSize = 11.sp)
+                        Text("Xóa khỏi thiết bị", color = AccentInk, fontSize = 11.sp)
                     } else if (managing && state.historyOwnerId == null && state.favorites.isNotEmpty()) {
                         TextButton(onClick = { confirmClear = true }, modifier = Modifier.testTag("clear_favorites")) {
-                            Text("清空", color = AccentInk, fontSize = 12.sp)
+                            Text("Xóa hết", color = AccentInk, fontSize = 12.sp)
                         }
                     }
                 }
@@ -237,7 +237,7 @@ internal fun CinemaChaseScreen(
                 item(key = "empty") {
                     if (!history && account.busy && state.historyOwnerId != null) {
                         Box(Modifier.padding(horizontal = 16.dp)) {
-                            AccountNotice("正在同步收藏…", tag = "chase_favorites_loading")
+                            AccountNotice("Đang đồng bộ yêu thích…", tag = "chase_favorites_loading")
                         }
                     } else if (!history && state.history.isNotEmpty()) {
                         // Compact refined card when user already has continue-watching items above
@@ -264,17 +264,17 @@ internal fun CinemaChaseScreen(
                                     Icon(AppIcons.Star, null, Modifier.size(20.dp), tint = AccentInk)
                                 }
                                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("还没有收藏的剧集", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("在短剧详情页点星标收藏，喜欢的故事会留在海报墙中。", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                                    Text("Chưa có phim yêu thích", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Bấm biểu tượng sao ở trang chi tiết phim để lưu vào tủ phim.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
                                 }
                             }
                         }
                     } else {
                         Box(Modifier.padding(horizontal = 16.dp)) {
                             EmptyPrompt(
-                                title = if (history) "还没有观看记录" else "还没有收藏的剧集",
-                                subtitle = if (history) "开始播放后，这里会记住集数和进度。"
-                                else "在剧集详情或播放器中点收藏，喜欢的故事就会留在这里。",
+                                title = if (history) "Chưa có lịch sử xem" else "Chưa có phim yêu thích",
+                                subtitle = if (history) "Khi bạn bắt đầu xem phim, tiến độ sẽ được lưu tại đây."
+                                else "Bấm yêu thích ở trang chi tiết hoặc trình phát để lưu phim hay tại đây.",
                             )
                         }
                     }
@@ -366,7 +366,7 @@ private fun TheaterResumeCard(
                     color = Color.White.copy(alpha = 0.18f),
                 ) {
                     Text(
-                        text = entry.completedCaption ?: "接着看 · 第 $ep 集",
+                        text = entry.completedCaption ?: "Xem tiếp · Tập $ep",
                         color = Color.White,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,

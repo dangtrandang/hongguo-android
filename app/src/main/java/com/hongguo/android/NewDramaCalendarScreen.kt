@@ -69,9 +69,9 @@ internal fun NewDramaCalendarEntryButton(model: HongguoViewModel, tag: String) {
 }
 
 private enum class CalendarTab(val label: String) {
-    TODAY("今日上新"),
-    RECENT_14("近 14 天"),
-    UPCOMING("即将上线"),
+    TODAY("Mới hôm nay"),
+    RECENT_14("14 ngày qua"),
+    UPCOMING("Sắp ra mắt"),
 }
 
 @Composable
@@ -84,7 +84,7 @@ internal fun NewDramaCalendarScreen(
     var latestGenre by rememberSaveable { mutableStateOf("short_play") }
     var recentGenre by rememberSaveable { mutableStateOf("short_play") }
     val genre = if (tab == CalendarTab.RECENT_14) recentGenre else latestGenre
-    val latestLabel = if (latestGenre == "short_play") CalendarTab.TODAY.label else "近 7 天上新"
+    val latestLabel = if (latestGenre == "short_play") CalendarTab.TODAY.label else "7 ngày qua"
     var feed by remember(tab, genre) { mutableStateOf(FeedState(loading = true)) }
     var loadJob by remember(tab, genre) { mutableStateOf<Job?>(null) }
     val scope = key(tab, genre) { rememberCoroutineScope() }
@@ -140,7 +140,7 @@ internal fun NewDramaCalendarScreen(
                 Icon(AppIcons.ArrowBack, "返回", tint = Ink)
             }
             Text(
-                text = "新剧上新",
+                text = "Lịch phim mới",
                 color = Ink,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
@@ -189,7 +189,7 @@ internal fun NewDramaCalendarScreen(
                     .padding(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf("short_play" to "短剧", "comic_series" to "漫剧", "ai_series" to "AI 剧").forEach { (key, label) ->
+                listOf("short_play" to "Phim ngắn", "comic_series" to "Hoạt hình", "ai_series" to "Phim AI").forEach { (key, label) ->
                     val selected = genre == key
                     Surface(
                         shape = RoundedCornerShape(10.dp),
@@ -252,11 +252,11 @@ internal fun NewDramaCalendarScreen(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         EmptyPrompt(
                             title = when {
-                                tab == CalendarTab.RECENT_14 -> "近 14 天暂无新剧数据"
-                                genre == "short_play" -> "今日暂未发现新上架短剧"
-                                else -> "近 7 天暂无上新"
+                                tab == CalendarTab.RECENT_14 -> "14 ngày qua chưa có phim mới"
+                                genre == "short_play" -> "Hôm nay chưa có phim mới"
+                                else -> "7 ngày qua chưa có phim mới"
                             },
-                            subtitle = "可以切换其他分类，或点击右上角刷新。",
+                            subtitle = "Hãy thử chuyển mục khác hoặc bấm làm mới ở góc trên phải.",
                         )
                     }
                 }
@@ -286,7 +286,7 @@ internal fun NewDramaCalendarScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (card.episodeCount > 0) {
-                            Text("全 ${card.episodeCount} 集", color = Muted, fontSize = 11.sp)
+                            Text("Trọn bộ ${card.episodeCount} tập", color = Muted, fontSize = 11.sp)
                         }
                     }
                 }
@@ -317,15 +317,15 @@ internal fun UpcomingScheduleList(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(Icons.Rounded.CalendarMonth, null, tint = Muted, modifier = Modifier.size(36.dp))
-            Text("登录后查看预约上线排期", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("Đăng nhập để xem lịch phim hẹn xem", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "连接红果账号后，将自动同步你在官方和本机预约的待上线新剧及预计上线日期。",
+                "Kết nối tài khoản Hongguo để tự đồng bộ lịch phát sóng các phim sắp ra mắt bạn đã đặt hẹn.",
                 color = Muted,
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
             )
             Button(onClick = onOpenAccount, shape = RoundedCornerShape(12.dp)) {
-                Text("登录红果账号")
+                Text("Đăng nhập tài khoản Hongguo")
             }
         }
         return
@@ -349,8 +349,8 @@ internal fun UpcomingScheduleList(
         if (upcoming.isEmpty() && online.isEmpty() && account.reservationsError == null) {
             item {
                 EmptyPrompt(
-                    title = if (account.busy) "正在同步预约排期…" else "暂无预约中的新剧",
-                    subtitle = "在剧集详情页的相关待上线作品中预约后，这里会按上线时间自动排期展示。",
+                    title = if (account.busy) "Đang đồng bộ lịch hẹn…" else "Chưa có phim hẹn xem",
+                    subtitle = "Khi bạn đặt hẹn phim sắp chiếu ở trang chi tiết, lịch sẽ hiển thị tại đây.",
                 )
             }
         }
@@ -363,7 +363,7 @@ internal fun UpcomingScheduleList(
                 ) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(Orange))
                     Text(heading, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("${entries.size} 部", color = Muted, fontSize = 12.sp)
+                    Text("${entries.size} bộ", color = Muted, fontSize = 12.sp)
                 }
             }
             items(entries.chunked(3).size, key = { idx -> "group_${heading}_$idx" }) { idx ->
@@ -371,7 +371,7 @@ internal fun UpcomingScheduleList(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { entry ->
                         val label = releaseLabel(account.reservationReleaseTexts[entry.card.id].orEmpty(), entry.updatedAt)
-                            .ifEmpty { "待公布上线时间" }
+                            .ifEmpty { "Chưa công bố ngày chiếu" }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Box(
                                 Modifier.fillMaxWidth().aspectRatio(DramaPosterRatio)
@@ -400,8 +400,8 @@ internal fun UpcomingScheduleList(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(StatusOk))
-                    Text("已上线预约作品", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("${online.size} 部", color = Muted, fontSize = 12.sp)
+                    Text("Phim hẹn xem đã phát sóng", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("${online.size} bộ", color = Muted, fontSize = 12.sp)
                 }
             }
             items(online.chunked(3).size, key = { idx -> "online_row_$idx" }) { idx ->
@@ -421,7 +421,7 @@ internal fun UpcomingScheduleList(
                             Text(entry.card.title, color = Ink, fontSize = 13.sp, lineHeight = 18.sp,
                                 fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Surface(shape = CircleShape, color = StatusOkSoft) {
-                                Text("已上线 · 点击观看", color = StatusOk, fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
+                                Text("Đã chiếu · Bấm xem", color = StatusOk, fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp))
                             }
