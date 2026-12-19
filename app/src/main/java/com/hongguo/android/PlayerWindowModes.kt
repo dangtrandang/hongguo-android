@@ -85,11 +85,11 @@ internal fun backReturnsToPortrait(requestedOrientation: Int?): Boolean =
 @Composable
 internal fun FullScreenWatchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(onClick = onClick, color = Color.White.copy(alpha = .14f), contentColor = Color.White, shape = RoundedCornerShape(8.dp),
-        modifier = modifier.testTag("player_full_screen").semantics { role = Role.Button; contentDescription = "全屏观看" }) {
+        modifier = modifier.testTag("player_full_screen").semantics { role = Role.Button; contentDescription = "Xem toàn màn hình" }) {
         Row(Modifier.padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(AppIcons.ScreenRotation, null, modifier = Modifier.size(17.dp))
             Spacer(Modifier.width(6.dp))
-            Text("全屏观看", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text("Xem toàn màn hình", fontSize = 13.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -137,7 +137,7 @@ internal fun rememberPlayerPictureInPicture(
         val (width, height) = pictureInPictureRatio(shownWidth, shownHeight)
         val intent = Intent(PipToggleAction).setPackage(context.packageName)
         val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val label = if (playing) "暂停" else "播放"
+        val label = if (playing) "Tạm dừng" else "Phát"
         val icon = Icon.createWithResource(context, if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
         val builder = PictureInPictureParams.Builder()
             .setAspectRatio(Rational(width, height))

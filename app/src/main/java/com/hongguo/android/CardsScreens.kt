@@ -95,11 +95,11 @@ internal fun CardsHome(state: HongguoUiState, model: HongguoViewModel) {
                 }
                 if (ranked.isNotEmpty()) item(span = StaggeredGridItemSpan.FullLine) { CardsHomeRanking(state, ranked, model) }
             }
-            if (state.home.loading && items.isEmpty()) item(span = StaggeredGridItemSpan.FullLine) { CardsLoading("正在读取剧集…") }
+            if (state.home.loading && items.isEmpty()) item(span = StaggeredGridItemSpan.FullLine) { CardsLoading("Đang tải danh sách phim…") }
             if (state.home.loaded && !state.home.loading && items.isEmpty() && state.home.error == null)
-                item(span = StaggeredGridItemSpan.FullLine) { EmptyPrompt("这一页暂时没有剧集", "可以刷新，或切换上方频道。") }
+                item(span = StaggeredGridItemSpan.FullLine) { EmptyPrompt("Trang này tạm chưa có phim", "Bạn có thể làm mới hoặc chuyển kênh ở trên.") }
             if (rest.isNotEmpty()) item(span = StaggeredGridItemSpan.FullLine) {
-                Text("猜你想看", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+                Text("Có thể bạn sẽ thích", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
             }
             staggeredItemsIndexed(rest, key = { _, card -> card.id }) { index, card ->
                 WaterfallCard(card, "cards_result_${index + 5}",
@@ -112,7 +112,7 @@ internal fun CardsHome(state: HongguoUiState, model: HongguoViewModel) {
                 LoadAheadFooter("cards_load_more")
             }
             if (!state.home.loading && !state.home.hasMore && items.isNotEmpty()) item(span = StaggeredGridItemSpan.FullLine) {
-                Text("已经到底了", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
+                Text("Đã đến cuối danh sách", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
             }
         }
     }
@@ -141,11 +141,11 @@ private fun CardsHomeSearch(ranked: DramaCard?, model: HongguoViewModel) {
             .padding(horizontal = 14.dp).testTag("cards_search"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(AppIcons.Search, null, tint = Muted, modifier = Modifier.size(20.dp))
-            Text(ranked?.title ?: "搜索剧名或关键词", color = Muted, fontSize = 14.sp,
+            Text(ranked?.title ?: "Tìm tên phim hoặc từ khóa", color = Muted, fontSize = 14.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         IconButton(onClick = { model.openPlayHistory() }, modifier = Modifier.testTag("cards_history")) {
-            Icon(AppIcons.History, "观看历史", tint = Ink)
+            Icon(AppIcons.History, "Lịch sử xem", tint = Ink)
         }
     }
 }
@@ -157,7 +157,7 @@ private fun CardsHomeChannels(state: HongguoUiState, model: HongguoViewModel) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(Int.MAX_VALUE)).padding(horizontal = 4.dp)
         .slidingIndicator(tabs, state.homeFeed, Orange, width = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Bottom) {
-        listOf(HomeFeed.LATEST to "新剧", HomeFeed.COMIC to "漫剧", HomeFeed.GUESS to "推荐").forEach { (feed, label) ->
+        listOf(HomeFeed.LATEST to "Phim mới", HomeFeed.COMIC to "Hoạt hình", HomeFeed.GUESS to "Đề xuất").forEach { (feed, label) ->
             val selected = state.homeFeed == feed
             val color by animatedTabColor(selected, Ink, Muted)
             Column(Modifier.tabAnchor(tabs, feed).quietSelectable(selected) { model.selectHomeFeed(feed) }
@@ -178,8 +178,8 @@ private fun CardsHomeContinue(entry: LibraryEntry, model: HongguoViewModel) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(AppIcons.Play, null, tint = AccentInk, modifier = Modifier.size(20.dp))
-            Text("继续看", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text("${entry.card.title} · ${entry.completedCaption ?: "第 ${entry.episodeIndex.coerceAtLeast(1)} 集"}", color = Muted, fontSize = 13.sp,
+            Text("Xem tiếp", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("${entry.card.title} · ${entry.completedCaption ?: "Tập ${entry.episodeIndex.coerceAtLeast(1)}"}", color = Muted, fontSize = 13.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Icon(AppIcons.ChevronRight, null, tint = Muted, modifier = Modifier.size(18.dp))
         }
@@ -190,7 +190,7 @@ private fun CardsHomeContinue(entry: LibraryEntry, model: HongguoViewModel) {
 private fun CardsHomeRanking(state: HongguoUiState, ranked: List<DramaCard>, model: HongguoViewModel) {
     Surface(color = CardSurface, shape = RoundedCornerShape(14.dp), modifier = Modifier.testTag("cards_ranking")) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
-            Text(when (state.homeFeed) { HomeFeed.LATEST -> "新剧榜"; HomeFeed.COMIC -> "漫剧榜"; else -> "为你推荐" },
+            Text(when (state.homeFeed) { HomeFeed.LATEST -> "BXH Phim mới"; HomeFeed.COMIC -> "BXH Hoạt hình"; else -> "Đề xuất cho bạn" },
                 color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 2.dp))
             ranked.forEachIndexed { index, card ->
                 Row(Modifier.fillMaxWidth().clickable { model.openDrama(card) }.heightIn(min = 52.dp)
@@ -201,7 +201,7 @@ private fun CardsHomeRanking(state: HongguoUiState, ranked: List<DramaCard>, mod
                     Cover(card.cover, card.title, Modifier.width(40.dp).aspectRatio(DramaPosterRatio))
                     Text(card.title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    if (card.episodeCount > 0) Text("${card.episodeCount} 集", color = Muted, fontSize = 12.sp)
+                    if (card.episodeCount > 0) Text("${card.episodeCount} tập", color = Muted, fontSize = 12.sp)
                 }
             }
         }
@@ -217,7 +217,7 @@ private fun WaterfallCard(card: DramaCard, tag: String, modifier: Modifier = Mod
             Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(card.title, color = Ink, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (card.episodeCount > 0) Text("全 ${card.episodeCount} 集", color = Muted, fontSize = 12.sp)
+                if (card.episodeCount > 0) Text("Trọn bộ ${card.episodeCount} tập", color = Muted, fontSize = 12.sp)
             }
         }
     }
@@ -252,9 +252,9 @@ internal fun CardsDiscover(state: HongguoUiState, model: HongguoViewModel) {
                 item { CardsDiscoverGenres(state, model) }
                 item { CardsDiscoverFilters(state, model, stacked = false) { showFilters = true } }
             }
-            if (state.category.loading && items.isEmpty()) item { CardsLoading("正在读取剧集…") }
+            if (state.category.loading && items.isEmpty()) item { CardsLoading("Đang tải danh sách phim…") }
             if (state.category.loaded && !state.category.loading && items.isEmpty() && state.category.error == null)
-                item { EmptyPrompt("没有符合条件的剧集", "试试减少筛选条件，或切换类型。") }
+                item { EmptyPrompt("Không có phim phù hợp", "Thử giảm bộ lọc hoặc đổi thể loại.") }
             itemsIndexed(items, key = { _, card -> card.id }) { index, card ->
                 Surface(onClick = { model.openDrama(card) }, color = CardSurface, shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.animateItem().testTag("cards_discover_$index")) {
@@ -267,13 +267,13 @@ internal fun CardsDiscover(state: HongguoUiState, model: HongguoViewModel) {
                                 maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.weight(1f))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (card.episodeCount > 0) "全 ${card.episodeCount} 集" else "查看剧集", color = Muted, fontSize = 12.sp,
+                                Text(if (card.episodeCount > 0) "Trọn bộ ${card.episodeCount} tập" else "Xem các tập", color = Muted, fontSize = 12.sp,
                                     modifier = Modifier.weight(1f))
                                 Surface(onClick = { model.playDrama(card) }, shape = RoundedCornerShape(50), color = Orange,
                                     modifier = Modifier.heightIn(min = 32.dp).testTag("cards_discover_play_$index")) {
                                     Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(AppIcons.Play, null, tint = OnOrange, modifier = Modifier.size(16.dp))
-                                        Text("播放", color = OnOrange, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Phát", color = OnOrange, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -286,7 +286,7 @@ internal fun CardsDiscover(state: HongguoUiState, model: HongguoViewModel) {
             } }
             if (state.category.hasMore && items.isNotEmpty() && state.category.error == null) item { LoadAheadFooter("cards_discover_more") }
             if (!state.category.loading && !state.category.hasMore && items.isNotEmpty()) item {
-                Text("已经到底了", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
+                Text("Đã đến cuối danh sách", Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Muted, fontSize = 12.sp)
             }
         }
     }
@@ -314,11 +314,11 @@ internal fun CardsDiscover(state: HongguoUiState, model: HongguoViewModel) {
 @Composable
 private fun CardsDiscoverTitleBar(model: HongguoViewModel) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("发现", color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f).padding(start = 4.dp))
+        Text("Khám phá", color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f).padding(start = 4.dp))
         NewDramaCalendarEntryButton(model, "cards_discover_calendar")
         RankEntryButton(model, "cards_discover_rank")
         IconButton(onClick = { model.selectTab(AppTab.SEARCH) }, modifier = Modifier.testTag("cards_discover_search")) {
-            Icon(AppIcons.Search, "搜索", tint = Ink)
+            Icon(AppIcons.Search, "Tìm kiếm", tint = Ink)
         }
     }
 }
@@ -328,7 +328,7 @@ private fun CardsDiscoverGenres(state: HongguoUiState, model: HongguoViewModel) 
     val tabs = rememberTabIndicator()
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CardSurface).padding(4.dp)
         .slidingPill(tabs, state.browseDraft.genre, Ink, corner = 9.dp)) {
-        listOf("short_play" to "短剧", "comic_series" to "漫剧", "ai_series" to "AI 剧").forEach { (genre, label) ->
+        listOf("short_play" to "Phim ngắn", "comic_series" to "Hoạt hình", "ai_series" to "Phim AI").forEach { (genre, label) ->
             val selected = state.browseDraft.genre == genre
             val color by animatedTabColor(selected, Canvas, Muted)
             Box(Modifier.weight(1f).tabAnchor(tabs, genre).clip(RoundedCornerShape(9.dp))
@@ -347,7 +347,7 @@ private fun CardsDiscoverFilters(state: HongguoUiState, model: HongguoViewModel,
     val group = state.filterGroups.firstOrNull { it.key == "theme" } ?: state.filterGroups.firstOrNull()
     val count = state.browseApplied.options.values.count { it.isNotBlank() }
     val chips: @Composable () -> Unit = {
-        DarkChip(if (count > 0) "筛选 · $count" else "全部筛选", count > 0, "cards_filters", AppIcons.Tune, onMore)
+        DarkChip(if (count > 0) "Lọc · $count" else "Tất cả bộ lọc", count > 0, "cards_filters", AppIcons.Tune, onMore)
         group?.options?.filter { it.id.isNotBlank() }?.take(12)?.forEach { option ->
             val selected = state.browseApplied.options[group.key] == option.id
             DarkChip(option.label, selected, "cards_quick_${group.key}_${option.id}") {
@@ -384,7 +384,7 @@ internal fun CardsDetail(state: HongguoUiState, model: HongguoViewModel, account
 internal fun TrendingList(cards: List<DramaCard>, onOpen: (DramaCard) -> Unit) {
     Surface(color = CardSurface, shape = RoundedCornerShape(14.dp), modifier = Modifier.testTag("search_trending")) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("大家都在看", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 6.dp))
+            Text("Mọi người đang xem", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 6.dp))
             cards.forEachIndexed { index, card ->
                 Row(Modifier.fillMaxWidth().clickable { onOpen(card) }.heightIn(min = 44.dp).testTag("search_trending_$index"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -392,7 +392,7 @@ internal fun TrendingList(cards: List<DramaCard>, onOpen: (DramaCard) -> Unit) {
                         fontWeight = FontWeight.Black, modifier = Modifier.width(20.dp))
                     Text(card.title, color = Ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f))
-                    if (card.episodeCount > 0) Text("${card.episodeCount} 集", color = Muted, fontSize = 12.sp)
+                    if (card.episodeCount > 0) Text("${card.episodeCount} tập", color = Muted, fontSize = 12.sp)
                 }
             }
         }

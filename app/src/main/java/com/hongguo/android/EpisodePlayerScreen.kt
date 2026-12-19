@@ -472,8 +472,8 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
             (playback.isPlaying || playback.playWhenReady)
         if (shouldKeepService) {
             val ep = detail.episodes.getOrNull(selected)
-            val sleepLabel = state.sleepTimer.badgeText?.let { " · 定时 $it" }.orEmpty()
-            val subtitle = "第 ${ep?.index ?: (selected + 1)} 集 / 共 ${detail.episodes.size} 集$sleepLabel"
+            val sleepLabel = state.sleepTimer.badgeText?.let { " · Hẹn giờ $it" }.orEmpty()
+            val subtitle = "Tập ${ep?.index ?: (selected + 1)} / ${detail.episodes.size} tập$sleepLabel"
             BackgroundPlaybackService.sync(
                 context = context,
                 title = detail.title,
@@ -499,11 +499,11 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
             cleanScreen = false
             if (!landscape && portraitImmersive && !state.portraitHideStatusBar) {
                 onPortraitImmersiveChange(false)
-                model.showPlayerNotice("已退出竖屏沉浸")
+                model.showPlayerNotice("Đã thoát chế độ xem dọc toàn màn hình")
             }
         } else {
             onPortraitImmersiveChange(false)
-            model.showPlayerNotice("已退出竖屏沉浸")
+            model.showPlayerNotice("Đã thoát chế độ xem dọc toàn màn hình")
         }
     }
     val onPlayerBack: () -> Unit = {
@@ -679,7 +679,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             modifier = Modifier.testTag("player_quality")
                 .onGloballyPositioned { qualityAnchor = it.boundsInRoot() }
-                .semantics { contentDescription = "清晰度，当前$currentQuality" },
+                .semantics { contentDescription = "Độ phân giải, hiện tại $currentQuality" },
         ) {
             Text(currentQuality, color = Color.White, fontSize = 13.sp,
                 fontWeight = FontWeight.Medium, maxLines = 1)
@@ -698,12 +698,12 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                     val entering = !portraitImmersive || !cleanScreen
                     onPortraitImmersiveChange(true)
                     cleanScreen = true
-                    if (entering) model.showPlayerNotice("已进入竖屏沉浸，双指捏合退出")
+                    if (entering) model.showPlayerNotice("Đã vào chế độ dọc toàn màn hình, chụm hai ngón để thoát")
                 } else {
                     val wasImmersive = portraitImmersive
                     onPortraitImmersiveChange(false)
                     cleanScreen = false
-                    if (wasImmersive) model.showPlayerNotice("已退出竖屏沉浸")
+                    if (wasImmersive) model.showPlayerNotice("Đã thoát chế độ xem dọc toàn màn hình")
                 }
             },
         drawer = { drawerModifier ->
@@ -781,7 +781,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                     // when enabled. Once a long press starts, moving keeps the temporary speed until release.
                     if (showComments) {
                         val playing = playback.playWhenReady && !playback.ended
-                        val label = if (playing) "暂停播放" else "继续播放"
+                        val label = if (playing) "Tạm dừng phát" else "Tiếp tục phát"
                         Box(Modifier.fillMaxSize().testTag("player_comment_video")
                             .clickable(onClickLabel = label, role = Role.Button, onClick = togglePlayback)
                             .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
@@ -795,10 +795,10 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                         onHoldSpeedChange = { holding ->
                             // Holding a paused video must not resume it or change the saved speed.
                             doubleSpeedHeld = holding && playback.isPlaying && !sheetOpen
-                        }, tapLabel = if (playback.playWhenReady && !playback.ended) "暂停" else "播放",
+                        }, tapLabel = if (playback.playWhenReady && !playback.ended) "Tạm dừng" else "Phát",
                         onAccessibilityClick = togglePlayback,
                         accessibilityActions = listOf(
-                            (if (cleanScreen) "显示控制栏" else "隐藏控制栏") to { cleanScreen = !cleanScreen },
+                            (if (cleanScreen) "Hiện thanh điều khiển" else "Ẩn thanh điều khiển") to { cleanScreen = !cleanScreen },
                         ), onSeekDrag = seekDrag,
                         landscapeGestures = if (landscape) state.playerGestures else null,
                         onLandscapeVerticalDrag = if (landscape) landscapeVerticalDrag else null,
@@ -834,19 +834,19 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(state.playbackError, color = Color.White, fontSize = 14.sp, lineHeight = 23.sp,
                             modifier = Modifier.testTag("media_status"))
-                        if (!touchLocked) Button(onClick = model::retryPlayback, modifier = Modifier.testTag("retry_playback"), shape = RoundedCornerShape(13.dp)) { Text("重新播放") }
+                        if (!touchLocked) Button(onClick = model::retryPlayback, modifier = Modifier.testTag("retry_playback"), shape = RoundedCornerShape(13.dp)) { Text("Phát lại") }
                     }
                     state.preparing || (activeVideo != null && playback.player == null) || (playback.isBuffering && playback.playWhenReady) -> if (loadingAllowed) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(13.dp)) {
                             CircularProgressIndicator(Modifier.size(32.dp), color = Color.White, strokeWidth = 2.dp)
-                            Text(if (state.preparing) preparationLabel(state.preparationStage) else "正在缓冲", color = Color.White.copy(alpha = .85f), fontSize = 12.sp,
+                            Text(if (state.preparing) preparationLabel(state.preparationStage) else "Đang đệm", color = Color.White.copy(alpha = .85f), fontSize = 12.sp,
                                 modifier = Modifier.testTag("media_status"))
-                            if (state.preparing && !touchLocked) TextButton(onClick = model::closePlayer) { Text(if (state.playerReturnsToDetail) "返回详情" else "返回", color = Color.White.copy(alpha = .75f)) }
+                            if (state.preparing && !touchLocked) TextButton(onClick = model::closePlayer) { Text(if (state.playerReturnsToDetail) "Quay lại chi tiết" else "Quay lại", color = Color.White.copy(alpha = .75f)) }
                         }
                     }
                     activeVideo != null && playback.player != null && (!playback.playWhenReady || playback.ended) -> {
                         IconButton(onClick = togglePlayback, modifier = Modifier.size(84.dp).testTag("player_resume")
-                            .semantics { contentDescription = if (playback.ended) "重新播放" else "继续播放" }) {
+                            .semantics { contentDescription = if (playback.ended) "Phát lại" else "Tiếp tục phát" }) {
                             RoundedPlayIcon(size = 64.dp)
                         }
                     }
@@ -874,7 +874,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
             Row(Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .5f))
                 .padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(AppIcons.FastForward, null, Modifier.size(16.dp), tint = Color.White)
-                Text(" ${playbackSpeedLabel(holdSpeed)} 临时加速中", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(" Đang tua nhanh ${playbackSpeedLabel(holdSpeed)}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
         val noticeText = state.playerNotice
@@ -908,7 +908,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                     title = detail.title,
                     onTitle = { showInfo = true },
                     onPictureInPicture = if (pip.supported && activeVideo != null) {
-                        { if (!pip.enter()) Toast.makeText(context, "系统未允许小窗播放，可在系统设置中为本应用开启画中画", Toast.LENGTH_LONG).show() }
+                        { if (!pip.enter()) Toast.makeText(context, "Hệ thống chưa cho phép cửa sổ nổi, hãy bật Hình trong hình trong Cài đặt", Toast.LENGTH_LONG).show() }
                     } else null,
                     showSystemStatus = true,
                     onMore = { moreSubview = PlayerMoreSubview.MAIN; showMore = true })
@@ -939,10 +939,10 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                 .only(WindowInsetsSides.End + WindowInsetsSides.Bottom))
                 .padding(end = 12.dp, bottom = if (landscape) 84.dp else 118.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                PlayerRailAction(if (anyFavorite) "已收藏" else "收藏", if (anyFavorite) AppIcons.StarFilled else AppIcons.Star,
-                    tint = if (anyFavorite) Orange else Color.White, label = if (anyFavorite) "取消收藏" else "收藏",
+                PlayerRailAction(if (anyFavorite) "Đã lưu" else "Yêu thích", if (anyFavorite) AppIcons.StarFilled else AppIcons.Star,
+                    tint = if (anyFavorite) Orange else Color.White, label = if (anyFavorite) "Bỏ lưu" else "Yêu thích",
                     tag = "player_favorite_options", enabled = !favoriteBusy && active, onClick = { model.toggleFavorite(card) })
-                PlayerRailAction("评论", AppIcons.Comment, label = "本集评论", tag = "player_episode_comments",
+                PlayerRailAction("Bình luận", AppIcons.Comment, label = "Bình luận tập này", tag = "player_episode_comments",
                     enabled = active && !sheetOpen && !pager.isScrollInProgress && visibleIndex == selected,
                     onClick = { showComments = true })
             }
@@ -1001,19 +1001,19 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                         onValueChangeFinished = onSeekFinished,
                         enabled = seekEnabled,
                         modifier = Modifier.weight(1f).padding(horizontal = 10.dp).testTag("player_seek")
-                            .semantics { contentDescription = "播放进度" },
+                            .semantics { contentDescription = "Tiến độ phát" },
                     )
                     Text(durationLabel, modifier = Modifier.widthIn(min = 40.dp), color = Color.White.copy(alpha = .62f),
                         fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1)
                 }
                 Row(Modifier.fillMaxWidth().offset(y = (-4).dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = togglePlayback, enabled = activeVideo != null && playback.player != null, modifier = Modifier.testTag("player_play_pause")
-                        .semantics { contentDescription = if (playback.playWhenReady && !playback.ended) "暂停" else "播放" }) {
+                        .semantics { contentDescription = if (playback.playWhenReady && !playback.ended) "Tạm dừng" else "Phát" }) {
                         Icon(if (playback.playWhenReady && !playback.ended) AppIcons.Pause else AppIcons.PlayFilled, null,
                             tint = Color.White, modifier = Modifier.size(28.dp))
                     }
                     IconButton(onClick = { model.playEpisode(selected + 1) }, enabled = selected + 1 < detail.episodes.size,
-                        modifier = Modifier.testTag("player_next").semantics { contentDescription = "下一集" }) {
+                        modifier = Modifier.testTag("player_next").semantics { contentDescription = "Tập tiếp" }) {
                         Icon(AppIcons.SkipNext, null, tint = Color.White.copy(alpha = if (selected + 1 < detail.episodes.size) 1f else .35f),
                             modifier = Modifier.size(26.dp))
                     }
@@ -1023,11 +1023,11 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                     qualityButton()
                     TextButton(onClick = { showSpeed = !showSpeed; if (showSpeed) showQuality = false }, modifier = Modifier.testTag("player_speed")
                         .onGloballyPositioned { speedAnchor = it.boundsInRoot() }
-                        .semantics { contentDescription = "播放速度，当前${playbackSpeedLabel(state.playbackSpeed)}" }) {
-                        Text("倍速 ${playbackSpeedLabel(state.playbackSpeed)}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        .semantics { contentDescription = "Tốc độ phát, hiện tại ${playbackSpeedLabel(state.playbackSpeed)}" }) {
+                        Text("Tốc độ ${playbackSpeedLabel(state.playbackSpeed)}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
                     IconButton(onClick = { activity?.requestPlayerFullScreen(false) },
-                        modifier = Modifier.testTag("player_exit_full_screen").semantics { contentDescription = "退出全屏" }) {
+                        modifier = Modifier.testTag("player_exit_full_screen").semantics { contentDescription = "Thoát toàn màn hình" }) {
                         Icon(AppIcons.FullscreenExit, null, tint = Color.White, modifier = Modifier.size(26.dp))
                     }
                 }
@@ -1043,7 +1043,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                             .padding(start = 16.dp, end = 72.dp)
                             .heightIn(min = 36.dp)
                             .testTag("player_drama_title")
-                            .clickable(onClickLabel = "打开短剧详情") { model.showDetailFromPlayer() },
+                            .clickable(onClickLabel = "Mở chi tiết phim") { model.showDetailFromPlayer() },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
@@ -1064,7 +1064,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                         onValueChangeFinished = onSeekFinished,
                         enabled = seekEnabled,
                         modifier = Modifier.padding(horizontal = 16.dp).testTag("player_seek")
-                            .semantics { contentDescription = "播放进度" },
+                            .semantics { contentDescription = "Tiến độ phát" },
                     )
                 }
                 Row(
@@ -1084,14 +1084,14 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(Color.White.copy(alpha = 0.10f))
                                 .testTag("player_episode_picker")
-                                .clickable(onClickLabel = "打开选集") { showEpisodes = true }
+                                .clickable(onClickLabel = "Mở danh sách tập") { showEpisodes = true }
                                 .padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Icon(Icons.AutoMirrored.Rounded.FormatListBulleted, null, tint = Orange, modifier = Modifier.size(16.dp))
-                                Text("选集 · 共 ${detail.episodes.size} 集", color = Color.White, fontSize = 12.sp,
+                                Text("Chọn tập · ${detail.episodes.size} tập", color = Color.White, fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Icon(Icons.Rounded.KeyboardArrowUp, null, tint = Color.White.copy(alpha = 0.62f), modifier = Modifier.size(18.dp))
@@ -1105,10 +1105,10 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                             .background(if (state.danmaku.enabled) Orange.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.10f))
                             .then(if (state.danmaku.enabled) Modifier.border(1.dp, Orange.copy(alpha = 0.38f), RoundedCornerShape(10.dp)) else Modifier)
                             .testTag("player_danmaku")
-                            .clickable(onClickLabel = if (state.danmaku.enabled) "关闭弹幕" else "开启弹幕") {
+                            .clickable(onClickLabel = if (state.danmaku.enabled) "Tắt đạn mạc" else "Bật đạn mạc") {
                                 model.setDanmakuEnabled(!state.danmaku.enabled)
                             }
-                            .semantics { contentDescription = if (state.danmaku.enabled) "关闭弹幕" else "开启弹幕" }
+                            .semantics { contentDescription = if (state.danmaku.enabled) "Tắt đạn mạc" else "Bật đạn mạc" }
                             .padding(horizontal = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1119,7 +1119,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                             modifier = Modifier.size(17.dp),
                         )
                         Text(
-                            "弹",
+                            "Đ",
                             color = if (state.danmaku.enabled) Orange else Color.White.copy(alpha = 0.55f),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -1134,8 +1134,8 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                             .background(Color.White.copy(alpha = 0.10f))
                             .testTag("player_speed")
                             .onGloballyPositioned { speedAnchor = it.boundsInRoot() }
-                            .clickable(onClickLabel = "播放速度") { showSpeed = !showSpeed; if (showSpeed) showQuality = false }
-                            .semantics { contentDescription = "播放速度，当前${playbackSpeedLabel(state.playbackSpeed)}" }
+                            .clickable(onClickLabel = "Tốc độ phát") { showSpeed = !showSpeed; if (showSpeed) showQuality = false }
+                            .semantics { contentDescription = "Tốc độ phát, hiện tại ${playbackSpeedLabel(state.playbackSpeed)}" }
                             .padding(horizontal = 9.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -1148,13 +1148,13 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
 
         if (showSpeed && !chromeHidden) speedAnchor?.let { anchor ->
             PlaybackOptionPicker(state.playbackSpeed, PlaybackSpeeds.asReversed(), anchor, playerOrigin,
-                tag = "player_speed", optionName = "倍速", label = ::playbackSpeedLabel,
+                tag = "player_speed", optionName = "Tốc độ", label = ::playbackSpeedLabel,
                 onSelect = { model.setPlaybackSpeed(it); showSpeed = false }, onDismiss = { showSpeed = false },
                 itemMinHeight = 40.dp)
         }
         if (showQuality && !chromeHidden) qualityAnchor?.let { anchor ->
             PlaybackOptionPicker(state.playbackQuality, PlaybackQualities, anchor, playerOrigin,
-                tag = "player_quality", optionName = "清晰度", label = ::playbackQualityLabel,
+                tag = "player_quality", optionName = "Độ phân giải", label = ::playbackQualityLabel,
                 onSelect = { quality ->
                     applyQualitySelection(quality)
                     showQuality = false
@@ -1205,7 +1205,7 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                 onToggleBackgroundPlayback = { model.setBackgroundPlayback(!state.backgroundPlayback) },
                 onToggleAutoPlayNext = { model.setAutoPlayNext(!state.autoPlayNext) },
                 onEnterPiP = {
-                    if (!pip.enter()) Toast.makeText(context, "系统未允许小窗播放，可在系统设置中为本应用开启画中画", Toast.LENGTH_LONG).show()
+                    if (!pip.enter()) Toast.makeText(context, "Hệ thống chưa cho phép cửa sổ nổi, hãy bật Hình trong hình trong Cài đặt", Toast.LENGTH_LONG).show()
                 },
                 onCleanScreen = { cleanScreen = true },
                 onSleepTimerOff = { model.setSleepTimerOff() },
@@ -1307,17 +1307,17 @@ private fun EpisodePager(state: HongguoUiState, model: HongguoViewModel, detail:
                     onToggleBackgroundPlayback = { model.setBackgroundPlayback(!state.backgroundPlayback) },
                     onToggleAutoPlayNext = { model.setAutoPlayNext(!state.autoPlayNext) },
                     onEnterPiP = {
-                        if (!pip.enter()) Toast.makeText(context, "系统未允许小窗播放，可在系统设置中为本应用开启画中画", Toast.LENGTH_LONG).show()
+                        if (!pip.enter()) Toast.makeText(context, "Hệ thống chưa cho phép cửa sổ nổi, hãy bật Hình trong hình trong Cài đặt", Toast.LENGTH_LONG).show()
                     },
                     onCleanScreen = {
                         if (portraitImmersive) {
                             onPortraitImmersiveChange(false)
                             cleanScreen = false
-                            model.showPlayerNotice("已退出竖屏沉浸")
+                            model.showPlayerNotice("Đã thoát chế độ xem dọc toàn màn hình")
                         } else {
                             onPortraitImmersiveChange(true)
                             cleanScreen = true
-                            model.showPlayerNotice("已进入竖屏沉浸，双指捏合退出")
+                            model.showPlayerNotice("Đã vào chế độ dọc toàn màn hình, chụm hai ngón để thoát")
                         }
                     },
                     onSleepTimerOff = { model.setSleepTimerOff() },
@@ -1384,12 +1384,12 @@ private fun PortraitPlayerTopBar(
     ) {
         IconButton(
             onClick = onBack,
-            modifier = Modifier.testTag("player_back").semantics { contentDescription = "返回详情" },
+            modifier = Modifier.testTag("player_back").semantics { contentDescription = "Quay lại chi tiết" },
         ) {
             Icon(AppIcons.ChevronLeft, null, tint = Color.White, modifier = Modifier.size(32.dp))
         }
         Text(
-            "第 $episodeIndex 集",
+            "Tập $episodeIndex",
             color = Color.White,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
@@ -1404,7 +1404,7 @@ private fun PortraitPlayerTopBar(
                     .background(Color.Black.copy(alpha = 0.45f))
                     .border(1.dp, Orange.copy(alpha = 0.42f), RoundedCornerShape(50))
                     .testTag("player_sleep_timer_badge")
-                    .clickable(onClickLabel = "定时关闭：$sleepBadge", onClick = onSleepBadge)
+                    .clickable(onClickLabel = "Hẹn giờ tắt: $sleepBadge", onClick = onSleepBadge)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1422,7 +1422,7 @@ private fun PortraitPlayerTopBar(
                     .background(Orange.copy(alpha = 0.20f))
                     .border(1.dp, Orange.copy(alpha = 0.42f), CircleShape)
                     .testTag("player_background_badge")
-                    .clickable(onClickLabel = "后台播放已开启", onClick = onMore),
+                    .clickable(onClickLabel = "Đang bật phát nền", onClick = onMore),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Rounded.Headphones, null, tint = Orange, modifier = Modifier.size(16.dp))
@@ -1431,7 +1431,7 @@ private fun PortraitPlayerTopBar(
         }
         IconButton(
             onClick = onMore,
-            modifier = Modifier.testTag("player_more").semantics { contentDescription = "更多设置" },
+            modifier = Modifier.testTag("player_more").semantics { contentDescription = "Cài đặt khác" },
         ) {
             Icon(Icons.Rounded.MoreHoriz, null, tint = Color.White, modifier = Modifier.size(26.dp))
         }
@@ -1597,7 +1597,7 @@ internal fun PlayerTopBar(
         .windowInsetsPadding(safeInsets).padding(start = 9.dp, end = 14.dp, top = if (title != null) 6.dp else 9.dp, bottom = 24.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("player_back")
-                .semantics { contentDescription = if (title != null) "退出全屏" else "返回详情" }) {
+                .semantics { contentDescription = if (title != null) "Thoát toàn màn hình" else "Quay lại chi tiết" }) {
                 Icon(AppIcons.ChevronLeft, null, tint = Color.White, modifier = Modifier.size(34.dp))
             }
             val labelSize = if (LocalConfiguration.current.screenWidthDp < 360) 14.sp else 16.sp
@@ -1605,7 +1605,7 @@ internal fun PlayerTopBar(
                 if (title != null) {
                     // The episode count keeps its width; a long title gives way with an ellipsis.
                     Row(Modifier.weight(1f, fill = false).heightIn(min = 44.dp).testTag("player_top_title")
-                        .then(if (onTitle != null) Modifier.clickable(onClickLabel = "打开短剧详情", onClick = onTitle) else Modifier),
+                        .then(if (onTitle != null) Modifier.clickable(onClickLabel = "Mở chi tiết phim", onClick = onTitle) else Modifier),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(title, modifier = Modifier.weight(1f, fill = false), color = Color.White, fontSize = labelSize,
                             fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1614,7 +1614,7 @@ internal fun PlayerTopBar(
                     }
                     Spacer(Modifier.width(10.dp))
                 }
-                Text("第 $episodeIndex 集 / 共 $episodeCount 集", color = Color.White, fontSize = labelSize,
+                Text("Tập $episodeIndex / $episodeCount tập", color = Color.White, fontSize = labelSize,
                     fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
             }
             if (showSystemStatus) {
@@ -1622,23 +1622,23 @@ internal fun PlayerTopBar(
                 PlayerSystemStatusIndicator()
             }
             if (onPictureInPicture != null) IconButton(onClick = onPictureInPicture,
-                modifier = Modifier.testTag("player_pip").semantics { contentDescription = "小窗播放" }) {
+                modifier = Modifier.testTag("player_pip").semantics { contentDescription = "Cửa sổ nổi" }) {
                 Icon(AppIcons.PictureInPicture, null, tint = Color.White, modifier = Modifier.size(23.dp))
             }
             if (onFavorites != null) IconButton(onClick = onFavorites,
-                modifier = Modifier.testTag("player_favorite_options").semantics { contentDescription = if (favorite) "取消收藏" else "收藏" }) {
+                modifier = Modifier.testTag("player_favorite_options").semantics { contentDescription = if (favorite) "Bỏ lưu" else "Yêu thích" }) {
                 Icon(if (favorite) AppIcons.StarFilled else AppIcons.Star, null,
                     tint = if (favorite) Orange else Color.White, modifier = Modifier.size(24.dp))
             }
             Box(Modifier.testTag("player_chapters")) {
                 TextButton(onClick = onShowEpisodes, modifier = Modifier.testTag("player_episode_picker")) {
-                    Text("选集", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("Chọn tập", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Icon(AppIcons.ChevronRight, null, tint = Color.White, modifier = Modifier.size(21.dp))
                 }
             }
             if (onMore != null) IconButton(
                 onClick = onMore,
-                modifier = Modifier.testTag("player_more").semantics { contentDescription = "更多设置" },
+                modifier = Modifier.testTag("player_more").semantics { contentDescription = "Cài đặt khác" },
             ) {
                 Icon(Icons.Rounded.MoreHoriz, null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
@@ -1654,7 +1654,7 @@ private fun SeekDragBadge(targetMs: Long, durationMs: Long, deltaMs: Long, modif
         Text("${playerTime(targetMs)} / ${playerTime(durationMs)}", color = Color.White, fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold)
         val seconds = kotlin.math.abs(deltaMs) / 1000
-        Text(if (deltaMs >= 0) "快进 $seconds 秒" else "快退 $seconds 秒", color = Color.White.copy(alpha = .75f), fontSize = 12.sp)
+        Text(if (deltaMs >= 0) "Tua tới $seconds giây" else "Tua lùi $seconds giây", color = Color.White.copy(alpha = .75f), fontSize = 12.sp)
     }
 }
 
@@ -1700,7 +1700,7 @@ private fun LockedPlayerOverlay(timeout: Long, onUnlock: () -> Unit) {
         Box(Modifier.matchParentSize().testTag("player_locked_surface").clickable(
             interactionSource = null,
             indication = null,
-            onClickLabel = "显示解锁按钮",
+            onClickLabel = "Hiện nút mở khóa",
             onClick = { revealCount++ },
         ))
         if (showUnlock) {
@@ -1711,7 +1711,7 @@ private fun LockedPlayerOverlay(timeout: Long, onUnlock: () -> Unit) {
 
 @Composable
 private fun PlayerLockButton(locked: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val label = if (locked) "解锁" else "锁屏"
+    val label = if (locked) "Mở khóa" else "Khóa màn hình"
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -1738,7 +1738,7 @@ private const val FullScreenControlsMillis = 4_000L
 private fun EpisodePlaceholder(index: Int, title: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.padding(horizontal = 40.dp).testTag("episode_placeholder_$index")) {
-        Text("第 $index 集", color = Color.White.copy(alpha = .78f), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text("Tập $index", color = Color.White.copy(alpha = .78f), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Text(title, color = Color.White.copy(alpha = .45f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -1749,9 +1749,9 @@ private fun playerTime(positionMs: Long): String {
 }
 
 internal fun preparationLabel(stage: String): String = when {
-    stage.contains("download", true) || stage.contains("下载") -> "正在缓冲本集视频"
-    stage.contains("decrypt", true) || stage == "processing" || stage.contains("解密") -> "正在准备画面"
-    stage.contains("remux", true) || stage.contains("strip", true) || stage.contains("封装") -> "即将开始播放"
-    stage == "ready" || stage == "cached" -> "即将开始播放"
-    else -> "正在加载视频"
+    stage.contains("download", true) || stage.contains("下载") -> "Đang đệm video tập này"
+    stage.contains("decrypt", true) || stage == "processing" || stage.contains("解密") -> "Đang chuẩn bị hình ảnh"
+    stage.contains("remux", true) || stage.contains("strip", true) || stage.contains("封装") -> "Sắp bắt đầu phát"
+    stage == "ready" || stage == "cached" -> "Sắp bắt đầu phát"
+    else -> "Đang tải video"
 }

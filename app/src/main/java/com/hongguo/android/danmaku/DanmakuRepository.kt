@@ -179,7 +179,7 @@ internal class DanmakuRepository(
             try {
                 return parse(post(vid, body(seriesId, vid, durationMs, startMs, cursor)), startMs)
             } catch (cooldown: Cooldown) {
-                if (attempt >= MAX_COOLDOWN_RETRIES) throw IOException("弹幕接口风控中，请稍后再试")
+                if (attempt >= MAX_COOLDOWN_RETRIES) throw IOException("API đạn mạc đang bị giới hạn, vui lòng thử lại sau")
                 attempt++
                 sleep(cooldown.ms + (random() * 1000).toLong())
             }
@@ -257,13 +257,13 @@ internal class DanmakuRepository(
             .post((signed.body ?: body).toRequestBody(JSON_MEDIA))
             .build()
         return http.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("弹幕请求失败（HTTP ${response.code}）")
+            if (!response.isSuccessful) throw IOException("Tải đạn mạc thất bại (HTTP ${response.code})")
             // The gateway silently drops intercepted requests with an HTTP 200 empty body;
             // an empty reply must surface as "no comments", never as a parse crash.
             val payload = response.body ?: return@use ""
-            if (payload.contentLength() > MAX_BYTES) throw IOException("弹幕响应过大")
+            if (payload.contentLength() > MAX_BYTES) throw IOException("Phản hồi đạn mạc quá lớn")
             val bytes = payload.bytes()
-            if (bytes.size > MAX_BYTES) throw IOException("弹幕响应过大")
+            if (bytes.size > MAX_BYTES) throw IOException("Phản hồi đạn mạc quá lớn")
             String(bytes, Charsets.UTF_8)
         }
     }
@@ -284,7 +284,7 @@ internal class DanmakuRepository(
         if (payload.optInt("code", 0) != 0) {
             val cooldown = cooldownMs(payload.optString("message", payload.optString("msg", "")))
             if (cooldown > 0) throw Cooldown(cooldown)
-            throw IOException("弹幕接口暂不可用")
+            throw IOException("Dịch vụ đạn mạc tạm thời không khả dụng")
         }
         val data = payload.optJSONObject("data") ?: return Page(emptyList(), startMs + WINDOW_MS, "", false)
         val rows = data.optJSONArray("data_list") ?: JSONArray()

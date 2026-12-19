@@ -66,16 +66,16 @@ private fun Discover(state: HongguoUiState, model: HongguoViewModel, entry: Focu
     if (filtersOpen) {
         Column(Modifier.fillMaxSize().testTag("tv_filters"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Title("筛选")
+                Title("Lọc")
                 Spacer(Modifier.weight(1f))
-                TvButton("查看结果", { closeFilters(true) }, Modifier.focusRequester(entry), selected = true)
-                TvButton("重置", { model.resetBrowse(); filtersOpen = false; restoreFilter = true })
-                TvButton("取消", { closeFilters(false) })
+                TvButton("Xem kết quả", { closeFilters(true) }, Modifier.focusRequester(entry), selected = true)
+                TvButton("Đặt lại", { model.resetBrowse(); filtersOpen = false; restoreFilter = true })
+                TvButton("Hủy", { closeFilters(false) })
             }
-            if (state.filtersLoading) Text("正在加载筛选项…", color = Color.LightGray)
+            if (state.filtersLoading) Text("Đang tải bộ lọc…", color = Color.LightGray)
             state.filtersError?.let { issue ->
                 Text(issue, color = Color.LightGray)
-                TvButton("重试", model::reloadFilters)
+                TvButton("Thử lại", model::reloadFilters)
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(4.dp)) {
                 items(state.filterGroups, key = { it.key }) { group ->
@@ -97,13 +97,13 @@ private fun Discover(state: HongguoUiState, model: HongguoViewModel, entry: Focu
     }
     Column(Modifier.fillMaxSize().testTag("tv_discover"), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Title("发现")
+            Title("Khám phá")
             Spacer(Modifier.weight(1f))
-            TvButton("榜单", model::openRank, Modifier.testTag("tv_open_rank"))
-            TvButton("筛选", { filtersOpen = true }, Modifier.focusRequester(filterFocus).testTag("tv_open_filters"))
+            TvButton("BXH", model::openRank, Modifier.testTag("tv_open_rank"))
+            TvButton("Lọc", { filtersOpen = true }, Modifier.focusRequester(filterFocus).testTag("tv_open_filters"))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("short_play" to "短剧", "comic_series" to "漫剧", "ai_series" to "AI 剧").forEach { (genre, label) ->
+            listOf("short_play" to "Phim ngắn", "comic_series" to "Hoạt hình", "ai_series" to "Phim AI").forEach { (genre, label) ->
                 val selected = genre == state.browseDraft.genre
                 TvButton(label, { model.changeGenre(genre) }, if (selected) Modifier.focusRequester(entry) else Modifier,
                     selected = selected)
@@ -113,7 +113,7 @@ private fun Discover(state: HongguoUiState, model: HongguoViewModel, entry: Focu
             val feed = state.category
             CatalogGrid(feed.items, model::openDrama, feed.loading || feed.loadingMore, feed.error,
                 if (feed.items.isEmpty()) model::applyBrowse else model::loadMoreBrowse,
-                feed.hasMore, model::loadMoreBrowse, "当前分类没有剧集")
+                feed.hasMore, model::loadMoreBrowse, "Danh mục hiện chưa có phim")
         }
     }
     LaunchedEffect(filtersOpen) { if (restoreFilter) { filterFocus.requestFocus(); restoreFilter = false } }
@@ -123,9 +123,9 @@ private fun Discover(state: HongguoUiState, model: HongguoViewModel, entry: Focu
 private fun Ranking(state: HongguoUiState, model: HongguoViewModel, entry: FocusRequester) {
     Column(Modifier.fillMaxSize().testTag("tv_rank"), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Title("榜单")
+            Title("BXH")
             Spacer(Modifier.weight(1f))
-            TvButton("返回", model::closeRank)
+            TvButton("Quay lại", model::closeRank)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             RankBoard.entries.forEach { board ->
@@ -138,7 +138,7 @@ private fun Ranking(state: HongguoUiState, model: HongguoViewModel, entry: Focus
             val cards = remember(state.rankEntries) { state.rankEntries.map { it.toCard() } }
             val ranks = remember(state.rankEntries) { state.rankEntries.associate { it.series.id to it.rank } }
             CatalogGrid(cards, model::openDrama, state.rankLoading, state.rankError, model::retryRank,
-                state.rankPage < state.rankTotalPages, model::loadMoreRank, "暂无榜单内容", ranks)
+                state.rankPage < state.rankTotalPages, model::loadMoreRank, "Chưa có dữ liệu BXH", ranks)
         }
     }
 }
@@ -150,15 +150,15 @@ private fun Search(state: HongguoUiState, model: HongguoViewModel, entry: FocusR
     val resultFocus = remember { FocusRequester() }
     var moveToResults by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().testTag("tv_search"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Title("搜索")
+        Title("Tìm kiếm")
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(value = state.query, onValueChange = model::updateQuery,
-                placeholder = { Text("输入剧名或关键词") }, singleLine = true,
+                placeholder = { Text("Nhập tên phim hoặc từ khóa") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { moveToResults = true; submit() }),
                 modifier = Modifier.weight(1f).focusRequester(entry).testTag("tv_search_query"))
-            TvButton("搜索", { moveToResults = true; submit() }, enabled = state.query.isNotBlank())
-            if (state.searching) TvButton("取消", model::cancelSearch)
+            TvButton("Tìm", { moveToResults = true; submit() }, enabled = state.query.isNotBlank())
+            if (state.searching) TvButton("Hủy", model::cancelSearch)
         }
         if (state.suggestions.isNotEmpty() && !state.searching) {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -171,10 +171,10 @@ private fun Search(state: HongguoUiState, model: HongguoViewModel, entry: FocusR
             key(state.searchedQuery) {
                 CatalogGrid(state.results, model::openDrama, state.searching || state.loadingMore, state.searchError,
                     if (state.results.isEmpty()) model::search else model::loadMore,
-                    state.hasMore, model::loadMore, "没有找到相关剧集", firstFocus = resultFocus)
+                    state.hasMore, model::loadMore, "Không tìm thấy phim liên quan", firstFocus = resultFocus)
             }
         } else if (state.home.items.isNotEmpty()) {
-            Text("你可能喜欢", color = Color.LightGray, fontSize = 16.sp)
+            Text("Có thể bạn thích", color = Color.LightGray, fontSize = 16.sp)
             CatalogGrid(state.home.items.take(10), model::openDrama, false, null, {}, false, {}, "")
         }
     }
@@ -214,10 +214,10 @@ private fun CatalogGrid(cards: List<DramaCard>, open: (DramaCard) -> Unit, loadi
             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 when {
-                    loading -> Text("正在加载…", color = Color.LightGray)
-                    error != null -> { Text(error, color = Color.LightGray); TvButton("重试", retry) }
+                    loading -> Text("Đang tải…", color = Color.LightGray)
+                    error != null -> { Text(error, color = Color.LightGray); TvButton("Thử lại", retry) }
                     cards.isEmpty() -> Text(empty, color = Color.LightGray)
-                    hasMore -> TvButton("加载更多", more)
+                    hasMore -> TvButton("Tải thêm", more)
                 }
             }
         }
@@ -239,6 +239,6 @@ private fun PosterTile(card: DramaCard, rank: Int?, modifier: Modifier, onClick:
         }
         Text(card.title, color = Color.White, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 19.sp,
             maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
-        if (card.episodeCount > 0) Text("全 ${card.episodeCount} 集", color = Color.LightGray, fontSize = 13.sp)
+        if (card.episodeCount > 0) Text("Trọn bộ ${card.episodeCount} tập", color = Color.LightGray, fontSize = 13.sp)
     }
 }

@@ -36,15 +36,15 @@ data class SleepTimerUiState(
     val badgeText: String?
         get() = when (mode) {
             SleepTimerMode.Off -> null
-            SleepTimerMode.EndOfEpisode -> "播完本集"
-            is SleepTimerMode.Countdown -> if (waitingForEpisodeEnd) "等本集播完" else SleepTimerRules.formatCountdown(remainingSeconds)
+            SleepTimerMode.EndOfEpisode -> "Hết tập này"
+            is SleepTimerMode.Countdown -> if (waitingForEpisodeEnd) "Chờ hết tập này" else SleepTimerRules.formatCountdown(remainingSeconds)
         }
 
     val detailedStatusText: String
         get() {
-            val badge = badgeText ?: return "未开启"
+            val badge = badgeText ?: return "Chưa bật"
             return if (isTimedCountdown && finishCurrentEpisodeAfterCountdown && !waitingForEpisodeEnd) {
-                "$badge + 播完本集"
+                "$badge + Hết tập này"
             } else {
                 badge
             }
@@ -80,9 +80,9 @@ internal object SleepTimerRules {
         val clamped = clampCustomDuration(hours, minutes)
         val deadline = nowElapsedMs + clamped.totalMinutes * 60_000L
         val label = when {
-            clamped.hours > 0 && clamped.minutes > 0 -> "${clamped.hours}小时${clamped.minutes}分"
-            clamped.hours > 0 -> "${clamped.hours}小时"
-            else -> "${clamped.totalMinutes}分钟"
+            clamped.hours > 0 && clamped.minutes > 0 -> "${clamped.hours} giờ ${clamped.minutes} phút"
+            clamped.hours > 0 -> "${clamped.hours} giờ"
+            else -> "${clamped.totalMinutes} phút"
         }
         return DurationDeadlineResult(deadline, label, clamped.totalMinutes)
     }
@@ -111,7 +111,7 @@ internal object SleepTimerRules {
         val deltaMs = (cal.timeInMillis - nowWallMs).coerceAtLeast(60_000L)
         val remSec = remainingSeconds(nowElapsedMs + deltaMs, nowElapsedMs)
         val clock = String.format(Locale.ROOT, "%02d:%02d", h, m)
-        val label = if (isTomorrow) "次日 $clock" else clock
+        val label = if (isTomorrow) "Ngày mai $clock" else clock
         return ClockDeadlineResult(nowElapsedMs + deltaMs, label, isTomorrow, remSec)
     }
 

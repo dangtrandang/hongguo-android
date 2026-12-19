@@ -57,7 +57,7 @@ import java.util.Locale
 /** Header button that opens the full boards. */
 @Composable
 internal fun RankEntryButton(model: HongguoViewModel, tag: String) {
-    IconButton(onClick = model::openRank, modifier = Modifier.testTag(tag)) { Icon(AppIcons.Leaderboard, "榜单", tint = Ink) }
+    IconButton(onClick = model::openRank, modifier = Modifier.testTag(tag)) { Icon(AppIcons.Leaderboard, "Bảng xếp hạng", tint = Ink) }
 }
 
 /** The four drama boards and the separate actor ranking. */
@@ -89,7 +89,7 @@ private fun RankHeader(state: HongguoUiState, model: HongguoViewModel) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 20.dp, top = 2.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = model::closeRank, modifier = Modifier.testTag("rank_back")) {
-                Icon(AppIcons.ArrowBack, "返回", tint = Ink)
+                Icon(AppIcons.ArrowBack, "Quay lại", tint = Ink)
             }
             Text("Bảng xếp hạng", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }
@@ -164,7 +164,7 @@ private fun RankList(state: HongguoUiState, model: HongguoViewModel, listState: 
 @Composable
 private fun ActorRankRow(entry: ActorRankEntry, onSearch: () -> Unit) {
     Row(Modifier.fillMaxWidth().testTag("rank_actor_${entry.id}")
-        .clickable(role = Role.Button, onClickLabel = "搜索${entry.name}的作品", onClick = onSearch)
+        .clickable(role = Role.Button, onClickLabel = "Tìm phim của ${entry.name}", onClick = onSearch)
         .heightIn(min = 72.dp).padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(if (entry.rank > 0) entry.rank.toString() else "–", Modifier.widthIn(min = 30.dp),

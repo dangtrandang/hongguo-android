@@ -222,7 +222,7 @@ private fun RefinedAccountCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (signedIn) {
-                        val initial = accountName?.trim()?.firstOrNull()?.toString() ?: "果"
+                        val initial = accountName?.trim()?.firstOrNull()?.toString() ?: "H"
                         Text(initial, color = AccentInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     } else {
                         Icon(AppIcons.Person, null, Modifier.size(24.dp), tint = Muted)
@@ -371,7 +371,7 @@ private fun ContinueWatchingCard(latest: LibraryEntry?, titleLines: Int, modifie
             .background(CardSurface)
             .border(1.dp, Line, shape)
             .testTag("my_continue_watching")
-            .clickable(role = Role.Button, onClickLabel = if (latest == null) "前往首页" else "打开剧集详情", onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = if (latest == null) "Về trang chủ" else "Mở chi tiết phim", onClick = onClick),
     ) {
         if (latest != null) {
             Cover(latest.card.cover, latest.card.title, Modifier.matchParentSize().testTag("my_continue_poster"))
@@ -1391,7 +1391,7 @@ internal fun StorageSettingsScreen(
                 ) {
                     CacheLegendDot("Video", CacheStorage.formatBytes(snapshot.mediaBytes), Orange)
                     CacheLegendDot("Ảnh", CacheStorage.formatBytes(snapshot.imageBytes), StatusBlue)
-                    CacheLegendDot("安装包", CacheStorage.formatBytes(snapshot.updatesBytes), StatusOk)
+                    CacheLegendDot("Gói cài", CacheStorage.formatBytes(snapshot.updatesBytes), StatusOk)
                 }
 
                 val canClearAll = !loading && !clearing && snapshot.totalBytes > 0L
@@ -1424,8 +1424,8 @@ internal fun StorageSettingsScreen(
                         }
                         Text(
                             text = when {
-                                clearing -> "正在清理缓存…"
-                                canClearAll -> "一键清理全部缓存（${CacheStorage.formatBytes(snapshot.totalBytes)}）"
+                                clearing -> "Đang dọn bộ nhớ đệm…"
+                                canClearAll -> "Dọn toàn bộ bộ nhớ đệm (${CacheStorage.formatBytes(snapshot.totalBytes)})"
                                 else -> "Bộ nhớ đệm trống"
                             },
                             color = if (canClearAll) OnOrange else Muted,
@@ -1468,7 +1468,7 @@ internal fun StorageSettingsScreen(
                     dotColor = Orange,
                     enabled = !loading && !clearing && snapshot.mediaBytes > 0L,
                     tag = "storage_clear_media",
-                    onClear = { clearSingle(CacheCategory.MEDIA, "视频播放缓存") },
+                    onClear = { clearSingle(CacheCategory.MEDIA, "Bộ nhớ đệm video") },
                 )
                 HorizontalDivider(
                     color = Line.copy(alpha = 0.55f),
@@ -1481,7 +1481,7 @@ internal fun StorageSettingsScreen(
                     dotColor = StatusBlue,
                     enabled = !loading && !clearing && snapshot.imageBytes > 0L,
                     tag = "storage_clear_image",
-                    onClear = { clearSingle(CacheCategory.IMAGE, "封面图片缓存") },
+                    onClear = { clearSingle(CacheCategory.IMAGE, "Bộ nhớ đệm ảnh bìa") },
                 )
                 HorizontalDivider(
                     color = Line.copy(alpha = 0.55f),
@@ -1494,7 +1494,7 @@ internal fun StorageSettingsScreen(
                     dotColor = StatusOk,
                     enabled = !loading && !clearing && !updateState.downloading && snapshot.updatesBytes > 0L,
                     tag = "storage_clear_updates",
-                    onClear = { clearSingle(CacheCategory.UPDATES, "更新安装包") },
+                    onClear = { clearSingle(CacheCategory.UPDATES, "Gói cài đặt cập nhật") },
                 )
             }
         }
@@ -1815,7 +1815,7 @@ internal fun ThemeOption(
         modifier
             .clip(RoundedCornerShape(16.dp))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-            .semantics { contentDescription = "${style.label}主题" }
+            .semantics { contentDescription = "Giao diện ${style.label}" }
             .testTag("theme_option_${style.key}")
             .border(2.dp, ring, RoundedCornerShape(16.dp))
             .background(Canvas)
@@ -2097,7 +2097,7 @@ internal fun AccountAvatarImage(url: String?) {
     if (url.isNullOrBlank()) return
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current).data(url).crossfade(true).build(),
-        contentDescription = "账号头像",
+        contentDescription = "Ảnh đại diện tài khoản",
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),
     )

@@ -13,9 +13,9 @@ import com.hongguo.android.ThemePreferences
 
 /** User-selectable UI form factor. Keys are persisted in SharedPreferences; never rename existing keys. */
 enum class DisplayMode(val key: String, val label: String) {
-    AUTO("auto", "自动"),
-    PHONE("phone", "手机"),
-    TV("tv", "电视");
+    AUTO("auto", "Tự động"),
+    PHONE("phone", "Điện thoại"),
+    TV("tv", "TV");
 
     companion object {
         fun fromKey(key: String?): DisplayMode = entries.firstOrNull { it.key == key } ?: AUTO

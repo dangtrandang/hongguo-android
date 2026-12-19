@@ -117,7 +117,7 @@ internal fun PlayerInteractionLayer(
     enabled: Boolean = true,
     onTap: (Float) -> Unit,
     onHoldSpeedChange: (Boolean) -> Unit,
-    tapLabel: String = "播放或暂停",
+    tapLabel: String = "Phát hoặc tạm dừng",
     onDoubleTap: ((Float) -> Unit)? = null,
     /** The screen-reader click; a tap in the middle by default. */
     onAccessibilityClick: (() -> Unit)? = null,

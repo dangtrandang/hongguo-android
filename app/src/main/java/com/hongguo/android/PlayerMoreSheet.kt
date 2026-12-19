@@ -213,10 +213,10 @@ private fun MoreMainView(
                 .size(28.dp)
                 .clip(CircleShape)
                 .background(Color.White.copy(alpha = 0.10f))
-                .clickable(onClickLabel = "关闭更多设置", onClick = onDismiss),
+                .clickable(onClickLabel = "Đóng cài đặt khác", onClick = onDismiss),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Close, contentDescription = "关闭", tint = Color.White.copy(alpha = 0.78f), modifier = Modifier.size(16.dp))
+            Icon(Icons.Rounded.Close, contentDescription = "Đóng", tint = Color.White.copy(alpha = 0.78f), modifier = Modifier.size(16.dp))
         }
     }
 
@@ -458,7 +458,7 @@ private fun MoreTimerView(
                 .padding(vertical = 4.dp, horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.ChevronLeft, contentDescription = "返回", tint = Color.White.copy(alpha = 0.82f), modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.ChevronLeft, contentDescription = "Quay lại", tint = Color.White.copy(alpha = 0.82f), modifier = Modifier.size(20.dp))
             Text("Quay lại", color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp)
         }
         Text("Hẹn giờ tắt", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -484,11 +484,11 @@ private fun MoreTimerView(
         SleepTimerRules.PRESET_MINUTES.forEach { mins ->
             HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
             val desc = when (mins) {
-                15 -> "适合午休或睡前小听一会"
-                30 -> "睡前推荐时长"
-                else -> "完整连播约 20～30 集"
+                15 -> "Phù hợp nghỉ trưa hoặc nghe trước khi ngủ"
+                30 -> "Thời lượng gợi ý trước khi ngủ"
+                else -> "Phát liền khoảng 20–30 tập"
             }
-            TimerOptionRow("$mins 分钟", desc, sleepTimer.activePresetMinutes == mins) { onPreset(mins) }
+            TimerOptionRow("$mins phút", desc, sleepTimer.activePresetMinutes == mins) { onPreset(mins) }
         }
         HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
         val customActive = sleepTimer.customLabel != null
@@ -503,14 +503,14 @@ private fun MoreTimerView(
         ) {
             Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    "自定义关闭时间",
+                    "Tùy chỉnh giờ tắt",
                     color = if (customActive) MoreSheetAccent else Color.White.copy(alpha = 0.92f),
                     fontSize = 13.sp,
                     fontWeight = if (customActive) FontWeight.SemiBold else FontWeight.Medium,
                 )
                 Text(
-                    if (customActive) "已设定：${sleepTimer.customLabel}（剩余 ${SleepTimerRules.formatCountdown(sleepTimer.remainingSeconds)}）"
-                    else "自由选择倒计时长或指定时刻",
+                    if (customActive) "Đã đặt: ${sleepTimer.customLabel} (còn ${SleepTimerRules.formatCountdown(sleepTimer.remainingSeconds)})"
+                    else "Tự chọn đếm ngược hoặc giờ cụ thể",
                     color = if (customActive) MoreSheetAccent.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.48f),
                     fontSize = 11.sp,
                     maxLines = 1,
@@ -519,7 +519,7 @@ private fun MoreTimerView(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (customActive) sleepTimer.customLabel.orEmpty() else "去设置",
+                    if (customActive) sleepTimer.customLabel.orEmpty() else "Thiết lập",
                     color = if (customActive) MoreSheetAccent else Color.White.copy(alpha = 0.48f),
                     fontSize = 11.sp,
                 )
@@ -547,12 +547,12 @@ private fun MoreTimerView(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("计时结束播完当前集再关闭", color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text("Chờ hết tập hiện tại rồi mới tắt", color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
             Text(
                 when {
-                    isEndOfEp -> "当前已选「播完本集关闭」，无需叠加"
-                    sleepTimer.finishCurrentEpisodeAfterCountdown -> "倒计时归零后，等该集播完再自动暂停"
-                    else -> "倒计时归零后立即暂停播放"
+                    isEndOfEp -> "Đang chọn「Hết tập này tắt」, không cần bật thêm"
+                    sleepTimer.finishCurrentEpisodeAfterCountdown -> "Khi hết giờ, chờ tập này kết thúc rồi mới tạm dừng"
+                    else -> "Tạm dừng ngay khi hết đếm ngược"
                 },
                 color = Color.White.copy(alpha = 0.50f),
                 fontSize = 11.sp,
@@ -573,7 +573,7 @@ private fun MoreTimerView(
     }
 
     Text(
-        "到时或播完本集后自动暂停并保存当前进度；若开启了「后台播放」会同步停止音频。",
+        "Tự động tạm dừng và lưu tiến độ khi đến giờ hoặc hết tập; nếu đang bật「Phát nền」sẽ đồng thời dừng âm thanh.",
         color = Color.White.copy(alpha = 0.45f),
         fontSize = 11.sp,
         lineHeight = 16.sp,
@@ -635,10 +635,10 @@ private fun MoreTimerCustomView(
                 .padding(vertical = 4.dp, horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.ChevronLeft, contentDescription = "返回", tint = Color.White.copy(alpha = 0.82f), modifier = Modifier.size(20.dp))
-            Text("返回", color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp)
+            Icon(Icons.Rounded.ChevronLeft, contentDescription = "Quay lại", tint = Color.White.copy(alpha = 0.82f), modifier = Modifier.size(20.dp))
+            Text("Quay lại", color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp)
         }
-        Text("自定义关闭时间", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text("Tùy chỉnh giờ tắt", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.width(44.dp))
     }
 
@@ -651,8 +651,8 @@ private fun MoreTimerCustomView(
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        MoreSegmentItem("按倒计时长", !useClock, "player_custom_timer_duration", Modifier.weight(1f)) { useClock = false }
-        MoreSegmentItem("按指定时刻", useClock, "player_custom_timer_clock", Modifier.weight(1f)) { useClock = true }
+        MoreSegmentItem("Theo đếm ngược", !useClock, "player_custom_timer_duration", Modifier.weight(1f)) { useClock = false }
+        MoreSegmentItem("Theo giờ cụ thể", useClock, "player_custom_timer_clock", Modifier.weight(1f)) { useClock = true }
     }
 
     val durClamped = SleepTimerRules.clampCustomDuration(durHours, durMinutes)
@@ -663,7 +663,7 @@ private fun MoreTimerCustomView(
         minute = clockMinute,
     )
     val clockRemMins = (clockPreview.remainingSeconds / 60).coerceAtLeast(1)
-    val clockRemStr = if (clockRemMins >= 60) "${clockRemMins / 60} 小时 ${clockRemMins % 60} 分钟" else "$clockRemMins 分钟"
+    val clockRemStr = if (clockRemMins >= 60) "${clockRemMins / 60} giờ ${clockRemMins % 60} phút" else "$clockRemMins phút"
 
     if (!useClock) {
         Column(
@@ -677,7 +677,7 @@ private fun MoreTimerCustomView(
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StepperBox(
-                    label = "小时",
+                    label = "Giờ",
                     value = "$durHours",
                     onMinus = {
                         durHours = (durHours - 1).coerceAtLeast(0)
@@ -690,7 +690,7 @@ private fun MoreTimerCustomView(
                     modifier = Modifier.weight(1f),
                 )
                 StepperBox(
-                    label = "分钟",
+                    label = "Phút",
                     value = String.format(Locale.ROOT, "%02d", durMinutes),
                     onMinus = {
                         val next = SleepTimerRules.clampCustomDuration(durHours, durMinutes - 5)
@@ -704,7 +704,7 @@ private fun MoreTimerCustomView(
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Triple(0, 20, "20分"), Triple(0, 45, "45分"), Triple(1, 30, "1.5小时"), Triple(2, 0, "2小时")).forEach { (h, m, label) ->
+                listOf(Triple(0, 20, "20p"), Triple(0, 45, "45p"), Triple(1, 30, "1.5g"), Triple(2, 0, "2g")).forEach { (h, m, label) ->
                     Box(
                         Modifier
                             .weight(1f)
@@ -732,7 +732,7 @@ private fun MoreTimerCustomView(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StepperBox(
-                    label = "时",
+                    label = "Giờ",
                     value = String.format(Locale.ROOT, "%02d", clockHour),
                     onMinus = { clockHour = (clockHour + 23) % 24 },
                     onPlus = { clockHour = (clockHour + 1) % 24 },
@@ -740,7 +740,7 @@ private fun MoreTimerCustomView(
                 )
                 Text(":", color = Color.White.copy(alpha = 0.55f), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 StepperBox(
-                    label = "分",
+                    label = "Phút",
                     value = String.format(Locale.ROOT, "%02d", clockMinute),
                     onMinus = {
                         val total = (clockHour * 60 + clockMinute - 5 + 1440) % 1440
@@ -754,7 +754,7 @@ private fun MoreTimerCustomView(
                 )
             }
             Text(
-                "将在 ${clockPreview.label} 暂停（约 ${clockRemStr}后）",
+                "Sẽ tạm dừng lúc ${clockPreview.label} (sau khoảng $clockRemStr)",
                 color = Color.White.copy(alpha = 0.58f),
                 fontSize = 11.sp,
                 textAlign = TextAlign.Center,
@@ -763,9 +763,9 @@ private fun MoreTimerCustomView(
     }
 
     val durText = if (durClamped.hours > 0) {
-        "${durClamped.hours} 小时${if (durClamped.minutes > 0) " ${durClamped.minutes} 分钟" else ""}"
+        "${durClamped.hours} giờ${if (durClamped.minutes > 0) " ${durClamped.minutes} phút" else ""}"
     } else {
-        "${durClamped.totalMinutes} 分钟"
+        "${durClamped.totalMinutes} phút"
     }
     Box(
         Modifier
@@ -781,7 +781,7 @@ private fun MoreTimerCustomView(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (!useClock) "确认开启（${durText}后关闭）" else "确认开启（${clockPreview.label} 关闭）",
+            if (!useClock) "Xác nhận bật (tắt sau $durText)" else "Xác nhận bật (tắt lúc ${clockPreview.label})",
             color = Color.White,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
@@ -812,14 +812,14 @@ private fun StepperBox(
                 Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onMinus),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Remove, contentDescription = "减少", tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Remove, contentDescription = "Giảm", tint = Color.White, modifier = Modifier.size(16.dp))
             }
             Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Box(
                 Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onPlus),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = "增加", tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Add, contentDescription = "Tăng", tint = Color.White, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -840,12 +840,12 @@ private fun MoreDanmakuView(
                 .padding(vertical = 4.dp, horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.ChevronLeft, contentDescription = "返回", tint = Color.White.copy(alpha = 0.82f), modifier = Modifier.size(20.dp))
-            Text("返回", color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp)
+            Icon(Icons.Rounded.ChevronLeft, contentDescription = "Quay lại", tint = Color.White.copy(alpha = 0.82f), modifier = Modifier.size(20.dp))
+            Text("Quay lại", color = Color.White.copy(alpha = 0.82f), fontSize = 13.sp)
         }
-        Text("弹幕设置", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text("Cài đặt đạn mạc", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(
-            "完成",
+            "Xong",
             color = Color.White.copy(alpha = 0.78f),
             fontSize = 13.sp,
             modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onDismiss).padding(horizontal = 6.dp, vertical = 4.dp),

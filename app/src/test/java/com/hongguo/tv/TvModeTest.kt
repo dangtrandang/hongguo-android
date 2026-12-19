@@ -87,7 +87,7 @@ class TvModeTest {
 
     @Test fun tvQualitiesMatchSharedPlaybackQualities() {
         assertEquals(PlaybackQualities, tvQualities)
-        assertEquals("自动", qualityLabel(""))
+        assertEquals("Tự động", qualityLabel(""))
         assertEquals("1080p", qualityLabel("1080p"))
     }
 }

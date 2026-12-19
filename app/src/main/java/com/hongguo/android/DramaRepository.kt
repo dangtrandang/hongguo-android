@@ -81,7 +81,7 @@ class DramaRepository {
                     val page = Client.browsePage("short_play", mapOf("sort" to "hot_score", "limit" to "18"), seen, start)
                     DiscoveryMapper.page(page.items, page.hasMore, page.nextSkip, start, seen)
                 }
-                HomeFeed.GUESS -> throw IllegalStateException("猜你喜欢由账号推荐流分页加载")
+                HomeFeed.GUESS -> throw IllegalStateException("Đề xuất cá nhân được tải từ luồng tài khoản")
                 HomeFeed.LATEST -> {
                     val page = Client.latestPage("short_play", false, DiscoveryMapper.PAGE_SIZE, start == 0, seen, start)
                     DiscoveryMapper.page(page.items, page.hasMore, page.nextSkip, start, seen)
@@ -130,7 +130,7 @@ class DramaRepository {
             if (id.isBlank()) return@mapNotNull null
             DramaCard(
                 id = id,
-                title = Json.optStr(item["title"], "未命名短剧"),
+                title = Json.optStr(item["title"], "Phim chưa đặt tên"),
                 cover = Json.optStr(item["cover"], ""),
                 episodeCount = Json.optInt(item["episode_cnt"], 0),
                 summary = Json.optStr(item["abstract"], ""),
@@ -271,34 +271,34 @@ fun readableFailure(error: Throwable, action: String): String {
     val chain = generateSequence(error) { it.cause }.take(8).toList()
     val hint = chain.joinToString(" ") { it.message.orEmpty() }.lowercase()
     chain.firstNotNullOfOrNull { it as? NoNewRecommendationsException }?.let {
-        return "推荐接口暂未返回新作品（最近已去重 ${it.remembered} 部），可稍后刷新，或切换其他分类继续发现。"
+        return "API đề xuất chưa trả về phim mới (đã lọc trùng ${it.remembered} phim), hãy làm mới sau hoặc đổi danh mục khác."
     }
     if (chain.any { it is PublicEpisodeSource.GuestUnavailableException }) {
-        return "播放服务暂未返回本集片源，官网备用线路也无法提供完整视频。请稍后重试。"
+        return "Dịch vụ phát tạm chưa trả về nguồn video cho tập này, tuyến web dự phòng cũng không có bản đầy đủ. Vui lòng thử lại sau."
     }
     chain.filterIsInstance<PublicEpisodeSource.GuestPlaybackException>().firstOrNull()?.message?.let { return it }
     chain.firstNotNullOfOrNull { it as? AppSource.PlaybackRejectedException }?.let {
-        return it.message ?: "播放服务拒绝请求，请稍后重试。"
+        return it.message ?: "Dịch vụ phát từ chối yêu cầu, vui lòng thử lại sau."
     }
     if (chain.any { it is AppSource.EmptyPlaybackResponseException }) {
-        return "播放服务连续返回空响应，请稍后重试或选择其他集。"
+        return "Dịch vụ phát liên tục trả về phản hồi rỗng, vui lòng thử lại sau hoặc chọn tập khác."
     }
     val registration = chain.filterIsInstance<PlaybackDevice.RegistrationException>().firstOrNull()?.message
     return when {
-        chain.any { it is UnknownHostException } -> "网络连接不可用，请检查网络后重试。"
-        chain.any { it is SocketTimeoutException } -> "连接超时，请稍后重试。"
-        chain.any { it is SSLException } -> "安全连接失败，请检查网络和设备时间。"
+        chain.any { it is UnknownHostException } -> "Không có kết nối mạng, vui lòng kiểm tra và thử lại."
+        chain.any { it is SocketTimeoutException } -> "Kết nối quá hạn, vui lòng thử lại sau."
+        chain.any { it is SSLException } -> "Kết nối bảo mật thất bại, vui lòng kiểm tra mạng và ngày giờ thiết bị."
         registration != null -> registration
-        hint.contains("no space") || hint.contains("enospc") -> "设备存储空间不足，请清理空间后重试。"
-        hint.contains("上游未返回数据") -> "内容服务暂未返回数据，请稍后重试。"
-        hint.contains("empty_episodes") -> "暂时没有获取到可播放剧集，请稍后重试。"
-        hint.contains("风控") || hint.contains("risk") || hint.contains("429") -> "片源服务暂时限制访问，请稍后重试。"
-        hint.contains("bytevc2") -> "该集目前只有本机无法解码的 ByteVC2 片源，重试也无法播放，请选择其他集或稍后再试。"
-        hint.contains("官网片源时长与完整分集不符") -> "官网返回的视频时长与本集不符，请选择其他集或稍后重试。"
-        hint.contains("无直链") || hint.contains("video_model") || hint.contains("片源") -> "该集片源暂时不可用，可重试或选择其他集。"
+        hint.contains("no space") || hint.contains("enospc") -> "Thiết bị không đủ dung lượng trống, vui lòng dọn dẹp và thử lại."
+        hint.contains("上游未返回数据") -> "Dịch vụ nội dung tạm chưa trả về dữ liệu, vui lòng thử lại sau."
+        hint.contains("empty_episodes") -> "Tạm thời không lấy được tập phim có thể phát, vui lòng thử lại sau."
+        hint.contains("风控") || hint.contains("risk") || hint.contains("429") -> "Dịch vụ nguồn phim tạm giới hạn truy cập, vui lòng thử lại sau."
+        hint.contains("bytevc2") -> "Tập này chỉ có nguồn ByteVC2 mà thiết bị không giải mã được, vui lòng chọn tập khác hoặc thử lại sau."
+        hint.contains("官网片源时长与完整分集不符") -> "Thời lượng video từ web không khớp với tập đầy đủ, vui lòng chọn tập khác hoặc thử lại sau."
+        hint.contains("无直链") || hint.contains("video_model") || hint.contains("片源") -> "Nguồn video tập này tạm không khả dụng, hãy thử lại hoặc chọn tập khác."
         hint.contains("解密") || hint.contains("cenc") || hint.contains("decrypt") ||
             hint.contains("封装") || hint.contains("媒体校验") || hint.contains("密钥格式") ||
-            hint.contains("媒体索引") || hint.contains("媒体样本") -> "该集媒体格式暂不支持，可重试或选择其他集。"
-        else -> "${action}失败，请检查网络后重试。"
+            hint.contains("媒体索引") || hint.contains("媒体样本") -> "Định dạng media tập này tạm chưa hỗ trợ, hãy thử lại hoặc chọn tập khác."
+        else -> "$action thất bại, vui lòng kiểm tra mạng và thử lại."
     }
 }

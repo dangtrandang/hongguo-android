@@ -64,7 +64,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun NewDramaCalendarEntryButton(model: HongguoViewModel, tag: String) {
     IconButton(onClick = model::openNewDramaCalendar, modifier = Modifier.testTag(tag)) {
-        Icon(Icons.Rounded.CalendarMonth, "新剧上新日历", tint = Ink)
+        Icon(Icons.Rounded.CalendarMonth, "Lịch phim mới ra mắt", tint = Ink)
     }
 }
 
@@ -120,7 +120,7 @@ internal fun NewDramaCalendarScreen(
                 throw cancelled
             } catch (error: Exception) {
                 ensureActive()
-                feed = feed.copy(loading = false, loadingMore = false, error = readableFailure(error, "加载新剧"))
+                feed = feed.copy(loading = false, loadingMore = false, error = readableFailure(error, "Tải phim mới"))
             }
         }
     }
@@ -137,7 +137,7 @@ internal fun NewDramaCalendarScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = model::closeNewDramaCalendar, modifier = Modifier.testTag("calendar_back")) {
-                Icon(AppIcons.ArrowBack, "返回", tint = Ink)
+                Icon(AppIcons.ArrowBack, "Quay lại", tint = Ink)
             }
             Text(
                 text = "Lịch phim mới",
@@ -148,7 +148,7 @@ internal fun NewDramaCalendarScreen(
             )
             if (tab != CalendarTab.UPCOMING) {
                 IconButton(onClick = { loadFeed(append = false) }, enabled = !feed.loading) {
-                    Icon(AppIcons.Refresh, "刷新新剧", tint = Ink)
+                    Icon(AppIcons.Refresh, "Làm mới phim mới", tint = Ink)
                 }
             }
         }
@@ -344,7 +344,7 @@ internal fun UpcomingScheduleList(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         account.reservationsError?.let { err ->
-            item { AccountNotice(err, "重试", onRefresh, !account.busy, "calendar_upcoming_error") }
+            item { AccountNotice(err, "Thử lại", onRefresh, !account.busy, "calendar_upcoming_error") }
         }
         if (upcoming.isEmpty() && online.isEmpty() && account.reservationsError == null) {
             item {

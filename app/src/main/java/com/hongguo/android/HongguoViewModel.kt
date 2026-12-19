@@ -368,7 +368,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                if (version == rankVersion) mutableState.update { it.copy(rankLoading = false, rankError = readableFailure(error, "加载榜单")) }
+                if (version == rankVersion) mutableState.update { it.copy(rankLoading = false, rankError = readableFailure(error, "Tải bảng xếp hạng")) }
             }
         }
     }
@@ -525,7 +525,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
                 previous.copy(loading = false, loadingMore = false, loaded = true,
-                    error = readableFailure(error, if (guess) "加载推荐" else "加载首页"))
+                    error = readableFailure(error, if (guess) "Tải đề xuất" else "Tải trang chủ"))
             }
             if (version != homeVersion || !currentCoroutineContext().isActive) return@launch
             if (guess && owner != accounts.ownerKey) refreshHome()
@@ -575,7 +575,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
                 if (version == filtersVersion) mutableState.update { it.copy(filtersLoading = false,
-                    filtersError = readableFailure(error, "获取筛选条件")) }
+                    filtersError = readableFailure(error, "Tải bộ lọc")) }
             }
         }
     }
@@ -619,7 +619,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
                 if (version == categoryVersion) mutableState.update { it.copy(category = previous.copy(
-                    loading = false, loadingMore = false, loaded = true, error = readableFailure(error, "加载分类"))) }
+                    loading = false, loadingMore = false, loaded = true, error = readableFailure(error, "Tải danh mục"))) }
             }
         }
     }
@@ -733,7 +733,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
     fun setBackgroundPlayback(enabled: Boolean) {
         preferences.edit { putBoolean("background_playback", enabled) }
         mutableState.update { it.copy(backgroundPlayback = enabled) }
-        showPlayerNotice(if (enabled) "已开启后台播放（息屏/切后台继续听剧）" else "已关闭后台播放")
+        showPlayerNotice(if (enabled) "Đã bật phát nền (tắt màn hình/chạy nền vẫn nghe tiếp)" else "Đã tắt phát nền")
     }
 
     fun setPortraitHideStatusBar(enabled: Boolean) {
@@ -765,7 +765,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
             prefetchAttemptedFor = -1
             prefetchNext()
         }
-        if (!silent) showPlayerNotice("已关闭定时暂停")
+        if (!silent) showPlayerNotice("Đã tắt hẹn giờ tạm dừng")
     }
 
     fun setSleepTimerEndOfEpisode() {
@@ -775,23 +775,23 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
             it.copy(sleepTimer = it.sleepTimer.copy(mode = SleepTimerMode.EndOfEpisode, waitingForEpisodeEnd = false, remainingSeconds = 0))
         }
         discardPrefetch()
-        showPlayerNotice("已设为播完本集后自动暂停")
+        showPlayerNotice("Đã đặt tự tạm dừng khi hết tập này")
     }
 
     fun setSleepTimerPresetMinutes(minutes: Int) {
         val now = android.os.SystemClock.elapsedRealtime()
         val deadline = now + minutes.coerceAtLeast(1) * 60_000L
-        startSleepCountdown(deadline, "${minutes}分钟", minutes, now)
-        val tail = if (state.value.sleepTimer.finishCurrentEpisodeAfterCountdown) "播完当前集暂停" else "自动暂停"
-        showPlayerNotice("已开启：${minutes} 分钟后$tail")
+        startSleepCountdown(deadline, "$minutes phút", minutes, now)
+        val tail = if (state.value.sleepTimer.finishCurrentEpisodeAfterCountdown) "chờ hết tập rồi tạm dừng" else "tự tạm dừng"
+        showPlayerNotice("Đã bật: $tail sau $minutes phút")
     }
 
     fun setSleepTimerCustomDuration(hours: Int, minutes: Int) {
         val now = android.os.SystemClock.elapsedRealtime()
         val spec = SleepTimerRules.durationDeadline(now, hours, minutes)
         startSleepCountdown(spec.deadlineElapsedMs, spec.label, null, now)
-        val tail = if (state.value.sleepTimer.finishCurrentEpisodeAfterCountdown) "播完当前集暂停" else "自动暂停"
-        showPlayerNotice("已设为 ${spec.label}后$tail")
+        val tail = if (state.value.sleepTimer.finishCurrentEpisodeAfterCountdown) "chờ hết tập rồi tạm dừng" else "tự tạm dừng"
+        showPlayerNotice("Đã đặt: $tail sau ${spec.label}")
     }
 
     fun setSleepTimerCustomClock(hour: Int, minute: Int) {
@@ -799,8 +799,8 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
         val nowElapsed = android.os.SystemClock.elapsedRealtime()
         val spec = SleepTimerRules.clockDeadline(nowWall, nowElapsed, hour, minute)
         startSleepCountdown(spec.deadlineElapsedMs, spec.label, null, nowElapsed)
-        val tail = if (state.value.sleepTimer.finishCurrentEpisodeAfterCountdown) "播完当前集暂停" else "自动暂停"
-        showPlayerNotice("已设为 ${spec.label} $tail")
+        val tail = if (state.value.sleepTimer.finishCurrentEpisodeAfterCountdown) "chờ hết tập rồi tạm dừng" else "tự tạm dừng"
+        showPlayerNotice("Đã đặt: $tail lúc ${spec.label}")
     }
 
     fun setSleepTimerFinishCurrentEpisode(enabled: Boolean) {
@@ -810,7 +810,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
             it.copy(sleepTimer = it.sleepTimer.copy(finishCurrentEpisodeAfterCountdown = enabled))
         }
         if (!enabled && wasWaiting) {
-            triggerSleepTimerPause("定时关闭已生效，已自动暂停")
+            triggerSleepTimerPause("Hẹn giờ đã có hiệu lực, đã tự tạm dừng")
         }
     }
 
@@ -854,9 +854,9 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
                             st.copy(sleepTimer = st.sleepTimer.copy(waitingForEpisodeEnd = true, remainingSeconds = 0))
                         }
                         discardPrefetch()
-                        showPlayerNotice("定时已到，将在本集播完后自动暂停")
+                        showPlayerNotice("Đã đến giờ hẹn, sẽ tự tạm dừng khi hết tập này")
                     } else {
-                        triggerSleepTimerPause("定时关闭已到时，已自动暂停")
+                        triggerSleepTimerPause("Đã đến giờ hẹn tắt, đã tự tạm dừng")
                     }
                     break
                 }
@@ -1029,7 +1029,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
                 throw error
             } catch (error: Exception) {
                 if (version == searchVersion) mutableState.update {
-                    it.copy(searching = false, searchError = readableFailure(error, "搜索"))
+                    it.copy(searching = false, searchError = readableFailure(error, "Tìm kiếm"))
                 }
             }
         }
@@ -1053,7 +1053,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
                 throw error
             } catch (error: Exception) {
                 if (version == searchVersion) mutableState.update {
-                    it.copy(loadingMore = false, searchError = readableFailure(error, "加载更多"))
+                    it.copy(loadingMore = false, searchError = readableFailure(error, "Tải thêm"))
                 }
             }
         }
@@ -1201,7 +1201,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
                 throw error
             } catch (error: Exception) {
                 if (version == detailVersion) mutableState.update {
-                    it.copy(loadingDetail = false, detailError = readableFailure(error, "获取剧集"))
+                    it.copy(loadingDetail = false, detailError = readableFailure(error, "Tải danh sách tập"))
                 }
             }
         }
@@ -1297,8 +1297,8 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
             ?: preferences.getLong("${resumeKey(historyOwner, detail.id)}.${episode.id}.position", 0)
         mutableState.update {
             it.copy(episodePosition = position, preparing = readyVideo == null, video = readyVideo,
-                queuedNextVideo = null, preparationStage = "正在获取片源", preparationDone = 0, preparationTotal = 0,
-                playbackError = null, playbackStatus = if (readyVideo == null) "" else "正在载入播放器",
+                queuedNextVideo = null, preparationStage = "Đang lấy nguồn video", preparationDone = 0, preparationTotal = 0,
+                playbackError = null, playbackStatus = if (readyVideo == null) "" else "Đang nạp trình phát",
                 firstFrameRendered = false, resumePositionMs = savedPosition, resumePlayWhenReady = playWhenReady, playerOpen = true,
                 detailReturnsToPlayer = false, lastTransitionAutomatic = automatic,
                 episodeTransitionToken = it.episodeTransitionToken + 1)
@@ -1317,12 +1317,12 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
                     releaseVideo(prepared)
                     return@launch
                 }
-                mutableState.update { it.copy(video = prepared.copy(requestId = requestId), preparing = false, playbackStatus = "正在载入播放器") }
+                mutableState.update { it.copy(video = prepared.copy(requestId = requestId), preparing = false, playbackStatus = "Đang nạp trình phát") }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 if (version == mediaVersion) mutableState.update {
-                    it.copy(preparing = false, playbackError = readableFailure(error, "准备播放"), playbackStatus = "")
+                    it.copy(preparing = false, playbackError = readableFailure(error, "Chuẩn bị phát"), playbackStatus = "")
                 }
             }
         }
@@ -1333,7 +1333,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
         mediaJob?.cancel()
         resumePreparationOnForeground = false
         discardPrefetch()
-        mutableState.update { it.copy(preparing = false, preparationStage = "", playbackStatus = "已取消，可重新选择剧集") }
+        mutableState.update { it.copy(preparing = false, preparationStage = "", playbackStatus = "Đã hủy, có thể chọn lại tập") }
     }
 
     fun retryPlayback() {
@@ -1420,7 +1420,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
                 ++mediaVersion
                 mediaJob?.cancel()
                 resumePreparationOnForeground = true
-                mutableState.update { it.copy(preparing = false, preparationStage = "", playbackStatus = "返回后继续播放") }
+                mutableState.update { it.copy(preparing = false, preparationStage = "", playbackStatus = "Quay lại để phát tiếp") }
             }
         } else if (resumePreparationOnForeground && state.value.playerOpen && state.value.video == null) {
             playEpisode(state.value.episodePosition, resumeOverrideMs = state.value.resumePositionMs, playWhenReady = state.value.resumePlayWhenReady)
@@ -1515,7 +1515,7 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
                 preparationDone = 0,
                 preparationTotal = 0,
                 playbackError = null,
-                playbackStatus = "正在播放",
+                playbackStatus = "Đang phát",
                 firstFrameRendered = true,
                 resumePositionMs = 0L,
                 resumePlayWhenReady = true,
@@ -1591,8 +1591,8 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
 
     fun onPlaybackError(episodeId: String, requestId: Long, unsupported: Boolean) {
         if (isCurrentVideo(episodeId, requestId)) mutableState.update {
-            it.copy(playbackError = if (unsupported) "当前设备无法解码这集视频，可重试或选择其他集。" else "视频播放失败，可重试或选择其他集。",
-                playbackStatus = "播放失败")
+            it.copy(playbackError = if (unsupported) "Thiết bị không giải mã được tập này, hãy thử lại hoặc chọn tập khác." else "Phát video thất bại, hãy thử lại hoặc chọn tập khác.",
+                playbackStatus = "Phát thất bại")
         }
     }
 
@@ -1601,20 +1601,20 @@ class HongguoViewModel(application: Application) : AndroidViewModel(application)
         if (!isCurrentVideo(episodeId, requestId) || detailHistoryOwner != accounts.state.value.profile?.id) return
         savePosition(episodeId, durationMs, requestId, durationMs, force = true, completed = true)
         if (current.sleepTimer.blocksAutoAdvance) {
-            triggerSleepTimerPause("本集已播完，定时关闭已暂停")
+            triggerSleepTimerPause("Đã hết tập này, hẹn giờ đã tạm dừng")
             return
         }
         if (current.episodePosition < (current.detail?.episodes?.lastIndex ?: -1)) {
             if (current.autoPlayNext) playEpisode(current.episodePosition + 1, automatic = true)
-            else onPlaybackStatus(episodeId, requestId, "本集已播完，上滑观看下一集")
+            else onPlaybackStatus(episodeId, requestId, "Đã hết tập này, vuốt lên để xem tập tiếp")
         } else {
             val next = RelatedWorks.nextSeason(current.related)
             when {
-                next == null -> onPlaybackStatus(episodeId, requestId, "已播完最后一集")
-                next.upcoming -> onPlaybackStatus(episodeId, requestId, "已播完最后一集，${next.season}" +
-                    next.releaseText.ifEmpty { "待上线" } + "，可在详情页预约")
+                next == null -> onPlaybackStatus(episodeId, requestId, "Đã xem hết tập cuối")
+                next.upcoming -> onPlaybackStatus(episodeId, requestId, "Đã xem hết tập cuối, ${next.season} " +
+                    next.releaseText.ifEmpty { "sắp ra mắt" } + ", có thể đặt trước ở trang chi tiết")
                 current.autoPlayNext -> playDrama(next.toCard())
-                else -> onPlaybackStatus(episodeId, requestId, "已播完最后一集，${next.season}可在详情页观看")
+                else -> onPlaybackStatus(episodeId, requestId, "Đã xem hết tập cuối, ${next.season} đã có ở trang chi tiết")
             }
         }
     }

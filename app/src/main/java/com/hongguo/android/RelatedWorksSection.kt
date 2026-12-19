@@ -69,7 +69,7 @@ internal fun RelatedWorksSection(
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = "相关作品",
+            text = "Tác phẩm liên quan",
             modifier = Modifier.padding(horizontal = horizontalPadding.dp),
             color = Ink,
             fontSize = 16.sp,
@@ -116,7 +116,7 @@ internal fun RelatedWorksSection(
                                 .padding(6.dp),
                         ) {
                             Text(
-                                text = work.season.ifBlank { "相关" },
+                                text = work.season.ifBlank { "Liên quan" },
                                 color = Color.White,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -169,10 +169,10 @@ internal fun RelatedWorksSection(
                                     }
                                     Text(
                                         text = when {
-                                            reserved -> "已预约"
-                                            busy -> "预约中…"
-                                            signedIn -> "预约"
-                                            else -> "登录预约"
+                                            reserved -> "Đã đặt trước"
+                                            busy -> "Đang đặt…"
+                                            signedIn -> "Đặt trước"
+                                            else -> "Đăng nhập đặt"
                                         },
                                         color = pillContentColor,
                                         fontSize = 11.sp,
@@ -195,7 +195,7 @@ internal fun RelatedWorksSection(
                     )
                     if (work.upcoming) {
                         Text(
-                            text = work.releaseText.ifEmpty { "待上线" },
+                            text = work.releaseText.ifEmpty { "Sắp ra mắt" },
                             color = AccentInk,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
@@ -220,21 +220,21 @@ internal fun RelatedWorksSection(
     confirmation?.let { work ->
         AlertDialog(
             onDismissRequest = { confirmation = null },
-            title = { Text("预约这部作品？") },
+            title = { Text("Đặt trước tác phẩm này?") },
             text = {
                 Text(
-                    "将在红果账号中预约《${work.series.title}》" +
-                        work.releaseText.takeIf { it.isNotEmpty() }?.let { "（$it）" }.orEmpty() +
-                        "，上线后可在账号的预约列表查看。",
+                    "Sẽ đặt trước「${work.series.title}」trong tài khoản Hongguo" +
+                        work.releaseText.takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty() +
+                        ", có thể xem trong danh sách đặt trước khi ra mắt.",
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = { confirmation = null; accountModel.reserve(work, expectedOwner = owner) },
                     modifier = Modifier.testTag("related_reserve_confirm"),
-                ) { Text("预约") }
+                ) { Text("Đặt trước") }
             },
-            dismissButton = { TextButton(onClick = { confirmation = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmation = null }) { Text("Hủy") } },
         )
     }
 }

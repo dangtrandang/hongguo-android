@@ -69,11 +69,11 @@ private val Focus = Color(0xFFFFEFE0)
 internal val LocalRailFocused = compositionLocalOf { false }
 private data class Destination(val tab: AppTab, val label: String, val icon: ImageVector)
 private val sections = listOf(
-    Destination(AppTab.HOME, "首页", AppIcons.Home),
-    Destination(AppTab.CATEGORY, "发现", AppIcons.Explore),
-    Destination(AppTab.SEARCH, "搜索", AppIcons.Search),
-    Destination(AppTab.HISTORY, "片单", AppIcons.Bookmarks),
-    Destination(AppTab.MINE, "我的", AppIcons.Person),
+    Destination(AppTab.HOME, "Trang chủ", AppIcons.Home),
+    Destination(AppTab.CATEGORY, "Khám phá", AppIcons.Explore),
+    Destination(AppTab.SEARCH, "Tìm kiếm", AppIcons.Search),
+    Destination(AppTab.HISTORY, "Tủ phim", AppIcons.Bookmarks),
+    Destination(AppTab.MINE, "Của tôi", AppIcons.Person),
 )
 
 @Composable
@@ -132,8 +132,8 @@ private fun TelevisionApp(activity: Activity) {
                     Image(painterResource(R.drawable.ic_logo), null, Modifier.size(32.dp))
                     Spacer(Modifier.width(7.dp))
                     Column {
-                        Text("红果剧场", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        Text("电视版", color = Color(0xFFB6A8A4), fontSize = 12.sp)
+                        Text("Hongguo VN", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("Bản TV", color = Color(0xFFB6A8A4), fontSize = 12.sp)
                     }
                 }
                 Spacer(Modifier.height(13.dp))

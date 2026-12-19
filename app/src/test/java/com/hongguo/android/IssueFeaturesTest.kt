@@ -68,10 +68,10 @@ class IssueFeaturesTest {
         val now = 1_795_147_200_000L
         // 2026-11-21 10:30:00 +08:00 -> +10h30m from midnight 1_795_190_400_000L
         val atTenThirty = 1_795_190_400_000L + (10 * 3600 + 30 * 60) * 1000L
-        assertEquals("预计11月21日 10:30上线", releaseLabel("", atTenThirty, now))
-        assertEquals("明日上线 · 11月21日", releaseDateHeading("", atTenThirty, now))
-        assertEquals("今日上线 · 11月20日", releaseDateHeading("", now, now))
-        assertEquals("上线时间待公布", releaseDateHeading("", 0L, now))
+        assertEquals("Dự kiến ra mắt 21/11 10:30", releaseLabel("", atTenThirty, now))
+        assertEquals("Ra mắt ngày mai · 21/11", releaseDateHeading("", atTenThirty, now))
+        assertEquals("Ra mắt hôm nay · 20/11", releaseDateHeading("", now, now))
+        assertEquals("Chưa công bố lịch ra mắt", releaseDateHeading("", 0L, now))
     }
 
     @Test

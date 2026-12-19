@@ -42,7 +42,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 
-private val channels = listOf(HomeFeed.GUESS to "推荐", HomeFeed.RECOMMEND to "热度", HomeFeed.LATEST to "最新", HomeFeed.COMIC to "漫剧")
+private val channels = listOf(HomeFeed.GUESS to "Đề xuất", HomeFeed.RECOMMEND to "Hot", HomeFeed.LATEST to "Mới nhất", HomeFeed.COMIC to "Hoạt hình")
 
 private class TvPreview {
     var player by mutableStateOf<ExoPlayer?>(null)
@@ -190,17 +190,17 @@ private fun HomeChannel(state: HongguoUiState, model: HongguoViewModel, entryFoc
                     selected = channel == state.homeFeed)
             }
             Spacer(Modifier.weight(1f))
-            TvButton("刷新", { index = 0; cursor = ""; model.refreshHome() }, enabled = !feed.loading)
+            TvButton("Làm mới", { index = 0; cursor = ""; model.refreshHome() }, enabled = !feed.loading)
         }
         if (card == null) {
             Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(when {
-                    feed.loading || !feed.loaded -> "正在加载剧集…"
+                    feed.loading || !feed.loaded -> "Đang tải phim…"
                     feed.error != null -> feed.error
-                    else -> "这批推荐已看完"
+                    else -> "Đã xem hết lô đề xuất này"
                 }, color = Color.LightGray, fontSize = 17.sp)
-                if (!feed.loading) TvButton("重新加载", { index = 0; cursor = ""; hidden = emptyList(); model.refreshHome() })
+                if (!feed.loading) TvButton("Tải lại", { index = 0; cursor = ""; hidden = emptyList(); model.refreshHome() })
             }
         } else {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(25.dp),
@@ -209,15 +209,15 @@ private fun HomeChannel(state: HongguoUiState, model: HongguoViewModel, entryFoc
                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     PreviewPicture(card, preview, Modifier.fillMaxWidth().weight(1f))
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        if (preview.failed) TvButton("重试试看", { retry++ })
+                        if (preview.failed) TvButton("Thử lại xem thử", { retry++ })
                         if (preview.player != null) {
                             val player = preview.player
-                            TvButton(when { preview.ended -> "重播试看"; preview.paused -> "继续试看"; else -> "暂停试看" }, {
+                            TvButton(when { preview.ended -> "Xem lại"; preview.paused -> "Tiếp tục"; else -> "Tạm dừng" }, {
                                 if (preview.ended) { player?.seekTo(0); player?.play(); preview.paused = false }
                                 else if (preview.paused) { player?.play(); preview.paused = false }
                                 else { player?.pause(); preview.paused = true }
                             })
-                            TvButton(if (preview.muted) "开启声音" else "静音", {
+                            TvButton(if (preview.muted) "Bật tiếng" else "Tắt tiếng", {
                                 preview.muted = !preview.muted
                                 player?.volume = if (preview.muted) 0f else 1f
                             })
@@ -226,13 +226,13 @@ private fun HomeChannel(state: HongguoUiState, model: HongguoViewModel, entryFoc
                 }
                 Column(Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     val count = card.episodeCount
-                    Text(if (count > 0) "全 ${count} 集" else "短剧", fontSize = 15.sp, color = Color(0xFFD2BBB3))
+                    Text(if (count > 0) "Trọn bộ $count tập" else "Phim ngắn", fontSize = 15.sp, color = Color(0xFFD2BBB3))
                     Text(card.title, color = Color.White, fontSize = 29.sp, lineHeight = 35.sp,
                         fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     if (card.summary.isNotBlank()) Text(card.summary, fontSize = 15.sp, lineHeight = 22.sp,
                         maxLines = 3, overflow = TextOverflow.Ellipsis, color = Color.LightGray)
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        TvButton("观看正片", play, Modifier.focusRequester(entryFocus).testTag("tv_feed_play")
+                        TvButton("Xem tập đầy đủ", play, Modifier.focusRequester(entryFocus).testTag("tv_feed_play")
                             .onPreviewKeyEvent { event ->
                                 if (event.type != KeyEventType.KeyDown) false
                                 else when (event.key) {
@@ -242,14 +242,14 @@ private fun HomeChannel(state: HongguoUiState, model: HongguoViewModel, entryFoc
                                     else -> false
                                 }
                             }, selected = true)
-                        TvButton("剧集详情", { model.openDrama(card) }, Modifier.testTag("tv_feed_detail"))
+                        TvButton("Chi tiết phim", { model.openDrama(card) }, Modifier.testTag("tv_feed_detail"))
                     }
                     if (state.homeFeed == HomeFeed.GUESS) Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        TvButton(if (preferred == card.id) "已偏好这类" else "多看这类", {
+                        TvButton(if (preferred == card.id) "Đã thích thể loại" else "Xem thêm kiểu này", {
                             cursor = card.id
                             preferred = if (preferred == card.id) "" else card.id
                         }, selected = preferred == card.id)
-                        TvButton("不感兴趣", {
+                        TvButton("Không quan tâm", {
                             // The visible list shrinks synchronously. Preserve the position of the following title.
                             if (preferred == card.id) preferred = ""
                             cursor = (ordered.getOrNull(current + 1) ?: ordered.getOrNull(current - 1))?.id.orEmpty()
@@ -263,14 +263,14 @@ private fun HomeChannel(state: HongguoUiState, model: HongguoViewModel, entryFoc
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalAlignment = Alignment.CenterVertically) {
             state.history.firstOrNull()?.let { recent ->
-                TvButton("继续观看 · " + recent.card.title.take(13), { model.openLibrary(recent) },
+                TvButton("Xem tiếp · " + recent.card.title.take(13), { model.openLibrary(recent) },
                     Modifier.testTag("tv_feed_continue"))
             }
             Spacer(Modifier.weight(1f))
             if (card != null) {
                 Text("${current + 1} / ${ordered.size}", fontSize = 13.sp, color = Color.LightGray)
-                TvButton("上一部", { step(-1) }, enabled = current > 0)
-                TvButton("下一部", { step(1) }, Modifier.testTag("tv_feed_next"),
+                TvButton("Phim trước", { step(-1) }, enabled = current > 0)
+                TvButton("Phim tiếp", { step(1) }, Modifier.testTag("tv_feed_next"),
                     enabled = current < ordered.lastIndex || (feed.hasMore && !feed.loadingMore))
             }
         }
@@ -297,7 +297,7 @@ private fun PreviewPicture(card: DramaCard, preview: TvPreview, modifier: Modifi
             view.player = mediaPlayer
         }, onRelease = { it.player = null }, modifier = Modifier.fillMaxSize().testTag("tv_feed_video"))
         if (preview.failed || preview.rendered) Text(
-            if (preview.failed) "试看暂不可用" else "第 1 集试看", color = Color.White, fontSize = 12.sp,
+            if (preview.failed) "Xem thử tạm không khả dụng" else "Xem thử tập 1", color = Color.White, fontSize = 12.sp,
             modifier = Modifier.align(Alignment.BottomStart).background(Color.Black.copy(alpha = .7f)).padding(5.dp))
     }
 }

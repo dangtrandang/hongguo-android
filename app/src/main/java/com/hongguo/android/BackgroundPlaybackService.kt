@@ -82,7 +82,7 @@ class BackgroundPlaybackService : Service() {
                 return START_NOT_STICKY
             }
         }
-        val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "红果独立版" }
+        val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "Hongguo VN" }
         val subtitle = intent?.getStringExtra(EXTRA_SUBTITLE).orEmpty()
         val playing = intent?.getBooleanExtra(EXTRA_PLAYING, true) ?: true
         val hasPrev = intent?.getBooleanExtra(EXTRA_HAS_PREV, false) ?: false
@@ -157,7 +157,7 @@ class BackgroundPlaybackService : Service() {
             builder.addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(this, android.R.drawable.ic_media_previous),
-                    "上一集",
+                    "Tập trước",
                     serviceAction(ACTION_PREV, 1),
                 ).build()
             )
@@ -166,7 +166,7 @@ class BackgroundPlaybackService : Service() {
         builder.addAction(
             Notification.Action.Builder(
                 Icon.createWithResource(this, if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play),
-                if (playing) "暂停" else "播放",
+                if (playing) "Tạm dừng" else "Phát",
                 serviceAction(ACTION_TOGGLE, 2),
             ).build()
         )
@@ -175,7 +175,7 @@ class BackgroundPlaybackService : Service() {
             builder.addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(this, android.R.drawable.ic_media_next),
-                    "下一集",
+                    "Tập tiếp",
                     serviceAction(ACTION_NEXT, 3),
                 ).build()
             )
@@ -184,7 +184,7 @@ class BackgroundPlaybackService : Service() {
         builder.addAction(
             Notification.Action.Builder(
                 Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
-                "停止",
+                "Dừng",
                 serviceAction(ACTION_STOP, 4),
             ).build()
         )
@@ -208,10 +208,10 @@ class BackgroundPlaybackService : Service() {
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "后台听剧播放",
+            "Phát nền (nghe phim)",
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "开启后台播放后，在锁屏与通知栏控制短剧播放"
+            description = "Điều khiển phát phim ngắn trên màn hình khóa và thanh thông báo khi bật phát nền"
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)

@@ -98,11 +98,11 @@ internal fun AccountSettingsScreen(
             localResetRequired = true
         } else if (state.sessionStatus == AccountSessionStatus.LOGGED_IN ||
             state.sessionStatus == AccountSessionStatus.WEBSITE_ONLY ||
-            state.message?.startsWith("已退出账号") == true
+            state.message?.startsWith("Đã đăng xuất") == true
         ) {
             localResetRequired = false
         } else if (state.sessionStatus == AccountSessionStatus.SIGNED_OUT &&
-            state.message?.let { "本机账号资料无法读取" in it || "本机清除保存失败" in it || "账号资料保存失败" in it } == true
+            state.message?.let { "Không đọc được dữ liệu tài khoản trên máy" in it || "xóa dữ liệu trên máy thất bại" in it || "Lưu dữ liệu tài khoản thất bại" in it } == true
         ) {
             localResetRequired = true
         }
@@ -153,18 +153,18 @@ internal fun AccountSettingsScreen(
                                 onClick = {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     if (clipboard != null) {
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("红果登录诊断", diagnostic))
+                                        clipboard.setPrimaryClip(ClipData.newPlainText("Chẩn đoán đăng nhập Hongguo", diagnostic))
                                         diagnosticCopied = true
                                     }
                                 },
                                 modifier = Modifier.testTag("account_settings_copy_diagnostic"),
                             ) {
-                                Text(if (diagnosticCopied) "诊断信息已复制" else "复制诊断信息", fontSize = 12.sp)
+                                Text(if (diagnosticCopied) "Đã sao chép chẩn đoán" else "Sao chép chẩn đoán", fontSize = 12.sp)
                             }
                         }
                         if (state.message != null) {
                             TextButton(onClick = accountModel::consumeMessage) {
-                                Text("知道了", fontSize = 12.sp)
+                                Text("Đã hiểu", fontSize = 12.sp)
                             }
                         }
                     }
@@ -343,10 +343,10 @@ internal fun AccountSettingsScreen(
                         )
                         Text(
                             text = when {
-                                state.busy -> "正在与红果云端同步数据…"
-                                signedIn -> "更新观看历史、收藏、点赞和预约"
-                                sessionStatus == AccountSessionStatus.NEEDS_VERIFICATION -> "恢复网络后可重新验证账号并刷新数据"
-                                else -> "登录红果账号后可手动刷新"
+                                state.busy -> "Đang đồng bộ với đám mây Hongguo…"
+                                signedIn -> "Cập nhật lịch sử xem, yêu thích, thích và đặt trước"
+                                sessionStatus == AccountSessionStatus.NEEDS_VERIFICATION -> "Có thể xác minh lại và làm mới khi có mạng"
+                                else -> "Đăng nhập tài khoản Hongguo để làm mới thủ công"
                             },
                             color = Muted,
                             fontSize = 12.sp,
@@ -359,7 +359,7 @@ internal fun AccountSettingsScreen(
                         color = if (canRefresh) Cream else Color.Transparent,
                     ) {
                         Text(
-                            text = if (state.busy) "同步中" else "刷新",
+                            text = if (state.busy) "Đang đồng bộ" else "Làm mới",
                             color = if (canRefresh) Ink else Muted.copy(alpha = 0.65f),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -507,9 +507,9 @@ internal fun AccountSettingsScreen(
         onDismissRemove = {},
         onRemove = {},
         accountLabel = if (state.sessionStatus == AccountSessionStatus.WEBSITE_ONLY) {
-            state.websiteProfile?.nickname?.let { "官网账号「$it」的本机登录会话" } ?: "本机保存的官网登录会话"
+            state.websiteProfile?.nickname?.let { "Phiên web của tài khoản「$it」" } ?: "Phiên web đã lưu trên máy"
         } else {
-            state.profile?.let { "${it.nickname.ifBlank { "红果用户" }}（账号 ${it.id}）" }
+            state.profile?.let { "${it.nickname.ifBlank { "Người dùng Hongguo" }} (Tài khoản ${it.id})" }
         },
         localReset = localResetRequired,
     )
@@ -531,17 +531,17 @@ private fun AccountSettingsIdentityCard(
     val status = state.sessionStatus
     val avatarUrl = if (status == AccountSessionStatus.WEBSITE_ONLY) state.websiteProfile?.avatarUrl else state.profile?.avatarUrl
     val displayTitle = when (status) {
-        AccountSessionStatus.LOGGED_IN -> state.profile?.nickname?.ifBlank { "红果用户" } ?: "红果用户"
-        AccountSessionStatus.WEBSITE_ONLY -> state.websiteProfile?.nickname ?: "官网登录已保存"
-        AccountSessionStatus.NEEDS_VERIFICATION -> state.profile?.nickname?.ifBlank { "已保存账号" } ?: "已保存账号"
-        AccountSessionStatus.RESTORING -> "正在确认已保存账号"
+        AccountSessionStatus.LOGGED_IN -> state.profile?.nickname?.ifBlank { "Người dùng Hongguo" } ?: "Người dùng Hongguo"
+        AccountSessionStatus.WEBSITE_ONLY -> state.websiteProfile?.nickname ?: "Đã lưu đăng nhập web"
+        AccountSessionStatus.NEEDS_VERIFICATION -> state.profile?.nickname?.ifBlank { "Tài khoản đã lưu" } ?: "Tài khoản đã lưu"
+        AccountSessionStatus.RESTORING -> "Đang xác nhận tài khoản đã lưu"
         AccountSessionStatus.SIGNED_OUT -> "Chưa đăng nhập tài khoản"
     }
     val statusSubtitle = when (status) {
-        AccountSessionStatus.LOGGED_IN -> "红果号 ${state.profile?.id.orEmpty()} · 账号已连接"
-        AccountSessionStatus.WEBSITE_ONLY -> "官网已登录，手机云账号待连接"
-        AccountSessionStatus.NEEDS_VERIFICATION -> "登录态需要重新验证后继续同步"
-        AccountSessionStatus.RESTORING -> "正在读取本机加密登录态…"
+        AccountSessionStatus.LOGGED_IN -> "ID Hongguo ${state.profile?.id.orEmpty()} · Đã kết nối"
+        AccountSessionStatus.WEBSITE_ONLY -> "Đã đăng nhập web, chờ kết nối tài khoản đám mây"
+        AccountSessionStatus.NEEDS_VERIFICATION -> "Cần xác minh lại để tiếp tục đồng bộ"
+        AccountSessionStatus.RESTORING -> "Đang đọc phiên đăng nhập mã hóa trên máy…"
         AccountSessionStatus.SIGNED_OUT -> "Đăng nhập để đồng bộ yêu thích và tiến độ xem"
     }
     val dotColor = when (status) {
@@ -576,7 +576,7 @@ private fun AccountSettingsIdentityCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (signedIn) {
-                        val initial = displayTitle.trim().firstOrNull()?.toString() ?: "果"
+                        val initial = displayTitle.trim().firstOrNull()?.toString() ?: "H"
                         Text(initial, color = AccentInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     } else {
                         Icon(AppIcons.Person, null, Modifier.size(24.dp), tint = Muted)
@@ -701,10 +701,10 @@ private fun AccountSettingsIdentityCard(
                             }
                             Text(
                                 text = when {
-                                    state.busy && isWebsiteOnly -> "正在连接云账号…"
-                                    state.busy -> "正在验证账号…"
-                                    isWebsiteOnly -> "重试连接云账号"
-                                    else -> "重新验证已保存账号"
+                                    state.busy && isWebsiteOnly -> "Đang kết nối tài khoản đám mây…"
+                                    state.busy -> "Đang xác minh tài khoản…"
+                                    isWebsiteOnly -> "Thử kết nối lại đám mây"
+                                    else -> "Xác minh lại tài khoản đã lưu"
                                 },
                                 color = if (!state.busy) OnOrange else Muted,
                                 fontSize = 13.sp,

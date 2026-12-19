@@ -105,20 +105,20 @@ internal fun TvUpdateDialog(state: UpdateUiState, model: UpdateViewModel, activi
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = if (update != null) "发现新版本 v${update.versionName}" else "检查更新",
+                            text = if (update != null) "Phát hiện bản mới v${update.versionName}" else "Kiểm tra cập nhật",
                             color = Color.White,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
                         )
                         val meta = buildList {
-                            add("当前 v${BuildConfig.VERSION_NAME}")
+                            add("Hiện tại v${BuildConfig.VERSION_NAME}")
                             if (update != null && update.sizeBytes > 0) add(formatTvUpdateSize(update.sizeBytes))
-                            add("线路：${(state.activeSource ?: state.source).label}")
+                            add("Tuyến: ${(state.activeSource ?: state.source).label}")
                         }.joinToString(" · ")
                         Text(meta, color = tvDialogMuted, fontSize = 13.sp)
                     }
                     TvButton(
-                        label = "线路：${state.source.label}",
+                        label = "Tuyến: ${state.source.label}",
                         onClick = {
                             val entries = UpdateSource.entries
                             val next = entries[(entries.indexOf(state.source) + 1) % entries.size]
@@ -141,7 +141,7 @@ internal fun TvUpdateDialog(state: UpdateUiState, model: UpdateViewModel, activi
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = tvDialogAccent)
-                            Text(state.status.ifBlank { "正在检查新版本…" }, color = Color.White, fontSize = 15.sp)
+                            Text(state.status.ifBlank { "Đang kiểm tra bản mới…" }, color = Color.White, fontSize = 15.sp)
                         }
                     } else if (update != null && sections.isNotEmpty()) {
                         sections.forEach { section ->
@@ -164,17 +164,17 @@ internal fun TvUpdateDialog(state: UpdateUiState, model: UpdateViewModel, activi
                                 val done = (update.sizeBytes * progress).toLong()
                                 "（${formatTvUpdateSize(done)} / ${formatTvUpdateSize(update.sizeBytes)}）"
                             } else ""
-                            Text("正在下载更新 $pct%$detail", color = Color.White, fontSize = 14.sp)
+                            Text("Đang tải cập nhật $pct%$detail", color = Color.White, fontSize = 14.sp)
                             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                         } else {
-                            Text("正在下载更新…", color = Color.White, fontSize = 14.sp)
+                            Text("Đang tải cập nhật…", color = Color.White, fontSize = 14.sp)
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
                     }
 
                     if (state.installPermissionRequired) {
                         Text(
-                            text = "需要授权「安装未知应用」，允许后返回本页即可继续安装；部分电视系统需在系统设置中手动开启。",
+                            text = "Cần cấp quyền「Cài đặt ứng dụng không rõ nguồn gốc」để tiếp tục; một số TV cần bật thủ công trong Cài đặt hệ thống.",
                             color = tvDialogWarn,
                             fontSize = 14.sp,
                             lineHeight = 20.sp,
@@ -194,67 +194,67 @@ internal fun TvUpdateDialog(state: UpdateUiState, model: UpdateViewModel, activi
                     when {
                         state.downloading -> {
                             TvButton(
-                                "后台静默下载",
+                                "Tải ngầm",
                                 model::minimizeToBackground,
                                 Modifier.focusRequester(primaryFocus).testTag("tv_update_background"),
                                 selected = true,
                             )
-                            TvButton("取消下载", model::cancelDownload)
+                            TvButton("Hủy tải", model::cancelDownload)
                         }
                         state.checking -> {
-                            TvButton("后台继续检查", model::dismiss, Modifier.focusRequester(primaryFocus))
+                            TvButton("Tiếp tục kiểm tra ngầm", model::dismiss, Modifier.focusRequester(primaryFocus))
                         }
                         state.installPermissionRequired -> {
                             TvButton(
-                                "去授权并继续安装",
+                                "Cấp quyền và cài đặt",
                                 { model.openInstaller(activity) },
                                 Modifier.focusRequester(primaryFocus),
                                 selected = true,
                             )
-                            TvButton("关闭", model::dismiss)
+                            TvButton("Đóng", model::dismiss)
                         }
                         state.downloadedFile != null -> {
                             TvButton(
-                                "校验通过 · 立即安装",
+                                "Đã xác minh · Cài ngay",
                                 { model.openInstaller(activity) },
                                 Modifier.focusRequester(primaryFocus),
                                 selected = true,
                             )
-                            TvButton("关闭", model::dismiss)
+                            TvButton("Đóng", model::dismiss)
                         }
                         state.error != null -> {
                             val fallback = UpdateSources.nextProxy(state.source)
                             TvButton(
-                                if (update != null) "重新下载" else "重试",
+                                if (update != null) "Tải lại" else "Thử lại",
                                 { if (update != null) model.downloadUpdate() else model.checkForUpdates() },
                                 Modifier.focusRequester(primaryFocus),
                                 selected = true,
                             )
                             if (update != null) {
-                                TvButton("后台静默重试", model::downloadUpdateInBackground)
+                                TvButton("Thử tải ngầm lại", model::downloadUpdateInBackground)
                             }
-                            TvButton("改用${fallback.label}", {
+                            TvButton("Đổi sang ${fallback.label}", {
                                 model.selectSource(fallback)
                                 if (update != null) model.downloadUpdate()
                             })
-                            TvButton("关闭", model::dismiss)
+                            TvButton("Đóng", model::dismiss)
                         }
                         update != null -> {
                             TvButton(
-                                "立即下载更新",
+                                "Tải bản cập nhật ngay",
                                 model::downloadUpdate,
                                 Modifier.focusRequester(primaryFocus).testTag("tv_update_download"),
                                 selected = true,
                             )
                             TvButton(
-                                "后台静默下载",
+                                "Tải ngầm",
                                 model::downloadUpdateInBackground,
                                 Modifier.testTag("tv_update_download_background"),
                             )
-                            TvButton("稍后再说", model::dismiss)
+                            TvButton("Để sau", model::dismiss)
                         }
                         else -> {
-                            TvButton("关闭", model::dismiss, Modifier.focusRequester(primaryFocus), selected = true)
+                            TvButton("Đóng", model::dismiss, Modifier.focusRequester(primaryFocus), selected = true)
                         }
                     }
                 }

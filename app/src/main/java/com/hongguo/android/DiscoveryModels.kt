@@ -22,12 +22,12 @@ internal object DiscoveryMapper {
         "creation_status" to "status", "online_time" to "days",
     )
     private val labels = mapOf(
-        "theme" to "主题", "setting" to "设定", "background" to "背景", "sort" to "排序",
-        "gender" to "受众", "status" to "状态", "days" to "上架时间",
+        "theme" to "Chủ đề", "setting" to "Thiết lập", "background" to "Bối cảnh", "sort" to "Sắp xếp",
+        "gender" to "Đối tượng", "status" to "Trạng thái", "days" to "Ngày ra mắt",
     )
     private val fixedSort = listOf(
-        FilterOption("hot_score", "最高热度"), FilterOption("online_time", "最新上架"),
-        FilterOption("hot_collect", "最高收藏"),
+        FilterOption("hot_score", "Hot nhất"), FilterOption("online_time", "Mới nhất"),
+        FilterOption("hot_collect", "Yêu thích nhất"),
     )
 
     fun seenTail(ids: List<String>): List<String> = ids.asReversed().asSequence()
@@ -46,7 +46,7 @@ internal object DiscoveryMapper {
             val type = Json.optStr(row["type"], "").trim()
             val key = keys[type] ?: type.takeIf { it in labels } ?: return@forEach
             val label = Json.optStr(row["row_name"], "").trim().ifEmpty { labels.getValue(key) }
-            val options = groups.getOrPut(key) { label to linkedMapOf("" to FilterOption("", "全部")) }.second
+            val options = groups.getOrPut(key) { label to linkedMapOf("" to FilterOption("", "Tất cả")) }.second
             Json.optArr(row["items"]).forEach items@{ value ->
                 val item = Json.optObj(value) ?: return@items
                 val name = Json.optStr(item["name"] ?: item["show_name"], "").trim()
@@ -58,7 +58,7 @@ internal object DiscoveryMapper {
             }
         }
         val sort = groups.getOrPut("sort") {
-            labels.getValue("sort") to linkedMapOf("" to FilterOption("", "全部"))
+            labels.getValue("sort") to linkedMapOf("" to FilterOption("", "Tất cả"))
         }.second
         fixedSort.forEach { sort.putIfAbsent(it.id, it) }
         return groups.mapNotNull { (key, row) ->
@@ -71,7 +71,7 @@ internal object DiscoveryMapper {
         val id = Json.optStr(row["series_id"], "")
         if (!id.matches(Regex("[0-9]{1,30}"))) return@mapNotNull null
         DramaCard(
-            id, Json.optStr(row["title"], "").ifBlank { "未命名短剧" },
+            id, Json.optStr(row["title"], "").ifBlank { "Phim chưa đặt tên" },
             Json.optStr(row["cover"], ""), Json.optInt(row["episode_cnt"], 0),
             Json.optStr(row["abstract"], ""),
         )

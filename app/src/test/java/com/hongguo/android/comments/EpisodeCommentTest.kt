@@ -111,7 +111,7 @@ class EpisodeCommentTest {
         val conflict = assertThrows(AccountProtocolException::class.java) {
             EpisodeCommentProtocol.page(parseObject(listResponse(unspecified, foreign)), seriesId, episodeId, null)
         }
-        assertEquals("评论结果与当前分集不一致，请刷新评论。", conflict.message)
+        assertEquals("Kết quả bình luận không khớp với tập hiện tại, vui lòng làm mới.", conflict.message)
     }
 
     @Test fun registeredGuestAndSignedInSendUseSameWireBodyAndNeverRetry() {

@@ -45,16 +45,16 @@ internal object SeriesReviewPages {
     private val ID = Regex("[0-9]{6,30}")
 
     fun validate(seriesId: String, offset: Int) {
-        require(seriesId.matches(ID) && seriesId.any { it != '0' }) { "剧集编号无效" }
-        require(offset in 0..1_000_000) { "评论页码无效" }
+        require(seriesId.matches(ID) && seriesId.any { it != '0' }) { "Mã phim không hợp lệ" }
+        require(offset in 0..1_000_000) { "Số trang bình luận không hợp lệ" }
     }
 
     fun parse(root: JSONObject, seriesId: String, offset: Int): SeriesReviewPage {
         validate(seriesId, offset)
         val code = root.optInt("code", -1)
-        if (code != 0) throw IOException("剧评接口返回 $code")
+        if (code != 0) throw IOException("API đánh giá phim trả về mã $code")
         val data = root.optJSONObject("data")
-            ?: throw IOException("剧评数据缺失")
+            ?: throw IOException("Thiếu dữ liệu đánh giá phim")
 
         val seen = LinkedHashSet<String>()
         val items = ArrayList<SeriesReview>()
@@ -77,7 +77,7 @@ internal object SeriesReviewPages {
             val created = row.optLong("create_timestamp", 0L).let { if (it > 10_000_000_000L) it / 1000 else it }
             items += SeriesReview(
                 id = id,
-                author = author.ifEmpty { "红果用户" },
+                author = author.ifEmpty { "Người dùng Hongguo" },
                 text = text,
                 createdAt = created.coerceAtLeast(0L),
                 likes = row.optLong("digg_count", 0L).coerceAtLeast(0L),
@@ -148,7 +148,7 @@ internal object SeriesReviewFormat {
     fun displayName(author: String): String {
         val name = author.trim()
         val match = AUTO_NAME.matchEntire(name) ?: return name
-        return "红果用户 ${match.groupValues[1].takeLast(4)}"
+        return "Người dùng Hongguo ${match.groupValues[1].takeLast(4)}"
     }
 
     fun score(value: Double): String =
@@ -158,8 +158,8 @@ internal object SeriesReviewFormat {
     fun compactWan(value: Long): String {
         if (value <= 0L) return ""
         return when {
-            value >= 100_000_000L -> "${(value + 50_000_000L) / 100_000_000L} 亿"
-            value >= 10_000L -> "${(value + 5_000L) / 10_000L} 万"
+            value >= 100_000_000L -> "${(value + 50_000_000L) / 100_000_000L} tỷ"
+            value >= 10_000L -> "${(value + 5_000L) / 10_000L} vạn"
             else -> value.toString()
         }
     }
@@ -168,10 +168,10 @@ internal object SeriesReviewFormat {
         if (seconds <= 0L) return ""
         val diff = (nowSeconds - seconds).coerceAtLeast(0L)
         return when {
-            diff < 60L -> "刚刚"
-            diff < 3_600L -> "${diff / 60L} 分钟前"
-            diff < 86_400L -> "${diff / 3_600L} 小时前"
-            diff < 86_400L * 30L -> "${diff / 86_400L} 天前"
+            diff < 60L -> "Vừa xong"
+            diff < 3_600L -> "${diff / 60L} phút trước"
+            diff < 86_400L -> "${diff / 3_600L} giờ trước"
+            diff < 86_400L * 30L -> "${diff / 86_400L} ngày trước"
             else -> SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(Date(seconds * 1000L))
         }
     }

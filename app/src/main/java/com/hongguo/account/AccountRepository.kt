@@ -150,7 +150,7 @@ class AccountRepository internal constructor(
     fun recommendationHistoryKey(expectedOwner: String?): String = synchronized(lock) {
         if (expectedOwner == null) "anonymous"
         else {
-            check(expectedOwner == ownerKey) { "账号已变化，请刷新猜你喜欢" }
+            check(expectedOwner == ownerKey) { "Tài khoản đã thay đổi, vui lòng làm mới đề xuất" }
             "account:${disk.profile!!.id}"
         }
     }
@@ -161,8 +161,8 @@ class AccountRepository internal constructor(
     suspend fun recommendations(owner: String?, cursor: GuessCursor): GuessBatch {
         val credentials = synchronized(lock) {
             if (owner == null) null
-            else if (ownerKey != owner) throw AccountProtocolException("账号已变化，请刷新猜你喜欢")
-            else disk.credentials ?: throw AccountProtocolException("账号已退出，请刷新猜你喜欢")
+            else if (ownerKey != owner) throw AccountProtocolException("Tài khoản đã thay đổi, vui lòng làm mới đề xuất")
+            else disk.credentials ?: throw AccountProtocolException("Đã đăng xuất tài khoản, vui lòng làm mới đề xuất")
         }
         return runInterruptible(io) { gateway.recommendations(credentials, cursor) }
     }
@@ -180,14 +180,14 @@ class AccountRepository internal constructor(
     private suspend fun <T> withEpisodeCommentSession(expectedOwner: String?, sending: Boolean,
                                                        operation: (AccountCredentials?, () -> Unit) -> T): T {
         val (ticket, credentials) = synchronized(lock) {
-            if (expectedOwner != ownerKey) throw CancellationException("评论账号已切换。")
+            if (expectedOwner != ownerKey) throw CancellationException("Tài khoản bình luận đã thay đổi.")
             val credentials = if (expectedOwner == null) null else
-                disk.credentials ?: throw CancellationException("评论账号已切换。")
-            if (sending && credentials == null) throw AccountProtocolException("请先登录红果账号再发表评论。")
+                disk.credentials ?: throw CancellationException("Tài khoản bình luận đã thay đổi.")
+            if (sending && credentials == null) throw AccountProtocolException("Vui lòng đăng nhập tài khoản Hongguo trước khi bình luận.")
             generation to credentials
         }
         fun checkSession() = synchronized(lock) {
-            if (ticket != generation || expectedOwner != ownerKey) throw CancellationException("评论账号已切换。")
+            if (ticket != generation || expectedOwner != ownerKey) throw CancellationException("Tài khoản bình luận đã thay đổi.")
         }
 
         return try {
@@ -226,7 +226,7 @@ class AccountRepository internal constructor(
                 startCountdown()
                 if (loaded.profile != null) restore()
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { synchronized(lock) { if (generation == 0L) mutableState.value = AccountState(message = "本机账号资料无法读取，请退出账号后重新登录") } }
+            catch (_: Exception) { synchronized(lock) { if (generation == 0L) mutableState.value = AccountState(message = "Không đọc được dữ liệu tài khoản trên máy, vui lòng đăng xuất và đăng nhập lại") } }
         }
     }
 
@@ -245,7 +245,7 @@ class AccountRepository internal constructor(
         disk = next
         true
     } catch (_: Exception) {
-        mutableState.value = mutableState.value.copy(message = "账号资料保存失败，请检查本机空间后重试")
+        mutableState.value = mutableState.value.copy(message = "Lưu dữ liệu tài khoản thất bại, vui lòng kiểm tra dung lượng trống và thử lại")
         false
     }
     private fun cacheChange(g: Long, transform: (AccountCache) -> AccountCache): Boolean = synchronized(lock) {
@@ -305,9 +305,9 @@ class AccountRepository internal constructor(
                         return@launch
                     }
                 }
-                if (current(g)) state { it.copy(qrBytes = null, qrRemainingSeconds = 0, message = "二维码已过期，请手动重新获取") }
+                if (current(g)) state { it.copy(qrBytes = null, qrRemainingSeconds = 0, message = "Mã QR đã hết hạn, vui lòng lấy lại thủ công") }
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { handleLoginFailure(g, error, "扫码登录未完成，请重新获取二维码后再试") }
+            catch (error: Exception) { handleLoginFailure(g, error, "Đăng nhập QR chưa hoàn tất, vui lòng lấy mã QR mới và thử lại") }
         }
     }
 
@@ -315,7 +315,7 @@ class AccountRepository internal constructor(
         val number = try {
             PhoneLogin.parse(phone)
         } catch (error: IllegalArgumentException) {
-            state { it.copy(message = error.message ?: "请输入有效手机号") }; return
+            state { it.copy(message = error.message ?: "Vui lòng nhập số điện thoại hợp lệ") }; return
         }
         synchronized(lock) {
             if (mutableState.value.busy || now() < disk.smsRetryAt) {
@@ -340,13 +340,13 @@ class AccountRepository internal constructor(
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) { if (current(g)) state { it.copy(busy = false,
-                message = loginFailureMessage(error, "验证码发送未获确认，请稍后重新获取")) } }
+                message = loginFailureMessage(error, "Gửi mã xác minh chưa được xác nhận, vui lòng lấy lại sau")) } }
         }
     }
 
     fun verifySms(code: String) {
         val value = code.trim()
-        if (!value.matches(Regex("[0-9]{4,8}"))) { state { it.copy(message = "请输入短信中的验证码") }; return }
+        if (!value.matches(Regex("[0-9]{4,8}"))) { state { it.copy(message = "Vui lòng nhập mã xác minh từ SMS") }; return }
         val pair = synchronized(lock) {
             if (mutableState.value.busy || mutableState.value.phoneStep != PhoneStep.CODE_SENT) return
             val login = activeLogin ?: return
@@ -359,7 +359,7 @@ class AccountRepository internal constructor(
             catch (error: Exception) {
                 if (error is PhoneLogin.Failure && error.canRetryCode) {
                     if (current(pair.first)) state { it.copy(busy = false, phoneStep = PhoneStep.CODE_SENT, message = error.message) }
-                } else handleLoginFailure(pair.first, error, "本次验证未完成，请稍后重新获取验证码")
+                } else handleLoginFailure(pair.first, error, "Xác minh chưa hoàn tất, vui lòng lấy lại mã xác minh sau")
             }
         }
     }
@@ -376,13 +376,13 @@ class AccountRepository internal constructor(
         val clean = cookie.trim()
         if (clean.length !in 1..65_536 || clean.any { it == '\r' || it == '\n' || it == '\u0000' } ||
             clean.split(';').none { part -> part.substringBefore('=').trim() in setOf("sessionid", "sessionid_ss") && part.substringAfter('=', "").trim().isNotBlank() }) {
-            state { it.copy(message = "未取得完整的登录态，请重新登录") }; return
+            state { it.copy(message = "Chưa lấy được phiên đăng nhập đầy đủ, vui lòng đăng nhập lại") }; return
         }
         val (g, _) = beginLogin()
         loginJob = scope.launch(io) {
             try { finishLogin(g, AccountCredentials(clean, source = source)) }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { handleLoginFailure(g, error, "账号验证请求未完成，请检查网络后重试") }
+            catch (error: Exception) { handleLoginFailure(g, error, "Yêu cầu xác minh tài khoản chưa hoàn tất, vui lòng kiểm tra mạng và thử lại") }
         }
     }
 
@@ -395,7 +395,7 @@ class AccountRepository internal constructor(
         loginJob = scope.launch(io) {
             try { finishLogin(g, saved) }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { handleLoginFailure(g, error, "账号资料读取未完成，请稍后重试", saved) }
+            catch (error: Exception) { handleLoginFailure(g, error, "Đọc thông tin tài khoản chưa hoàn tất, vui lòng thử lại sau", saved) }
         }
     }
 
@@ -413,7 +413,7 @@ class AccountRepository internal constructor(
                 error.verificationStage == AccountVerificationStage.PROFILE) synchronized(lock) {
                 if (generation == g && disk.profile == null) {
                     if (!saveLocked(disk.copy(websiteCredentials = credentials, websiteProfile = website))) {
-                        throw AccountProtocolException("官网会话未能保存，请检查本机空间后重试",
+                        throw AccountProtocolException("Không thể lưu phiên web, vui lòng kiểm tra dung lượng trống và thử lại",
                             verificationStage = AccountVerificationStage.PROFILE, diagnostic = error.diagnostic)
                     }
                     mutableState.value = mutableState.value.copy(sessionStatus = AccountSessionStatus.WEBSITE_ONLY,
@@ -422,7 +422,7 @@ class AccountRepository internal constructor(
             }
             throw error
         }
-        if (!validBusinessAccountId(profile.id)) throw AccountProtocolException("未取得有效的红果账号身份，请重新验证",
+        if (!validBusinessAccountId(profile.id)) throw AccountProtocolException("Chưa lấy được danh tính tài khoản Hongguo hợp lệ, vui lòng xác minh lại",
             verificationStage = AccountVerificationStage.PROFILE)
         synchronized(lock) {
             if (generation != g) return
@@ -435,7 +435,7 @@ class AccountRepository internal constructor(
             showCacheLocked(mutableState.value.copy(websiteProfile = null, sessionStatus = AccountSessionStatus.LOGGED_IN,
                 busy = false, qrBytes = null, qrExpiresAt = 0, qrRemainingSeconds = 0, phoneStep = PhoneStep.IDLE,
                 historyError = null, favoritesError = null, reservationsError = null, loginDiagnostic = null, localClearFailed = false,
-                message = "已登录红果账号"))
+                message = "Đã đăng nhập tài khoản Hongguo"))
         }
         refresh()
     }
@@ -449,7 +449,7 @@ class AccountRepository internal constructor(
                 val profile = runInterruptible(io) { gateway.profile(credentials) }
                 synchronized(lock) {
                     if (generation != g) return@launch
-                    if (!validBusinessAccountId(profile.id) || profile.id != disk.profile?.id) throw AccountProtocolException("账号身份已变化", requiresLogin = true)
+                    if (!validBusinessAccountId(profile.id) || profile.id != disk.profile?.id) throw AccountProtocolException("Danh tính tài khoản đã thay đổi", requiresLogin = true)
                     if (!saveLocked(disk.copy(profile = profile))) return@launch
                     mutableState.value = mutableState.value.copy(sessionStatus = AccountSessionStatus.LOGGED_IN, profile = profile,
                         message = null, loginDiagnostic = null, localClearFailed = false)
@@ -462,7 +462,7 @@ class AccountRepository internal constructor(
                 if (requiresLogin(error)) invalidate(g)
                 else state { it.copy(sessionStatus = AccountSessionStatus.NEEDS_VERIFICATION, busy = false,
                     loginDiagnostic = (error as? AccountProtocolException)?.diagnostic,
-                    message = loginFailureMessage(error, "账号验证未完成") + "；已保留本机登录态与片单，可点击重新验证") }
+                    message = loginFailureMessage(error, "Xác minh tài khoản chưa hoàn tất") + "; đã giữ phiên đăng nhập và danh sách trên máy, có thể bấm xác minh lại") }
             }
         }
     }
@@ -533,10 +533,10 @@ class AccountRepository internal constructor(
                 if (!current(g)) return
                 if (requiresLogin(error)) { invalidate(g); return }
                 state { current -> when (section) {
-                    AccountSection.HISTORY -> current.copy(historyError = "历史读取失败，已保留上次记录")
-                    AccountSection.FAVORITES -> current.copy(favoritesError = "收藏读取失败，已保留上次记录")
-                    AccountSection.LIKES -> current.copy(likesError = "点赞读取失败，已保留上次记录")
-                    AccountSection.RESERVATIONS -> current.copy(reservationsError = "预约读取失败，已保留上次记录")
+                    AccountSection.HISTORY -> current.copy(historyError = "Đọc lịch sử thất bại, đã giữ lại bản ghi trước")
+                    AccountSection.FAVORITES -> current.copy(favoritesError = "Đọc yêu thích thất bại, đã giữ lại bản ghi trước")
+                    AccountSection.LIKES -> current.copy(likesError = "Đọc danh sách thích thất bại, đã giữ lại bản ghi trước")
+                    AccountSection.RESERVATIONS -> current.copy(reservationsError = "Đọc đặt trước thất bại, đã giữ lại bản ghi trước")
                 } }
             }
         }
@@ -572,16 +572,16 @@ class AccountRepository internal constructor(
         if (!cacheChange(g) { it.copy(syncEnabled = enabled, pending = emptyMap()) }) return
         progressJob?.cancel(); progressJob = null
         lastUploaded.clear(); lastObserved.clear()
-        state { it.copy(message = if (enabled) "已开启：只上报此后实际播放的进度，本机游客记录不会上传" else "已关闭播放进度上报，未发送的进度已移除") }
+        state { it.copy(message = if (enabled) "Đã bật: chỉ đồng bộ tiến độ xem từ bây giờ, lịch sử khách trên máy sẽ không tải lên" else "Đã tắt đồng bộ tiến độ xem, các mục chưa gửi đã được xóa") }
     }
 
     fun setFavorite(card: DramaCard, add: Boolean, expectedOwner: String? = ownerKey) {
         val g: Long
         val credentials: AccountCredentials
         synchronized(lock) {
-            if (expectedOwner == null || expectedOwner != ownerKey) { state { it.copy(message = "账号已变化，请重新确认收藏操作") }; return }
+            if (expectedOwner == null || expectedOwner != ownerKey) { state { it.copy(message = "Tài khoản đã thay đổi, vui lòng xác nhận lại thao tác yêu thích") }; return }
             if (!validContentId(card.id) || mutableState.value.favoriteBusyIds.isNotEmpty()) return
-            if (card.id in cacheLocked().favoriteAttempts) { state { it.copy(message = "此收藏操作结果待核对，请先读取云端状态") }; return }
+            if (card.id in cacheLocked().favoriteAttempts) { state { it.copy(message = "Kết quả yêu thích này đang chờ đối chiếu, vui lòng đọc trạng thái đám mây trước") }; return }
             g = generation; credentials = disk.credentials ?: return
             favoriteRevision++
             mutableState.value = mutableState.value.copy(favoriteBusyIds = mutableState.value.favoriteBusyIds + card.id)
@@ -594,7 +594,7 @@ class AccountRepository internal constructor(
                 if (!current(g)) return@launch
                 if (!cacheChange(g) { it.copy(favorites = normalizeFavorites(before, it.favorites, card)) }) return@launch
                 if (before.any { it.card.id == card.id } == add) {
-                    state { it.copy(message = if (add) "已收藏" else "已取消收藏") }; return@launch
+                    state { it.copy(message = if (add) "Đã lưu yêu thích" else "Đã bỏ lưu") }; return@launch
                 }
                 // Persist uncertainty before dispatch. Process death/cancel must not replay this write.
                 if (!cacheChange(g) { it.copy(favoriteAttempts = it.favoriteAttempts + (card.id to FavoriteAttempt(add, now()))) }) return@launch
@@ -613,10 +613,10 @@ class AccountRepository internal constructor(
                 }
                 if (after.any { it.card.id == card.id } == add) {
                     cacheChange(g) { it.copy(favorites = normalizeFavorites(after, it.favorites, card), favoriteAttempts = it.favoriteAttempts - card.id) }
-                    state { it.copy(message = if (add) "已收藏" else "已取消收藏") }
+                    state { it.copy(message = if (add) "Đã lưu yêu thích" else "Đã bỏ lưu") }
                 } else {
                     cacheChange(g) { it.copy(favorites = normalizeFavorites(after, it.favorites, card)) }
-                    state { it.copy(message = "云端未确认本次收藏变化，请点击「核对」刷新状态；不会自动重试") }
+                    state { it.copy(message = "Đám mây chưa xác nhận thay đổi yêu thích, hãy bấm「Đối chiếu」để làm mới; sẽ không tự thử lại") }
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
@@ -628,12 +628,12 @@ class AccountRepository internal constructor(
                         cacheChange(g) { it.copy(favoriteAttempts = it.favoriteAttempts - card.id) }
                         val code = error.errorCode
                         state { it.copy(message = when (code) {
-                            SHARK_REJECTED -> "红果风控拒绝了本次收藏（错误码 $code），未写入账号；可稍后重试"
-                            null -> "红果拒绝了本次收藏，未写入账号"
-                            else -> "红果拒绝了本次收藏（错误码 $code），未写入账号"
+                            SHARK_REJECTED -> "Hệ thống kiểm soát rủi ro từ chối yêu cầu yêu thích (mã lỗi $code), chưa ghi vào tài khoản; hãy thử lại sau"
+                            null -> "Hongguo từ chối yêu cầu yêu thích, chưa ghi vào tài khoản"
+                            else -> "Hongguo từ chối yêu cầu yêu thích (mã lỗi $code), chưa ghi vào tài khoản"
                         }) }
                     } else {
-                        state { it.copy(message = if (submitted) "收藏请求结果不确定，请点击「核对」确认云端状态；不会自动重试" else "无法读取云端收藏，本次未提交修改") }
+                        state { it.copy(message = if (submitted) "Kết quả yêu thích chưa chắc chắn, bấm「Đối chiếu」để xác nhận trên đám mây; không tự thử lại" else "Không đọc được yêu thích đám mây, chưa gửi thay đổi") }
                     }
                 }
             } finally {
@@ -654,7 +654,7 @@ class AccountRepository internal constructor(
         val g: Long
         val credentials: AccountCredentials
         synchronized(lock) {
-            if (expectedOwner == null || expectedOwner != ownerKey) { state { it.copy(message = "账号已变化，请重新确认预约") }; return }
+            if (expectedOwner == null || expectedOwner != ownerKey) { state { it.copy(message = "Tài khoản đã thay đổi, vui lòng xác nhận lại đặt trước") }; return }
             if (!work.upcoming || !validContentId(id) || id in mutableState.value.reservationBusyIds) return
             g = generation; credentials = disk.credentials ?: return
             mutableState.value = mutableState.value.copy(reservationBusyIds = mutableState.value.reservationBusyIds + id)
@@ -664,14 +664,14 @@ class AccountRepository internal constructor(
             var submitted = false
             var acknowledged = false
             try {
-                if (id in readReservations(g, credentials)) { reservationResult(g, work, "已在云端预约"); return@launch }
+                if (id in readReservations(g, credentials)) { reservationResult(g, work, "Đã đặt trước trên đám mây"); return@launch }
                 if (!current(g)) return@launch
                 submitted = true
                 runInterruptible(io) { gateway.reserve(credentials, work) }
                 acknowledged = true
                 if (!current(g)) return@launch
                 val confirmed = id in readReservations(g, credentials)
-                reservationResult(g, work, if (confirmed) "已确认云端预约成功" else "云端未确认本次预约，请稍后刷新核对；不会自动重试")
+                reservationResult(g, work, if (confirmed) "Đã xác nhận đặt trước thành công trên đám mây" else "Đám mây chưa xác nhận đặt trước, vui lòng làm mới kiểm tra sau; sẽ không tự thử lại")
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
                 if (current(g)) {
@@ -679,7 +679,7 @@ class AccountRepository internal constructor(
                         if (generation == g) {
                             invalidate(g)
                             reservationResult(generation, work, mutableState.value.message.orEmpty() +
-                                if (acknowledged) "；预约结果不确定，请在官方 App 核对" else "；本次预约未完成，请重新登录后核对")
+                                if (acknowledged) "; kết quả đặt trước chưa chắc chắn, vui lòng kiểm tra trên App chính thức" else "; đặt trước chưa hoàn tất, vui lòng đăng nhập lại để kiểm tra")
                         }
                     }
                     else reservationResult(g, work, reserveFailure(error, submitted, acknowledged))
@@ -718,12 +718,12 @@ class AccountRepository internal constructor(
                 if (!current(pair.first)) return@launch
                 val added = rows.any { it.card.id == seriesId }
                 cacheChange(pair.first) { it.copy(favorites = normalizeFavorites(rows, it.favorites), favoriteAttempts = it.favoriteAttempts - seriesId) }
-                state { it.copy(message = if (added) "已核对：云端当前已收藏" else "已核对：云端当前未收藏，可重新点击收藏") }
+                state { it.copy(message = if (added) "Đã đối chiếu: đang có trong yêu thích đám mây" else "Đã đối chiếu: chưa có trên đám mây, có thể bấm lưu lại") }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
                 if (current(pair.first)) {
                     if (requiresLogin(error)) invalidate(pair.first)
-                    else state { it.copy(message = "云端收藏仍未能核对，已保留待确认状态") }
+                    else state { it.copy(message = "Vẫn chưa đối chiếu được yêu thích đám mây, đã giữ trạng thái chờ xác nhận") }
                 }
             } finally {
                 synchronized(lock) {
@@ -827,7 +827,7 @@ class AccountRepository internal constructor(
                     failed = true
                     if (current(g)) {
                         if (requiresLogin(error)) invalidate(g)
-                        else state { it.copy(message = "播放进度未能上报，已保留待同步记录") }
+                        else state { it.copy(message = "Chưa gửi được tiến độ xem, đã giữ bản ghi chờ đồng bộ") }
                     }
                 } finally {
                     synchronized(lock) {
@@ -871,9 +871,9 @@ class AccountRepository internal constructor(
         mutableState.value = AccountState(phoneRemainingSeconds = ((disk.smsRetryAt - now() + 999) / 1000).coerceAtLeast(0).toInt(),
             localClearFailed = cleared == SessionClear.FAILED,
             message = when (cleared) {
-                SessionClear.SAVED -> "已退出账号，本机游客记录和账号片单保留"
-                SessionClear.ERASED -> "已退出账号。账号资料保存失败，已清除加密登录文件及账号缓存；本机游客记录保留"
-                SessionClear.FAILED -> "已停止账号会话，但本机清除保存失败：原登录文件仍可能存在。请检查存储权限或空间后再次清除，重新启动可能恢复旧登录态"
+                SessionClear.SAVED -> "Đã đăng xuất tài khoản, lịch sử khách trên máy và danh sách tài khoản được giữ nguyên"
+                SessionClear.ERASED -> "Đã đăng xuất tài khoản. Lưu dữ liệu tài khoản thất bại, đã xóa tệp đăng nhập mã hóa và bộ nhớ đệm tài khoản; lịch sử khách được giữ nguyên"
+                SessionClear.FAILED -> "Đã dừng phiên tài khoản nhưng xóa dữ liệu trên máy thất bại: tệp đăng nhập cũ có thể vẫn còn. Vui lòng kiểm tra quyền bộ nhớ hoặc dung lượng trống rồi thử lại"
             })
     }
 
@@ -888,9 +888,9 @@ class AccountRepository internal constructor(
         val cleared = clearSessionLocked(next)
         lastUploaded.clear(); lastObserved.clear()
         mutableState.value = AccountState(localClearFailed = cleared == SessionClear.FAILED, message = when (cleared) {
-            SessionClear.SAVED -> "红果登录态已失效，已停止同步，请重新登录"
-            SessionClear.ERASED -> "红果登录态已失效，已清除加密登录文件及账号缓存；本机游客记录保留，请重新登录"
-            SessionClear.FAILED -> "红果登录态已失效，已停止同步，但本机清除保存失败。原登录文件仍可能存在，请检查存储权限或空间后再次清除"
+            SessionClear.SAVED -> "Phiên đăng nhập Hongguo đã hết hạn, đã dừng đồng bộ, vui lòng đăng nhập lại"
+            SessionClear.ERASED -> "Phiên đăng nhập Hongguo đã hết hạn, đã xóa tệp đăng nhập mã hóa và bộ nhớ đệm tài khoản; lịch sử khách được giữ nguyên, vui lòng đăng nhập lại"
+            SessionClear.FAILED -> "Phiên đăng nhập Hongguo đã hết hạn, đã dừng đồng bộ nhưng xóa dữ liệu trên máy thất bại. Vui lòng kiểm tra quyền bộ nhớ hoặc dung lượng trống rồi thử lại"
         })
     }
 
@@ -942,12 +942,12 @@ class AccountRepository internal constructor(
         fun reserveFailure(error: Exception, submitted: Boolean, acknowledged: Boolean = false): String {
             val code = (error as? AccountProtocolException)?.takeIf { it.businessRefusal }?.errorCode
             return when {
-                !submitted && code != null -> "读取预约列表被红果拒绝（错误码 $code），本次预约未提交；可稍后重试或在官方 App 核对"
-                !submitted -> "预约列表读取失败，本次预约未提交，请稍后重试"
-                acknowledged -> "预约请求已被接受，但回读预约列表失败${code?.let { "（错误码 $it）" }.orEmpty()}，预约结果不确定，请稍后刷新核对；不会自动重试"
-                code == SHARK_REJECTED -> "红果风控拒绝了本次预约（错误码 $code），未写入账号；可稍后重试或在官方 App 预约"
-                code != null -> "红果拒绝了本次预约（错误码 $code），未写入账号"
-                else -> "预约结果不确定，请稍后刷新核对；不会自动重试"
+                !submitted && code != null -> "Đọc danh sách đặt trước bị Hongguo từ chối (mã lỗi $code), chưa gửi yêu cầu đặt trước; hãy thử lại sau hoặc kiểm tra trên App chính thức"
+                !submitted -> "Đọc danh sách đặt trước thất bại, chưa gửi yêu cầu đặt trước, vui lòng thử lại sau"
+                acknowledged -> "Yêu cầu đặt trước đã được tiếp nhận, nhưng đọc lại danh sách đặt trước thất bại${code?.let { " (mã lỗi $it)" }.orEmpty()}, kết quả chưa chắc chắn, vui lòng làm mới kiểm tra sau; sẽ không tự thử lại"
+                code == SHARK_REJECTED -> "Hệ thống kiểm soát rủi ro từ chối đặt trước (mã lỗi $code), chưa ghi vào tài khoản; hãy thử lại sau hoặc đặt trên App chính thức"
+                code != null -> "Hongguo từ chối yêu cầu đặt trước (mã lỗi $code), chưa ghi vào tài khoản"
+                else -> "Kết quả đặt trước chưa chắc chắn, vui lòng làm mới kiểm tra sau; sẽ không tự thử lại"
             }
         }
         fun card(series: Series, count: Int = 0) = DramaCard(series.id, series.title, series.cover,

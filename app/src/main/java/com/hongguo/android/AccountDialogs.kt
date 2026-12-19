@@ -17,10 +17,10 @@ internal fun ReservationResultDialog(result: ReservationResult?, onDismiss: (Res
         AlertDialog(
             modifier = Modifier.testTag("reservation_result"),
             onDismissRequest = { onDismiss(notice) },
-            title = { Text("预约结果") },
-            text = { Text("《${notice.title}》\n\n${notice.message}", modifier = Modifier.testTag("reservation_result_message"), fontSize = 14.sp) },
+            title = { Text("Kết quả đặt trước") },
+            text = { Text("「${notice.title}」\n\n${notice.message}", modifier = Modifier.testTag("reservation_result_message"), fontSize = 14.sp) },
             confirmButton = {
-                TextButton(onClick = { onDismiss(notice) }, modifier = Modifier.testTag("reservation_result_dismiss")) { Text("知道了") }
+                TextButton(onClick = { onDismiss(notice) }, modifier = Modifier.testTag("reservation_result_dismiss")) { Text("Đã hiểu") }
             },
         )
     }
@@ -42,31 +42,31 @@ internal fun AccountConfirmationDialogs(
         AlertDialog(
             onDismissRequest = onDismissLogout,
             icon = { Icon(if (localReset) AppIcons.Delete else AppIcons.Person, null, tint = AccentInk) },
-            title = { Text(if (localReset) "清除本机保存的登录态？" else "退出红果账号？") },
+            title = { Text(if (localReset) "Xóa phiên đăng nhập lưu trên máy?" else "Đăng xuất tài khoản Hongguo?") },
             text = {
-                Text(if (localReset) "将清除这台设备保存的红果登录信息，之后需要重新登录。未登录时的记录保留。"
-                    else "将退出${accountLabel ?: "本机保存的红果账号"}并停止账号同步，未登录时的记录保留。", fontSize = 14.sp)
+                Text(if (localReset) "Sẽ xóa thông tin đăng nhập Hongguo đã lưu trên thiết bị này, bạn cần đăng nhập lại sau. Lịch sử khách chưa đăng nhập được giữ nguyên."
+                    else "Sẽ đăng xuất ${accountLabel ?: "tài khoản Hongguo lưu trên máy"} và dừng đồng bộ, lịch sử khách chưa đăng nhập được giữ nguyên.", fontSize = 14.sp)
             },
             confirmButton = {
                 TextButton(onClick = onLogout, modifier = Modifier.testTag("account_logout_confirm")) {
-                    Text(if (localReset) "清除登录态" else "退出账号")
+                    Text(if (localReset) "Xóa đăng nhập" else "Đăng xuất")
                 }
             },
-            dismissButton = { TextButton(onClick = onDismissLogout) { Text("取消") } },
+            dismissButton = { TextButton(onClick = onDismissLogout) { Text("Hủy") } },
         )
     }
     removeTarget?.let { entry ->
         AlertDialog(
             onDismissRequest = onDismissRemove,
             icon = { Icon(AppIcons.Delete, null, tint = AccentInk) },
-            title = { Text("取消收藏？") },
-            text = { Text("将取消收藏《${entry.card.title}》。", fontSize = 14.sp) },
+            title = { Text("Bỏ lưu phim này?") },
+            text = { Text("Sẽ bỏ lưu「${entry.card.title}」.", fontSize = 14.sp) },
             confirmButton = {
                 TextButton(onClick = { onRemove(entry) }, modifier = Modifier.testTag("account_remove_favorite_confirm")) {
-                    Text("取消收藏")
+                    Text("Bỏ lưu")
                 }
             },
-            dismissButton = { TextButton(onClick = onDismissRemove) { Text("保留") } },
+            dismissButton = { TextButton(onClick = onDismissRemove) { Text("Giữ lại") } },
         )
     }
 }

@@ -67,8 +67,8 @@ import com.hongguo.account.AccountViewModel
 import com.hongguo.account.PhoneStep
 
 private enum class LoginMethod(val label: String, val tag: String, val icon: ImageVector) {
-    PHONE("手机验证码", "account_method_sms", AppIcons.PhoneAndroid),
-    QR("扫码登录", "account_method_qr", AppIcons.QrCode),
+    PHONE("Mã xác minh SMS", "account_method_sms", AppIcons.PhoneAndroid),
+    QR("Quét mã QR", "account_method_qr", AppIcons.QrCode),
 }
 
 private val MainlandMobile = Regex("1[3-9][0-9]{9}")
@@ -76,18 +76,18 @@ private val MainlandMobile = Regex("1[3-9][0-9]{9}")
 internal data class PhoneRegion(val code: String, val name: String)
 
 internal val PhoneRegions = listOf(
-    PhoneRegion("86", "中国大陆"),
-    PhoneRegion("852", "中国香港"),
-    PhoneRegion("853", "中国澳门"),
-    PhoneRegion("886", "中国台湾"),
-    PhoneRegion("1", "美国 / 加拿大"),
-    PhoneRegion("81", "日本"),
-    PhoneRegion("82", "韩国"),
-    PhoneRegion("65", "新加坡"),
-    PhoneRegion("60", "马来西亚"),
-    PhoneRegion("44", "英国"),
-    PhoneRegion("61", "澳大利亚"),
-    PhoneRegion("49", "德国"),
+    PhoneRegion("86", "Trung Quốc đại lục"),
+    PhoneRegion("852", "Hồng Kông"),
+    PhoneRegion("853", "Ma Cao"),
+    PhoneRegion("886", "Đài Loan"),
+    PhoneRegion("1", "Mỹ / Canada"),
+    PhoneRegion("81", "Nhật Bản"),
+    PhoneRegion("82", "Hàn Quốc"),
+    PhoneRegion("65", "Singapore"),
+    PhoneRegion("60", "Malaysia"),
+    PhoneRegion("44", "Vương quốc Anh"),
+    PhoneRegion("61", "Úc"),
+    PhoneRegion("49", "Đức"),
 )
 
 /** Digits of a typed or autofilled number; a pasted +86 prefix is dropped rather than truncating the number. */
@@ -219,13 +219,13 @@ private fun ColumnScope.PhoneLoginForm(state: AccountState, model: AccountViewMo
         OutlinedTextField(
             value = phone,
             onValueChange = { phone = regionalPhoneDigits(it, countryCode) },
-            label = { Text("手机号") },
+            label = { Text("Số điện thoại") },
             leadingIcon = {
                 Row(
                     modifier = Modifier
                         .padding(start = 10.dp, end = 4.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable(enabled = !state.busy, onClickLabel = "选择国家或地区区号") { showRegionPicker = true }
+                        .clickable(enabled = !state.busy, onClickLabel = "Chọn mã vùng quốc gia/khu vực") { showRegionPicker = true }
                         .padding(horizontal = 6.dp, vertical = 6.dp)
                         .testTag("account_phone_region"),
                     verticalAlignment = Alignment.CenterVertically,
@@ -243,13 +243,13 @@ private fun ColumnScope.PhoneLoginForm(state: AccountState, model: AccountViewMo
             keyboardActions = KeyboardActions(onSend = { if (canSend) model.sendSms(sendValue()) }),
             isError = (countryCode == "86" && phone.length == 11 && !valid) || (countryCode != "86" && phone.isNotEmpty() && phone.length < 5),
             supportingText = if (countryCode == "86" && phone.length == 11 && !valid) ({
-                Text("请输入有效的中国大陆手机号")
+                Text("Vui lòng nhập số điện thoại Trung Quốc đại lục hợp lệ")
             }) else if (countryCode != "86" && phone.isNotEmpty() && phone.length < 5) ({
-                Text("请输入 5—15 位手机号")
+                Text("Vui lòng nhập số điện thoại từ 5–15 chữ số")
             }) else null,
             trailingIcon = if (phone.isEmpty() || state.busy) null else ({
                 IconButton(onClick = { phone = "" }, modifier = Modifier.testTag("account_phone_clear")) {
-                    Icon(AppIcons.Close, "清空手机号", Modifier.size(18.dp), tint = Muted)
+                    Icon(AppIcons.Close, "Xóa số điện thoại", Modifier.size(18.dp), tint = Muted)
                 }
             }),
             enabled = !state.busy,
@@ -275,9 +275,9 @@ private fun ColumnScope.PhoneLoginForm(state: AccountState, model: AccountViewMo
         ) {
             Text(
                 text = when {
-                    state.busy -> "正在发送…"
-                    state.phoneRemainingSeconds > 0 -> "${state.phoneRemainingSeconds} 秒后可重新获取"
-                    else -> "获取验证码"
+                    state.busy -> "Đang gửi…"
+                    state.phoneRemainingSeconds > 0 -> "Gửi lại sau ${state.phoneRemainingSeconds} giây"
+                    else -> "Lấy mã xác minh"
                 },
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
@@ -304,15 +304,15 @@ private fun ColumnScope.PhoneLoginForm(state: AccountState, model: AccountViewMo
                 "+$countryCode ${phone.take(2)}****${phone.takeLast(2)}"
             }
             val masked = state.phoneMasked.ifEmpty { fallbackMasked }
-            Text("验证码已发送至 $masked", Modifier.weight(1f), color = Muted, fontSize = 13.sp)
+            Text("Đã gửi mã xác minh tới $masked", Modifier.weight(1f), color = Muted, fontSize = 13.sp)
             TextButton(onClick = { model.cancelLogin(); code = "" }, modifier = Modifier.testTag("account_sms_cancel")) {
-                Text("更换手机号", color = AccentInk)
+                Text("Đổi số", color = AccentInk)
             }
         }
         OutlinedTextField(
             value = code,
             onValueChange = { value -> code = value.filter(Char::isDigit).take(8) },
-            label = { Text("短信验证码") },
+            label = { Text("Mã xác minh SMS") },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             colors = fieldColors,
@@ -341,7 +341,7 @@ private fun ColumnScope.PhoneLoginForm(state: AccountState, model: AccountViewMo
                 .heightIn(min = 50.dp)
                 .testTag("account_sms_verify"),
         ) {
-            Text(if (submitted) "正在验证…" else "验证并登录", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(if (submitted) "Đang xác minh…" else "Xác minh & đăng nhập", fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
         TextButton(
             onClick = { resending = true; code = ""; model.sendSms(sendValue()) },
@@ -350,9 +350,9 @@ private fun ColumnScope.PhoneLoginForm(state: AccountState, model: AccountViewMo
         ) {
             Text(
                 text = when {
-                    resending -> "正在重新发送…"
-                    state.phoneRemainingSeconds > 0 -> "${state.phoneRemainingSeconds} 秒后可重新获取"
-                    else -> "没收到？重新获取"
+                    resending -> "Đang gửi lại…"
+                    state.phoneRemainingSeconds > 0 -> "Gửi lại sau ${state.phoneRemainingSeconds} giây"
+                    else -> "Chưa nhận được? Gửi lại"
                 },
                 fontSize = 13.sp,
             )
@@ -378,7 +378,7 @@ private fun QrLoginForm(state: AccountState, model: AccountViewModel) {
                 if (bitmap != null) {
                     Image(
                         bitmap = bitmap,
-                        contentDescription = "红果账号登录二维码",
+                        contentDescription = "Mã QR đăng nhập tài khoản Hongguo",
                         modifier = Modifier
                             .size(200.dp)
                             .alpha(if (state.qrRemainingSeconds > 0) 1f else .3f)
@@ -392,9 +392,9 @@ private fun QrLoginForm(state: AccountState, model: AccountViewModel) {
     }
     Text(
         text = when {
-            bitmap == null -> "用另一台设备上的红果 App 扫码确认"
-            state.qrRemainingSeconds > 0 -> "用另一台设备上的红果 App 扫码并确认 · ${state.qrRemainingSeconds} 秒"
-            else -> "二维码已过期，请刷新"
+            bitmap == null -> "Dùng ứng dụng Hongguo trên thiết bị khác để quét xác nhận"
+            state.qrRemainingSeconds > 0 -> "Quét bằng ứng dụng Hongguo trên máy khác · ${state.qrRemainingSeconds} giây"
+            else -> "Mã QR đã hết hạn, vui lòng làm mới"
         },
         modifier = Modifier.fillMaxWidth().testTag("account_qr_expiry"),
         color = Muted,
@@ -413,13 +413,13 @@ private fun QrLoginForm(state: AccountState, model: AccountViewModel) {
             shape = CircleShape,
             modifier = Modifier.testTag("account_qr_refresh"),
         ) {
-            Text(if (bitmap == null) "获取二维码" else "刷新二维码", fontWeight = FontWeight.SemiBold)
+            Text(if (bitmap == null) "Lấy mã QR" else "Làm mới mã QR", fontWeight = FontWeight.SemiBold)
         }
         if (state.qrBytes != null || state.busy) {
             TextButton(
                 onClick = model::cancelLogin,
                 modifier = Modifier.testTag("account_login_cancel"),
-            ) { Text("取消登录", color = Muted) }
+            ) { Text("Hủy đăng nhập", color = Muted) }
         }
     }
 }
@@ -433,7 +433,7 @@ private fun PhoneRegionPickerDialog(
     var custom by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("选择国家 / 地区区号", fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Chọn mã vùng quốc gia / khu vực", fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -447,7 +447,7 @@ private fun PhoneRegionPickerDialog(
                     OutlinedTextField(
                         value = custom,
                         onValueChange = { custom = it.filter(Char::isDigit).take(4) },
-                        label = { Text("自定义区号") },
+                        label = { Text("Mã vùng khác") },
                         prefix = { Text("+") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -459,7 +459,7 @@ private fun PhoneRegionPickerDialog(
                         enabled = custom.isNotEmpty(),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.testTag("account_phone_region_custom_confirm"),
-                    ) { Text("使用") }
+                    ) { Text("Dùng") }
                 }
                 HorizontalDivider(color = Line, modifier = Modifier.padding(vertical = 4.dp))
                 PhoneRegions.forEach { region ->
@@ -492,7 +492,7 @@ private fun PhoneRegionPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("关闭") }
+            TextButton(onClick = onDismiss) { Text("Đóng") }
         },
     )
 }

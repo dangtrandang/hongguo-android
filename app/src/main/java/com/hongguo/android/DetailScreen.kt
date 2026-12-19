@@ -272,7 +272,7 @@ private fun CinemaDetailContent(
                                 if (coverUrl.isNotBlank()) {
                                     AsyncImage(
                                         model = ImageRequest.Builder(LocalContext.current).data(coverUrl).crossfade(true).build(),
-                                        contentDescription = "$title 完整海报",
+                                        contentDescription = "$title poster đầy đủ",
                                         contentScale = ContentScale.Fit,
                                         onSuccess = { result ->
                                             val w = result.painter.intrinsicSize.width
@@ -460,7 +460,7 @@ private fun CinemaDetailContent(
                     .background(Color.Black.copy(alpha = 0.36f))
                     .testTag("detail_back"),
             ) {
-                Icon(AppIcons.ArrowBack, contentDescription = "返回", tint = Color.White)
+                Icon(AppIcons.ArrowBack, contentDescription = "Quay lại", tint = Color.White)
             }
 
             // Keep light status-bar icons while the blurred backdrop or landscape poster lightbox is behind the bar.
@@ -569,10 +569,10 @@ private fun DetailActions(
         val busy = card.id in accountState.favoriteBusyIds
         val uncertain = card.id in accountState.favoriteUncertainIds
         val favoriteLabel = when {
-            busy -> "正在同步收藏"
-            uncertain -> "核对收藏状态"
-            favorite -> "取消收藏"
-            else -> "加入收藏"
+            busy -> "Đang đồng bộ yêu thích"
+            uncertain -> "Kiểm tra trạng thái yêu thích"
+            favorite -> "Bỏ lưu"
+            else -> "Thêm vào yêu thích"
         }
         // Single Unified Favorite Button
         Surface(
@@ -776,7 +776,7 @@ private fun DetailPosterLightbox(url: String, title: String, wide: Boolean, onDi
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current).data(url).crossfade(true).build(),
-                        contentDescription = "$title 原图海报",
+                        contentDescription = "$title ảnh gốc",
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -799,7 +799,7 @@ private fun DetailPosterLightbox(url: String, title: String, wide: Boolean, onDi
                     ) {
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current).data(url).crossfade(true).build(),
-                            contentDescription = "$title 原图海报",
+                            contentDescription = "$title ảnh gốc",
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -822,7 +822,7 @@ private fun DetailPosterLightbox(url: String, title: String, wide: Boolean, onDi
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.14f)),
                     ) {
-                        Icon(AppIcons.Close, contentDescription = "关闭原图", tint = Color.White)
+                        Icon(AppIcons.Close, contentDescription = "Đóng ảnh gốc", tint = Color.White)
                     }
                 }
             }

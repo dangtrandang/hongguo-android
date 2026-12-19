@@ -71,19 +71,19 @@ internal fun CloudLibraryContent(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp).plusNavClearance(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        state.message?.let { message -> item { AccountNotice(message, "知道了", accountModel::consumeMessage, tag = "cloud_message") } }
+        state.message?.let { message -> item { AccountNotice(message, "Đã hiểu", accountModel::consumeMessage, tag = "cloud_message") } }
         if (state.sessionStatus == AccountSessionStatus.LOGGED_IN && state.profile != null) {
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = state.profile?.nickname?.ifBlank { "红果账号" }.orEmpty(),
+                        text = state.profile?.nickname?.ifBlank { "Tài khoản Hongguo" }.orEmpty(),
                         color = Muted,
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = onSignIn) { Text("账号管理", fontSize = 14.sp) }
+                    TextButton(onClick = onSignIn) { Text("Quản lý tài khoản", fontSize = 14.sp) }
                 }
             }
             cloudLibraryItems(state, accountModel, onOpenLibrary, { removeTarget = it }, showTitle = false)
@@ -97,10 +97,10 @@ internal fun CloudLibraryContent(
                     Icon(AppIcons.Cloud, null, Modifier.size(36.dp), tint = Muted)
                     Text(
                         text = when (state.sessionStatus) {
-                            AccountSessionStatus.WEBSITE_ONLY -> "官网已登录，云片单待连接"
-                            AccountSessionStatus.NEEDS_VERIFICATION -> "账号需要重新验证"
-                            AccountSessionStatus.RESTORING -> "正在确认已保存账号"
-                            else -> "连接红果账号，查看云片单"
+                            AccountSessionStatus.WEBSITE_ONLY -> "Đã đăng nhập web, đang chờ kết nối đám mây"
+                            AccountSessionStatus.NEEDS_VERIFICATION -> "Tài khoản cần xác minh lại"
+                            AccountSessionStatus.RESTORING -> "Đang xác nhận tài khoản đã lưu"
+                            else -> "Kết nối tài khoản Hongguo để xem danh sách đám mây"
                         },
                         color = Ink,
                         fontWeight = FontWeight.SemiBold,
@@ -108,10 +108,10 @@ internal fun CloudLibraryContent(
                     )
                     Text(
                         text = when (state.sessionStatus) {
-                            AccountSessionStatus.WEBSITE_ONLY -> "连接账号后可查看收藏、点赞和预约。"
-                            AccountSessionStatus.NEEDS_VERIFICATION -> "已保留账号和上次读取的片单，验证完成后可继续使用。"
-                            AccountSessionStatus.RESTORING -> "确认完成后会显示账号的收藏、点赞和预约。"
-                            else -> "登录后可查看账号的收藏、点赞和预约。"
+                            AccountSessionStatus.WEBSITE_ONLY -> "Kết nối tài khoản để xem yêu thích, thích và đặt trước."
+                            AccountSessionStatus.NEEDS_VERIFICATION -> "Đã giữ tài khoản và danh sách lần trước, xác minh xong để tiếp tục."
+                            AccountSessionStatus.RESTORING -> "Sẽ hiển thị yêu thích, thích và đặt trước sau khi xác nhận."
+                            else -> "Đăng nhập để xem yêu thích, thích và đặt trước của tài khoản."
                         },
                         color = Muted,
                         fontSize = 14.sp,
@@ -119,7 +119,7 @@ internal fun CloudLibraryContent(
                     )
                     if (state.sessionStatus == AccountSessionStatus.RESTORING) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                     Button(onClick = onSignIn, modifier = Modifier.testTag("cloud_open_account")) {
-                        Text(if (state.sessionStatus == AccountSessionStatus.SIGNED_OUT) "登录红果账号" else "打开账号管理", fontSize = 14.sp)
+                        Text(if (state.sessionStatus == AccountSessionStatus.SIGNED_OUT) "Đăng nhập tài khoản Hongguo" else "Mở quản lý tài khoản", fontSize = 14.sp)
                     }
                 }
             }
@@ -133,9 +133,9 @@ internal fun CloudLibraryContent(
 }
 
 private val cloudLibrarySections = listOf(
-    AccountSection.FAVORITES to "收藏",
-    AccountSection.LIKES to "点赞",
-    AccountSection.RESERVATIONS to "预约",
+    AccountSection.FAVORITES to "Yêu thích",
+    AccountSection.LIKES to "Đã thích",
+    AccountSection.RESERVATIONS to "Đặt trước",
 )
 
 /** Shared account library entries, also embedded in the account page without nested scrolling. */
@@ -211,10 +211,10 @@ internal fun LazyListScope.cloudLibraryItems(
                         onClick = accountModel::refresh,
                         enabled = !state.busy,
                         modifier = Modifier.testTag("account_refresh"),
-                    ) { Text("刷新", fontSize = 13.sp) }
+                    ) { Text("Làm mới", fontSize = 13.sp) }
                 } else if (showTitle) {
                     Text(
-                        text = "我的记录",
+                        text = "Lịch sử của tôi",
                         color = Muted,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(bottom = 11.dp),
@@ -233,9 +233,9 @@ internal fun LazyListScope.cloudLibraryItems(
     }
 
     val (rawEntries, error, emptyMessage) = when (selectedSection) {
-        AccountSection.LIKES -> Triple(state.likes, state.likesError, "暂时没有读取到点赞作品")
-        AccountSection.RESERVATIONS -> Triple(state.reservations, state.reservationsError, "暂时没有读取到预约作品")
-        else -> Triple(state.favorites, state.favoritesError, "暂时没有读取到收藏作品")
+        AccountSection.LIKES -> Triple(state.likes, state.likesError, "Chưa tải được phim đã thích")
+        AccountSection.RESERVATIONS -> Triple(state.reservations, state.reservationsError, "Chưa tải được phim đặt trước")
+        else -> Triple(state.favorites, state.favoritesError, "Chưa tải được phim yêu thích")
     }
     val entries = if (selectedSection == AccountSection.RESERVATIONS) {
         rawEntries.sortedWith(
@@ -249,14 +249,14 @@ internal fun LazyListScope.cloudLibraryItems(
     error?.let {
         item(key = "cloud_shelf_error") {
             Box(Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)) {
-                AccountNotice(it, "重试", accountModel::refresh, !state.busy, "account_list_error")
+                AccountNotice(it, "Thử lại", accountModel::refresh, !state.busy, "account_list_error")
             }
         }
     }
     if (entries.isEmpty() && error == null) {
         item(key = "cloud_shelf_empty") {
             Box(Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)) {
-                AccountNotice(if (state.busy) "正在读取账号片单…" else emptyMessage, tag = "account_empty")
+                AccountNotice(if (state.busy) "Đang tải danh sách từ tài khoản…" else emptyMessage, tag = "account_empty")
             }
         }
     }
@@ -290,10 +290,10 @@ internal fun LazyListScope.cloudLibraryItems(
 internal fun accountStatsLine(state: AccountState): String? {
     val stats = state.stats
     return listOfNotNull(
-        state.profile?.id?.takeIf { it.isNotBlank() }?.let { "红果号 $it" },
-        stats?.follows?.let { "关注 $it" },
-        stats?.fans?.let { "粉丝 $it" },
-        stats?.likes?.let { "获赞 $it" },
+        state.profile?.id?.takeIf { it.isNotBlank() }?.let { "ID Hongguo $it" },
+        stats?.follows?.let { "Theo dõi $it" },
+        stats?.fans?.let { "Người theo dõi $it" },
+        stats?.likes?.let { "Lượt thích $it" },
     ).joinToString(" · ").ifEmpty { null }
 }
 
@@ -310,9 +310,9 @@ private fun AccountLibraryCell(
     onResolve: () -> Unit,
     releaseText: String = "",
 ) {
-    val epBadge = if (entry.card.episodeCount > 0) "全 ${entry.card.episodeCount} 集" else null
+    val epBadge = if (entry.card.episodeCount > 0) "Trọn bộ ${entry.card.episodeCount} tập" else null
     val reservationCaption = if (section == AccountSection.RESERVATIONS) {
-        if (canOpen) "已上线" else releaseLabel(releaseText, entry.updatedAt).ifEmpty { "上线时间暂未公布" }
+        if (canOpen) "Đã phát hành" else releaseLabel(releaseText, entry.updatedAt).ifEmpty { "Chưa công bố ngày phát hành" }
     } else null
 
     Column(
@@ -385,7 +385,7 @@ private fun AccountLibraryCell(
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = AccentInk)
             } else if (uncertain) {
                 Text(
-                    text = "核对状态",
+                    text = "Kiểm tra trạng thái",
                     color = AccentInk,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
@@ -397,7 +397,7 @@ private fun AccountLibraryCell(
                 )
             } else {
                 Text(
-                    text = "取消收藏",
+                    text = "Bỏ lưu",
                     color = Muted,
                     fontSize = 11.sp,
                     maxLines = 1,

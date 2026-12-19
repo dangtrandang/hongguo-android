@@ -63,13 +63,13 @@ class CacheStorageAndUpdateNotesTest {
 
     @Test
     fun accountSettingsStatusPillAndSyncTimestampReflectAccountState() {
-        assertEquals("未登录", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.SIGNED_OUT)))
-        assertEquals("需清理", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.SIGNED_OUT, localClearFailed = true)))
-        assertEquals("确认中", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.RESTORING)))
-        assertEquals("待连接", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.WEBSITE_ONLY)))
-        assertEquals("待验证", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.NEEDS_VERIFICATION)))
-        assertEquals("已登录", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.LOGGED_IN, syncEnabled = false)))
-        assertEquals("同步已开", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.LOGGED_IN, syncEnabled = true)))
+        assertEquals("Chưa đăng nhập", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.SIGNED_OUT)))
+        assertEquals("Cần dọn dẹp", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.SIGNED_OUT, localClearFailed = true)))
+        assertEquals("Đang kiểm tra", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.RESTORING)))
+        assertEquals("Chờ kết nối", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.WEBSITE_ONLY)))
+        assertEquals("Cần xác minh", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.NEEDS_VERIFICATION)))
+        assertEquals("Đã đăng nhập", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.LOGGED_IN, syncEnabled = false)))
+        assertEquals("Đang đồng bộ", accountSettingsStatusPill(AccountState(sessionStatus = AccountSessionStatus.LOGGED_IN, syncEnabled = true)))
 
         assertEquals("", formatAccountSyncTime(0L))
         assertTrue(formatAccountSyncTime(1_700_000_000_000L).matches(Regex("\\d{2}-\\d{2} \\d{2}:\\d{2}")))
@@ -85,12 +85,12 @@ class CacheStorageAndUpdateNotesTest {
     @Test
     fun playbackQualitiesDefaultToAutoAndReportFallbackCleanly() {
         assertEquals(listOf("", "480p", "720p", "1080p"), PlaybackQualities)
-        assertEquals("自动", playbackQualityLabel(""))
+        assertEquals("Tự động", playbackQualityLabel(""))
         assertEquals("720p", playbackQualityLabel("720p"))
         assertNull(qualityFallbackNotice("", "540p"))
         assertNull(qualityFallbackNotice("720p", "720p"))
         assertNull(qualityFallbackNotice("720p", "716p"))
-        assertEquals("本集无 720p，已自动切换为 540p", qualityFallbackNotice("720p", "540p"))
-        assertEquals("本集无 1080p，已自动切换为 网页 360P", qualityFallbackNotice("1080p", "网页 360P"))
+        assertEquals("Tập này không có 720p, đã tự chuyển sang 540p", qualityFallbackNotice("720p", "540p"))
+        assertEquals("Tập này không có 1080p, đã tự chuyển sang 网页 360P", qualityFallbackNotice("1080p", "网页 360P"))
     }
 }

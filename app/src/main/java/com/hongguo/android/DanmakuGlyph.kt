@@ -52,7 +52,7 @@ internal fun DanmakuGlyph(
             }
             val centerX = frameLeft + frameSide / 2
             val centerY = frameLeft + frameSide / 2 - (paint.ascent() + paint.descent()) / 2
-            canvas.nativeCanvas.drawText("弹", centerX, centerY, paint)
+            canvas.nativeCanvas.drawText("Đ", centerX, centerY, paint)
         }
 
         val badge = Offset(side * 0.795f, side * 0.795f)

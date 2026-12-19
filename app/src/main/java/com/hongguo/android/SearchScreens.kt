@@ -311,7 +311,7 @@ private fun SearchHistorySection(
                 fontSize = 13.sp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(role = Role.Button, onClickLabel = "清空搜索历史", onClick = onClear)
+                    .clickable(role = Role.Button, onClickLabel = "Xóa lịch sử tìm kiếm", onClick = onClear)
                     .padding(horizontal = 8.dp, vertical = 4.dp)
                     .testTag("search_history_clear"),
             )
@@ -328,7 +328,7 @@ private fun SearchHistorySection(
                 ) {
                     Row(
                         modifier = Modifier
-                            .clickable(role = Role.Button, onClickLabel = "搜索 $term") { onPick(term) }
+                            .clickable(role = Role.Button, onClickLabel = "Tìm $term") { onPick(term) }
                             .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -344,7 +344,7 @@ private fun SearchHistorySection(
                             modifier = Modifier
                                 .size(22.dp)
                                 .clip(RoundedCornerShape(999.dp))
-                                .clickable(role = Role.Button, onClickLabel = "删除搜索记录 $term") { onRemove(term) },
+                                .clickable(role = Role.Button, onClickLabel = "Xóa từ khóa $term") { onRemove(term) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(AppIcons.Close, null, tint = Muted, modifier = Modifier.size(13.dp))

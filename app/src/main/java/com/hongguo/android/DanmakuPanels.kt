@@ -60,17 +60,17 @@ internal fun DanmakuControl(enabled: Boolean, onToggle: () -> Unit, onSettings: 
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp))
             .background(if (enabled) Orange.copy(alpha = .22f) else Color.White.copy(alpha = .10f))
-            .clickable(onClickLabel = if (enabled) "关闭弹幕" else "开启弹幕", onClick = onToggle)
+            .clickable(onClickLabel = if (enabled) "Tắt đạn mạc" else "Bật đạn mạc", onClick = onToggle)
             .testTag("player_danmaku")
-            .semantics { contentDescription = if (enabled) "关闭弹幕" else "开启弹幕" },
+            .semantics { contentDescription = if (enabled) "Tắt đạn mạc" else "Bật đạn mạc" },
             contentAlignment = Alignment.Center) {
             DanmakuGlyph(enabled = enabled, tint = if (enabled) Orange else Color.White.copy(alpha = .6f),
                 modifier = Modifier.size(22.dp))
         }
         Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp))
-            .clickable(onClickLabel = "弹幕设置", onClick = onSettings)
+            .clickable(onClickLabel = "Cài đặt đạn mạc", onClick = onSettings)
             .testTag("player_danmaku_settings")
-            .semantics { contentDescription = "弹幕设置" },
+            .semantics { contentDescription = "Cài đặt đạn mạc" },
             contentAlignment = Alignment.Center) {
             DanmakuGlyph(enabled = true, tint = Color.White.copy(alpha = .82f), settings = true,
                 modifier = Modifier.size(22.dp))
@@ -125,7 +125,7 @@ internal fun DanmakuSettingsPanel(
         }
         Text("Khôi phục mặc định", color = Color.White.copy(alpha = .7f), fontSize = 12.sp,
             modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(8.dp))
-                .clickable(onClickLabel = "恢复弹幕默认设置") {
+                .clickable(onClickLabel = "Khôi phục cài đặt đạn mạc mặc định") {
                     // 只重置显示参数，开关状态和屏蔽词列表保持用户当前的选择。
                     onChange(DanmakuSettings(enabled = settings.enabled, blockedWords = settings.blockedWords))
                 }
@@ -166,7 +166,7 @@ private fun DanmakuBlocklistSection(
             if (words.isNotEmpty()) {
                 Text("Xóa hết", color = Color.White.copy(alpha = .68f), fontSize = 12.sp,
                     modifier = Modifier.clip(RoundedCornerShape(6.dp))
-                        .clickable(onClickLabel = "清空弹幕屏蔽词") { onChange(emptyList()) }
+                        .clickable(onClickLabel = "Xóa toàn bộ từ khóa chặn đạn mạc") { onChange(emptyList()) }
                         .padding(horizontal = 6.dp, vertical = 3.dp)
                         .testTag("player_danmaku_block_clear"))
             }
@@ -204,7 +204,7 @@ private fun DanmakuBlocklistSection(
                     .height(36.dp)
                     .clip(RoundedCornerShape(9.dp))
                     .background(if (canAdd) Orange else Color.White.copy(alpha = .12f))
-                    .clickable(enabled = canAdd, onClickLabel = "添加屏蔽词") { addWords() }
+                    .clickable(enabled = canAdd, onClickLabel = "Thêm từ khóa chặn") { addWords() }
                     .padding(horizontal = 14.dp)
                     .testTag("player_danmaku_block_add"),
                 contentAlignment = Alignment.Center,
@@ -227,7 +227,7 @@ private fun DanmakuBlocklistSection(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
                             .background(Color.White.copy(alpha = .12f))
-                            .clickable(onClickLabel = "移除屏蔽词 $word") {
+                            .clickable(onClickLabel = "Xóa từ khóa chặn $word") {
                                 onChange(words.filterNot { it == word })
                             }
                             .padding(start = 10.dp, end = 7.dp, top = 4.dp, bottom = 4.dp),

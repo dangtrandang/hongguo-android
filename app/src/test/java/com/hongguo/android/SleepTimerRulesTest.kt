@@ -22,10 +22,10 @@ class SleepTimerRulesTest {
 
         val mixed = SleepTimerRules.durationDeadline(nowElapsedMs = 1_000L, hours = 1, minutes = 20)
         assertEquals(1_000L + 80 * 60_000L, mixed.deadlineElapsedMs)
-        assertEquals("1小时20分", mixed.label)
+        assertEquals("1 giờ 20 phút", mixed.label)
 
         val exactHour = SleepTimerRules.durationDeadline(nowElapsedMs = 0L, hours = 2, minutes = 0)
-        assertEquals("2小时", exactHour.label)
+        assertEquals("2 giờ", exactHour.label)
     }
 
     @Test fun clockDeadlineHandlesSameDayAndTomorrowRollover() {
@@ -39,7 +39,7 @@ class SleepTimerRulesTest {
 
         val nextDay = SleepTimerRules.clockDeadline(nowWall, nowElapsedMs = 5_000L, hour = 9, minute = 0, timeZone = utc)
         assertTrue(nextDay.isTomorrow)
-        assertEquals("次日 09:00", nextDay.label)
+        assertEquals("Ngày mai 09:00", nextDay.label)
         assertEquals((23 * 60 + 55) * 60, nextDay.remainingSeconds)
     }
 
@@ -67,12 +67,12 @@ class SleepTimerRulesTest {
         assertFalse(off.isActive)
         assertFalse(off.blocksAutoAdvance)
         assertNull(off.badgeText)
-        assertEquals("未开启", off.detailedStatusText)
+        assertEquals("Chưa bật", off.detailedStatusText)
 
         val endEp = SleepTimerUiState(mode = SleepTimerMode.EndOfEpisode)
         assertTrue(endEp.isActive)
         assertTrue(endEp.blocksAutoAdvance)
-        assertEquals("播完本集", endEp.badgeText)
+        assertEquals("Hết tập này", endEp.badgeText)
 
         val counting = SleepTimerUiState(
             mode = SleepTimerMode.Countdown(deadlineElapsedMs = 900_000L, label = "15分钟", presetMinutes = 15),
@@ -81,11 +81,11 @@ class SleepTimerRulesTest {
         )
         assertFalse(counting.blocksAutoAdvance)
         assertEquals("14:59", counting.badgeText)
-        assertEquals("14:59 + 播完本集", counting.detailedStatusText)
+        assertEquals("14:59 + Hết tập này", counting.detailedStatusText)
 
         val waiting = counting.copy(waitingForEpisodeEnd = true, remainingSeconds = 0)
         assertTrue(waiting.blocksAutoAdvance)
-        assertEquals("等本集播完", waiting.badgeText)
-        assertEquals("等本集播完", waiting.detailedStatusText)
+        assertEquals("Chờ hết tập này", waiting.badgeText)
+        assertEquals("Chờ hết tập này", waiting.detailedStatusText)
     }
 }

@@ -66,29 +66,29 @@ private fun WatchDetail(state: HongguoUiState, model: HongguoViewModel, account:
     }
     Row(Modifier.fillMaxSize().background(Color(0xff171518)).padding(horizontal = 34.dp, vertical = 23.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.width(145.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
-            TvButton("返回", model::closeDetail, Modifier.focusRequester(back))
+            TvButton("Quay lại", model::closeDetail, Modifier.focusRequester(back))
             Cover(detail?.cover ?: card.cover, card.title, Modifier.fillMaxWidth().aspectRatio(.69f),
                 contentScale = ContentScale.Fit)
             val count = episodes.size.takeIf { it > 0 } ?: card.episodeCount
-            if (count > 0) Text("全 $count 集", color = secondaryText)
+            if (count > 0) Text("Trọn bộ $count tập", color = secondaryText)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-            Text("剧集详情", color = secondaryText, fontSize = 15.sp)
+            Text("Chi tiết phim", color = secondaryText, fontSize = 15.sp)
             Text(detail?.title ?: card.title, color = Color.White, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
             (detail?.summary ?: card.summary).takeIf { it.isNotBlank() }?.let { Text(it, color = secondaryText, fontSize = 15.sp, lineHeight = 23.sp, maxLines = 5, overflow = TextOverflow.Ellipsis) }
-            if (state.loadingDetail) Text("正在获取剧集…", color = secondaryText)
-            state.detailError?.let { Text(it, color = secondaryText); TvButton("重试", model::retryDetails, Modifier.focusRequester(primary)) }
+            if (state.loadingDetail) Text("Đang tải danh sách tập…", color = secondaryText)
+            state.detailError?.let { Text(it, color = secondaryText); TvButton("Thử lại", model::retryDetails, Modifier.focusRequester(primary)) }
             if (current != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TvButton("播放第 ${current.index} 集", { model.playEpisode(state.episodePosition) }, Modifier.focusRequester(primary).testTag("tv_detail_play"), selected = true)
-                    TvButton("选集", { chooser = true }, Modifier.testTag("tv_detail_episodes"))
+                    TvButton("Phát tập ${current.index}", { model.playEpisode(state.episodePosition) }, Modifier.focusRequester(primary).testTag("tv_detail_play"), selected = true)
+                    TvButton("Chọn tập", { chooser = true }, Modifier.testTag("tv_detail_episodes"))
                 }
-            } else if (!state.loadingDetail && state.detailError == null) Text("暂时没有可播放的集数", color = secondaryText)
+            } else if (!state.loadingDetail && state.detailError == null) Text("Tạm chưa có tập nào để phát", color = secondaryText)
             val favorited = state.chaseFavorites.any { it.entry.card.id == card.id }
-            TvButton(if (favorited) "已收藏" else "收藏", { model.toggleFavorite(card) }, selected = favorited)
+            TvButton(if (favorited) "Đã lưu" else "Yêu thích", { model.toggleFavorite(card) }, selected = favorited)
             detail?.cast?.takeIf { it.isNotEmpty() }?.let { cast ->
-                Text("演员", color = Color.White, fontWeight = FontWeight.SemiBold)
-                Text(cast.joinToString("　") { if (it.role.isBlank()) it.name else "${it.name} 饰 ${it.role}" }, color = secondaryText, fontSize = 14.sp, lineHeight = 22.sp)
+                Text("Diễn viên", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(cast.joinToString("　") { if (it.role.isBlank()) it.name else "${it.name} vai ${it.role}" }, color = secondaryText, fontSize = 14.sp, lineHeight = 22.sp)
             }
             RelatedWorksSection(state, model, account)
         }
@@ -103,7 +103,7 @@ private fun WatchDialog(title: String, onDismiss: () -> Unit, content: @Composab
             Column(Modifier.fillMaxHeight().fillMaxWidth(.49f).background(panelColor).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, Modifier.weight(1f), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    TvButton("关闭", onDismiss)
+                    TvButton("Đóng", onDismiss)
                 }
                 content()
             }
@@ -118,11 +118,11 @@ private fun EpisodeChooser(detail: DramaDetail, selected: Int, dismiss: () -> Un
     val start = page * 20
     val end = minOf(start + 20, detail.episodes.size)
     val focus = remember { FocusRequester() }
-    WatchDialog("选集", dismiss) {
+    WatchDialog("Chọn tập", dismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-            TvButton("上一组", { page-- }, enabled = page > 0)
+            TvButton("Nhóm trước", { page-- }, enabled = page > 0)
             Text("${start + 1}–$end / ${detail.episodes.size}", Modifier.weight(1f), color = secondaryText, fontSize = 13.sp)
-            TvButton("下一组", { page++ }, enabled = end < detail.episodes.size)
+            TvButton("Nhóm tiếp", { page++ }, enabled = end < detail.episodes.size)
         }
         val focusIndex = if (selected in start until end) selected else start
         // All twenty buttons are composed before requesting initial focus, including the last row.
@@ -230,36 +230,36 @@ private fun WatchPlayer(state: HongguoUiState, model: HongguoViewModel, account:
         if (chrome) {
             Column(Modifier.align(Alignment.TopStart).fillMaxWidth().background(Color.Black.copy(alpha = .78f)).padding(horizontal = 30.dp, vertical = 14.dp)) {
                 Text(detail.title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("第 ${episode.index} 集 / 全 ${detail.episodes.size} 集", color = secondaryText, fontSize = 14.sp)
+                Text("Tập ${episode.index} / ${detail.episodes.size} tập", color = secondaryText, fontSize = 14.sp)
             }
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = .84f)).padding(horizontal = 30.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val status = state.playbackError ?: if (state.preparing) state.preparationStage else state.playbackStatus.replace("上滑观看", "可播放")
+                val status = state.playbackError ?: if (state.preparing) state.preparationStage else state.playbackStatus.replace("vuốt lên để xem", "có thể phát")
                 Text("${libraryPositionLabel(playback.positionMs)} / ${libraryPositionLabel(playback.durationMs)}    $status", color = Color.White, fontSize = 14.sp, maxLines = 2)
                 LinearProgressIndicator(progress = { if (playback.durationMs > 0) (playback.positionMs / playback.durationMs.toFloat()).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     val playLabel = when {
-                        state.playbackError != null -> "重试"
-                        playback.ended -> "重播"
-                        playback.player != null && playback.playWhenReady -> "暂停"
-                        else -> "播放"
+                        state.playbackError != null -> "Thử lại"
+                        playback.ended -> "Phát lại"
+                        playback.player != null && playback.playWhenReady -> "Tạm dừng"
+                        else -> "Phát"
                     }
-                    TvButton(if (state.preparing) "取消加载" else playLabel, { when { state.preparing -> model.cancelPreparation(); state.playbackError != null || playback.player == null -> model.retryPlayback(); else -> toggle() } }, focusedAction("play").testTag("tv_player_play"))
-                    TvButton("−10 秒", { seek(-10000) }, enabled = playback.durationMs > 0)
-                    TvButton("+10 秒", { seek(10000) }, enabled = playback.durationMs > 0)
-                    TvButton("下一集", model::nextEpisode, enabled = state.episodePosition < detail.episodes.lastIndex)
-                    TvButton("选集", { openPanel("选集") }, focusedAction("选集"))
+                    TvButton(if (state.preparing) "Hủy tải" else playLabel, { when { state.preparing -> model.cancelPreparation(); state.playbackError != null || playback.player == null -> model.retryPlayback(); else -> toggle() } }, focusedAction("play").testTag("tv_player_play"))
+                    TvButton("−10 giây", { seek(-10000) }, enabled = playback.durationMs > 0)
+                    TvButton("+10 giây", { seek(10000) }, enabled = playback.durationMs > 0)
+                    TvButton("Tập tiếp", model::nextEpisode, enabled = state.episodePosition < detail.episodes.lastIndex)
+                    TvButton("Chọn tập", { openPanel("选集") }, focusedAction("选集"))
                     TvButton(qualityLabel(state.playbackQuality), { openPanel("画质") }, focusedAction("画质"))
                     TvButton(speedLabel(state.playbackSpeed), { openPanel("倍速") }, focusedAction("倍速"))
                     val favorited = state.selectedCard?.let { card -> state.chaseFavorites.any { it.entry.card.id == card.id } } == true
-                    TvButton(if (favorited) "已收藏" else "收藏", { state.selectedCard?.let(model::toggleFavorite) }, focusedAction("收藏"), selected = favorited)
-                    TvButton("弹幕", { openPanel("弹幕") }, focusedAction("弹幕"))
+                    TvButton(if (favorited) "Đã lưu" else "Yêu thích", { state.selectedCard?.let(model::toggleFavorite) }, focusedAction("收藏"), selected = favorited)
+                    TvButton("Đạn mạc", { openPanel("弹幕") }, focusedAction("弹幕"))
                 }
             }
         }
     }
     when (panel) {
         "选集" -> EpisodeChooser(detail, state.episodePosition, { panel = "" }) { index -> panel = ""; model.playEpisode(index) }
-        "画质" -> WatchDialog(panel, { panel = "" }) {
+        "画质" -> WatchDialog("Độ phân giải", { panel = "" }) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 tvQualities.forEach { quality ->
                     TvButton(qualityLabel(quality), {
@@ -283,12 +283,12 @@ private fun WatchPlayer(state: HongguoUiState, model: HongguoViewModel, account:
             }
             LaunchedEffect(Unit) { panelFocus.requestFocus() }
         }
-        "倍速" -> WatchDialog(panel, { panel = "" }) {
+        "倍速" -> WatchDialog("Tốc độ phát", { panel = "" }) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 tvSpeeds.forEach { speed -> TvButton(speedLabel(speed), { model.setPlaybackSpeed(speed); panel = "" }, if (state.playbackSpeed == speed) Modifier.focusRequester(panelFocus) else Modifier, selected = state.playbackSpeed == speed) }
             }
             LaunchedEffect(Unit) { panelFocus.requestFocus() }
         }
-        "弹幕" -> WatchDialog("弹幕设置", { panel = "" }) { DanmakuSettingsPanel(state.danmaku, model::setDanmaku) }
+        "弹幕" -> WatchDialog("Cài đặt đạn mạc", { panel = "" }) { DanmakuSettingsPanel(state.danmaku, model::setDanmaku) }
     }
 }

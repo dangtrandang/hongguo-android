@@ -400,8 +400,8 @@ internal fun rememberVideoPlayback(
                         if (duration > 0) slots.currentDurationMs = duration
                         updateSnapshot(active)
                         when (playbackState) {
-                            Player.STATE_BUFFERING -> model.onPlaybackStatus(slot.video.episodeId, slot.video.requestId, "正在缓冲")
-                            Player.STATE_READY -> model.onPlaybackStatus(slot.video.episodeId, slot.video.requestId, if (active.isPlaying) "正在播放" else "已暂停")
+                            Player.STATE_BUFFERING -> model.onPlaybackStatus(slot.video.episodeId, slot.video.requestId, "Đang đệm")
+                            Player.STATE_READY -> model.onPlaybackStatus(slot.video.episodeId, slot.video.requestId, if (active.isPlaying) "Đang phát" else "Đã tạm dừng")
                             Player.STATE_ENDED -> model.onPlaybackEnded(slot.video.episodeId, slot.video.requestId,
                                 if (duration > 0) duration else slots.currentDurationMs)
                         }
@@ -416,7 +416,7 @@ internal fun rememberVideoPlayback(
                             model.savePosition(slot.video.episodeId, active.currentPosition, slot.video.requestId,
                                 active.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: slots.currentDurationMs, force = true)
                         if (active.playbackState == Player.STATE_READY) model.onPlaybackStatus(slot.video.episodeId, slot.video.requestId,
-                            if (isPlaying) "正在播放" else "已暂停")
+                            if (isPlaying) "Đang phát" else "Đã tạm dừng")
                     }
 
                     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -426,7 +426,7 @@ internal fun rememberVideoPlayback(
                         updateWantedPlaying.value(playWhenReady)
                         updateSnapshot(active)
                         model.onPlaybackStatus(slot.video.episodeId, slot.video.requestId,
-                            if (!playWhenReady) "已暂停" else if (active.playbackState == Player.STATE_READY) "正在播放" else "正在缓冲")
+                            if (!playWhenReady) "Đã tạm dừng" else if (active.playbackState == Player.STATE_READY) "Đang phát" else "Đang đệm")
                     }
 
                     override fun onPlayerError(error: PlaybackException) {

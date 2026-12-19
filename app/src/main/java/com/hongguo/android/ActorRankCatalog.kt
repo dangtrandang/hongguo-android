@@ -23,8 +23,8 @@ data class ActorRankCursor(val offset: Int, val sessionId: String)
 data class ActorRankPage(val entries: List<ActorRankEntry>, val next: ActorRankCursor?)
 
 enum class ActorRankBoard(val label: String, val selector: String) {
-    DRAMA_STARS("剧星榜", "ranklist_series_actor"),
-    STARLIGHT("星光榜", "ranklist_actor_fans"),
+    DRAMA_STARS("BXH Ngôi sao phim", "ranklist_series_actor"),
+    STARLIGHT("BXH Ánh sao", "ranklist_actor_fans"),
 }
 
 internal object ActorRankCatalog {
@@ -47,16 +47,16 @@ internal object ActorRankCatalog {
     }
 
     internal fun parse(root: JSONObject, cursor: ActorRankCursor? = null, board: ActorRankBoard = ActorRankBoard.DRAMA_STARS): ActorRankPage {
-        if (root.optInt("code", -1) != 0) throw IOException("演员榜暂不可用")
-        val data = root.optJSONObject("data") ?: throw IOException("演员榜数据缺失")
-        val view = data.optJSONObject("cell_view") ?: throw IOException("演员榜数据缺失")
+        if (root.optInt("code", -1) != 0) throw IOException("BXH diễn viên tạm không khả dụng")
+        val data = root.optJSONObject("data") ?: throw IOException("Thiếu dữ liệu BXH diễn viên")
+        val view = data.optJSONObject("cell_view") ?: throw IOException("Thiếu dữ liệu BXH diễn viên")
         val selected = selectedItem(view.optJSONObject("cell_selector"))
         val selectedBoard = selectedItem(selected?.optJSONObject("sub_cell_selector"))
         if ((selected != null && selected.str("selector_item_id") != ACTORS) ||
             (selectedBoard != null && selectedBoard.str("selector_item_id") != board.selector)) {
-            throw IOException("平台返回的榜单与${board.label}不符")
+            throw IOException("Bảng xếp hạng trả về không khớp ${board.label}")
         }
-        val cells = view.optJSONArray("cell_data") ?: throw IOException("演员榜列表缺失")
+        val cells = view.optJSONArray("cell_data") ?: throw IOException("Thiếu danh sách BXH diễn viên")
         val offset = cursor?.offset ?: 0
         val users = cells.objects().flatMap { it.optJSONArray("ugc_user_data")?.objects().orEmpty() }
         val entries = users.mapIndexedNotNull { index, actor ->
@@ -72,7 +72,7 @@ internal object ActorRankCatalog {
         }.distinctBy { it.id }
         if (entries.isEmpty()) {
             if (cells.length() == 0 && !data.optBoolean("has_more")) return ActorRankPage(emptyList(), null)
-            throw IOException("演员榜没有可用的演员数据")
+            throw IOException("BXH diễn viên không có dữ liệu hợp lệ")
         }
         val nextOffset = data.optInt("next_offset", 0)
         val next = if (data.optBoolean("has_more") && nextOffset > offset) {

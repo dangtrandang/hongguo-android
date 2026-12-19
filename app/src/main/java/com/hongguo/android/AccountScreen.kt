@@ -120,10 +120,10 @@ internal fun AccountScreen(
         if (state.localClearFailed) {
             localResetRequired = true
         } else if (state.sessionStatus == AccountSessionStatus.LOGGED_IN ||
-            state.sessionStatus == AccountSessionStatus.WEBSITE_ONLY || state.message?.startsWith("已退出账号") == true) {
+            state.sessionStatus == AccountSessionStatus.WEBSITE_ONLY || state.message?.startsWith("Đã đăng xuất") == true) {
             localResetRequired = false
         } else if (state.sessionStatus == AccountSessionStatus.SIGNED_OUT &&
-            state.message?.let { "本机账号资料无法读取" in it || "本机清除保存失败" in it || "账号资料保存失败" in it } == true) {
+            state.message?.let { "Không đọc được dữ liệu tài khoản trên máy" in it || "xóa dữ liệu trên máy thất bại" in it || "Lưu dữ liệu tài khoản thất bại" in it } == true) {
             localResetRequired = true
         }
     }
@@ -176,12 +176,12 @@ internal fun AccountScreen(
         item(key = "account_hero") {
             when {
                 signedIn -> AccountSignedInHero(state = state, onAccountSettings = onAccountSettings)
-                sessionStatus == AccountSessionStatus.WEBSITE_ONLY -> AccountBrandHero(title = "官网已登录，账号待连接")
+                sessionStatus == AccountSessionStatus.WEBSITE_ONLY -> AccountBrandHero(title = "Đã đăng nhập web, chờ kết nối tài khoản")
                 else -> AccountBrandHero(
                     title = when (sessionStatus) {
-                        AccountSessionStatus.NEEDS_VERIFICATION -> "账号需要重新验证"
-                        AccountSessionStatus.RESTORING -> "正在确认已保存账号"
-                        else -> "登录红果账号"
+                        AccountSessionStatus.NEEDS_VERIFICATION -> "Tài khoản cần xác minh lại"
+                        AccountSessionStatus.RESTORING -> "Đang xác nhận tài khoản đã lưu"
+                        else -> "Đăng nhập tài khoản Hongguo"
                     },
                 )
             }
@@ -198,7 +198,7 @@ internal fun AccountScreen(
                         onCopyDiagnostic = { diagnostic ->
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             if (clipboard != null) {
-                                clipboard.setPrimaryClip(ClipData.newPlainText("红果登录诊断", diagnostic))
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Chẩn đoán đăng nhập Hongguo", diagnostic))
                                 diagnosticCopied = true
                             }
                         },
@@ -242,7 +242,7 @@ internal fun AccountScreen(
                         onCopyDiagnostic = { diagnostic ->
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             if (clipboard != null) {
-                                clipboard.setPrimaryClip(ClipData.newPlainText("红果登录诊断", diagnostic))
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Chẩn đoán đăng nhập Hongguo", diagnostic))
                                 diagnosticCopied = true
                             }
                         },
@@ -280,7 +280,7 @@ internal fun AccountScreen(
                                 )
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
-                                        text = website.nickname ?: "红果用户",
+                                        text = website.nickname ?: "Người dùng Hongguo",
                                         color = Ink,
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold,
@@ -288,12 +288,12 @@ internal fun AccountScreen(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.testTag("account_website_name"),
                                     )
-                                    Text("官网会话有效 · 手机云账号待连接", color = StatusWarn, fontSize = 12.sp)
+                                    Text("Phiên web hợp lệ · Tài khoản đám mây chờ kết nối", color = StatusWarn, fontSize = 12.sp)
                                 }
                             }
                         }
                         Text(
-                            text = "官网登录已加密保存在本机。可直接重试，无需重新获取验证码。连接后即可查看收藏、点赞与预约，也可以开启进度同步。",
+                            text = "Phiên đăng nhập web đã được mã hóa lưu trên máy. Bạn có thể thử kết nối lại mà không cần lấy mã xác minh. Kết nối xong có thể xem yêu thích, thích, đặt trước và bật đồng bộ tiến độ.",
                             color = Muted,
                             fontSize = 13.sp,
                             lineHeight = 20.sp,
@@ -312,7 +312,7 @@ internal fun AccountScreen(
                                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = OnOrange)
                                 Spacer(Modifier.width(8.dp))
                             }
-                            Text(if (state.busy) "正在连接账号…" else "重试连接账号", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(if (state.busy) "Đang kết nối tài khoản…" else "Thử kết nối lại tài khoản", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = { logoutRequested = true },
@@ -323,7 +323,7 @@ internal fun AccountScreen(
                                 .heightIn(min = 44.dp)
                                 .testTag("account_website_logout"),
                         ) {
-                            Text("退出已保存的官网登录", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text("Đăng xuất phiên web đã lưu", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -338,7 +338,7 @@ internal fun AccountScreen(
                         onCopyDiagnostic = { diagnostic ->
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             if (clipboard != null) {
-                                clipboard.setPrimaryClip(ClipData.newPlainText("红果登录诊断", diagnostic))
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Chẩn đoán đăng nhập Hongguo", diagnostic))
                                 diagnosticCopied = true
                             }
                         },
@@ -373,14 +373,14 @@ internal fun AccountScreen(
                                 )
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
-                                        text = if (localResetRequired) "恢复本机账号登录" else "已保存的账号等待验证",
+                                        text = if (localResetRequired) "Khôi phục đăng nhập trên máy" else "Tài khoản đã lưu chờ xác minh",
                                         color = Ink,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 15.sp,
                                     )
                                     state.profile?.let { profile ->
                                         Text(
-                                            text = "${profile.nickname.ifBlank { "红果用户" }} · 账号 ${profile.id}",
+                                            text = "${profile.nickname.ifBlank { "Người dùng Hongguo" }} · Tài khoản ${profile.id}",
                                             color = StatusWarn,
                                             fontSize = 12.sp,
                                             maxLines = 1,
@@ -391,9 +391,9 @@ internal fun AccountScreen(
                             }
                             Text(
                                 text = if (sessionStatus == AccountSessionStatus.NEEDS_VERIFICATION) {
-                                    "恢复网络后可重新验证；也可以退出已保存的账号后重新登录。"
+                                    "Có thể xác minh lại khi có mạng; hoặc đăng xuất tài khoản đã lưu để đăng nhập lại."
                                 } else {
-                                    "本机登录资料未能读取。清除已保存的登录态后可重新登录，未登录时的记录会继续保留。"
+                                    "Không đọc được dữ liệu đăng nhập trên máy. Xóa phiên đã lưu để đăng nhập lại; lịch sử khách vẫn được giữ nguyên."
                                 },
                                 color = Muted,
                                 fontSize = 12.sp,
@@ -412,7 +412,7 @@ internal fun AccountScreen(
                                         colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = OnOrange),
                                         modifier = Modifier.weight(1f).heightIn(min = 42.dp).testTag("account_verify_saved"),
                                     ) {
-                                        Text("重新验证已保存账号", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Xác minh lại tài khoản đã lưu", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                                 OutlinedButton(
@@ -425,7 +425,7 @@ internal fun AccountScreen(
                                         .testTag("account_clear_saved"),
                                 ) {
                                     Text(
-                                        text = if (localResetRequired) "清除本机保存的登录态" else "退出已保存账号",
+                                        text = if (localResetRequired) "Xóa phiên đăng nhập trên máy" else "Đăng xuất tài khoản đã lưu",
                                         color = AccentInk,
                                         fontSize = 13.sp,
                                     )
@@ -452,7 +452,7 @@ internal fun AccountScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = AccentInk)
-                            Text("正在确认账号…", color = Muted, fontSize = 14.sp)
+                            Text("Đang xác nhận tài khoản…", color = Muted, fontSize = 14.sp)
                         }
                     }
                 }
@@ -499,8 +499,8 @@ internal fun AccountScreen(
             else accountModel.setFavorite(entry.card, false, ownerKey)
         },
         accountLabel = if (state.sessionStatus == AccountSessionStatus.WEBSITE_ONLY)
-            state.websiteProfile?.nickname?.let { "官网账号「$it」的本机登录会话" } ?: "本机保存的官网登录会话"
-        else state.profile?.let { "${it.nickname.ifBlank { "红果用户" }}（账号 ${it.id}）" },
+            state.websiteProfile?.nickname?.let { "Phiên web của tài khoản「$it」" } ?: "Phiên web đã lưu trên máy"
+        else state.profile?.let { "${it.nickname.ifBlank { "Người dùng Hongguo" }} (Tài khoản ${it.id})" },
         localReset = localResetRequired,
     )
 }
@@ -545,14 +545,14 @@ private fun AccountCinemaTopBar(
                     .background(buttonBg)
                     .border(1.dp, buttonBorder, CircleShape)
                     .clickable(role = Role.Button, onClick = onBack)
-                    .semantics { contentDescription = "返回" }
+                    .semantics { contentDescription = "Quay lại" }
                     .testTag("account_back"),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(AppIcons.ArrowBack, null, modifier = Modifier.size(20.dp), tint = titleColor)
             }
             Text(
-                text = "我的账号",
+                text = "Tài khoản của tôi",
                 color = titleColor,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
@@ -566,7 +566,7 @@ private fun AccountCinemaTopBar(
                         .background(buttonBg)
                         .border(1.dp, buttonBorder, CircleShape)
                         .clickable(enabled = !busy, role = Role.Button, onClick = onRefresh)
-                        .semantics { contentDescription = "刷新账号数据" }
+                        .semantics { contentDescription = "Làm mới dữ liệu tài khoản" }
                         .testTag("account_refresh"),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -584,7 +584,7 @@ private fun AccountCinemaTopBar(
                             .background(buttonBg)
                             .border(1.dp, buttonBorder, CircleShape)
                             .clickable(role = Role.Button) { menuOpen = true }
-                            .semantics { contentDescription = "账号操作" }
+                            .semantics { contentDescription = "Thao tác tài khoản" }
                             .testTag("account_menu"),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -592,13 +592,13 @@ private fun AccountCinemaTopBar(
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("账号设置") },
+                            text = { Text("Cài đặt tài khoản") },
                             leadingIcon = { Icon(AppIcons.Settings, null, Modifier.size(18.dp)) },
                             modifier = Modifier.testTag("account_open_settings"),
                             onClick = { menuOpen = false; onAccountSettings() },
                         )
                         DropdownMenuItem(
-                            text = { Text("退出账号") },
+                            text = { Text("Đăng xuất") },
                             leadingIcon = { Icon(AppIcons.Logout, null, Modifier.size(18.dp)) },
                             modifier = Modifier.testTag("account_logout"),
                             onClick = { menuOpen = false; onLogout() },
@@ -619,7 +619,7 @@ private fun AccountSignedInHero(
     onAccountSettings: () -> Unit,
 ) {
     val profile = state.profile ?: return
-    val displayName = profile.nickname.ifBlank { "红果用户" }
+    val displayName = profile.nickname.ifBlank { "Người dùng Hongguo" }
     val stats = state.stats?.takeIf { it.follows != null || it.fans != null || it.likes != null }
 
     Box(
@@ -678,7 +678,7 @@ private fun AccountSignedInHero(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = displayName.trim().firstOrNull()?.toString() ?: "果",
+                        text = displayName.trim().firstOrNull()?.toString() ?: "H",
                         color = Color.White,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
@@ -705,7 +705,7 @@ private fun AccountSignedInHero(
                             color = Color.Black.copy(alpha = 0.22f),
                         ) {
                             Text(
-                                text = "红果号 ${profile.id}",
+                                text = "ID Hongguo ${profile.id}",
                                 color = Color.White.copy(alpha = 0.9f),
                                 fontSize = 11.sp,
                                 maxLines = 1,
@@ -737,7 +737,7 @@ private fun AccountSignedInHero(
                                         .background(if (state.syncEnabled) Color(0xFF6BF096) else Color.White.copy(alpha = 0.65f)),
                                 )
                                 Text(
-                                    text = if (state.syncEnabled) "同步已开启" else "同步已关闭",
+                                    text = if (state.syncEnabled) "Đã bật đồng bộ" else "Đã tắt đồng bộ",
                                     color = Color.White,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -761,7 +761,7 @@ private fun AccountSignedInHero(
                         .testTag("account_stats"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val items = listOf("关注" to stats.follows, "粉丝" to stats.fans, "获赞" to stats.likes)
+                    val items = listOf("Theo dõi" to stats.follows, "Fan" to stats.fans, "Lượt thích" to stats.likes)
                     items.forEachIndexed { index, (label, value) ->
                         if (index > 0) {
                             Box(
@@ -891,7 +891,7 @@ private fun AccountHistorySpotlightCard(
                     color = Color.White.copy(alpha = 0.13f),
                 ) {
                     Text(
-                        text = if (historyCount > 0) "观看历史 · 共 $historyCount 部" else "观看历史",
+                        text = if (historyCount > 0) "Lịch sử xem · $historyCount phim" else "Lịch sử xem",
                         color = Color(0xFFFFCEB6),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -907,7 +907,7 @@ private fun AccountHistorySpotlightCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = latest.completedCaption ?: "第 $ep 集 · ${libraryPositionLabel(latest.positionMs)}",
+                    text = latest.completedCaption ?: "Tập $ep · ${libraryPositionLabel(latest.positionMs)}",
                     color = Color.White.copy(alpha = 0.78f),
                     fontSize = 11.sp,
                     maxLines = 1,
@@ -946,7 +946,7 @@ private fun AccountHistorySpotlightCard(
                 ) {
                     Icon(AppIcons.History, null, Modifier.size(18.dp), tint = OnOrange)
                 }
-                Text("全部", color = Color.White.copy(alpha = 0.76f), fontSize = 10.sp)
+                Text("Tất cả", color = Color.White.copy(alpha = 0.76f), fontSize = 10.sp)
             }
         } else {
             Box(
@@ -959,8 +959,8 @@ private fun AccountHistorySpotlightCard(
                 Icon(AppIcons.History, null, Modifier.size(20.dp), tint = Color(0xFFFFCEB6))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("观看历史", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text("观看过的短剧会统一记录在这里", color = Color.White.copy(alpha = 0.74f), fontSize = 12.sp)
+                Text("Lịch sử xem", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("Các phim đã xem sẽ được ghi lại tại đây", color = Color.White.copy(alpha = 0.74f), fontSize = 12.sp)
             }
             Icon(AppIcons.ChevronRight, null, Modifier.size(18.dp), tint = Color.White.copy(alpha = 0.75f))
         }
@@ -988,7 +988,7 @@ private fun AccountPendingProgressCard(
     ) {
         Icon(AppIcons.CloudSync, null, Modifier.size(17.dp), tint = StatusWarn)
         Text(
-            text = "还有 $count 条观看进度待确认 · 前往账号设置查看",
+            text = "Còn $count tiến độ xem chờ xác nhận · Vào Cài đặt tài khoản để xem",
             color = Ink,
             fontSize = 12.sp,
             lineHeight = 17.sp,
@@ -1030,10 +1030,10 @@ private fun AccountTopNoticeCard(
                     TextButton(
                         onClick = { onCopyDiagnostic(info) },
                         modifier = Modifier.testTag("account_copy_diagnostic"),
-                    ) { Text("复制诊断信息", fontSize = 12.sp) }
+                    ) { Text("Sao chép thông tin chẩn đoán", fontSize = 12.sp) }
                     if (diagnosticCopied) {
                         Text(
-                            "诊断信息已复制",
+                            "Đã sao chép thông tin chẩn đoán",
                             color = Muted,
                             fontSize = 12.sp,
                             modifier = Modifier.testTag("account_diagnostic_copied"),
@@ -1041,7 +1041,7 @@ private fun AccountTopNoticeCard(
                     }
                 }
                 if (message != null) {
-                    TextButton(onClick = onConsume) { Text("知道了", fontSize = 12.sp) }
+                    TextButton(onClick = onConsume) { Text("Đã hiểu", fontSize = 12.sp) }
                 }
             }
         }

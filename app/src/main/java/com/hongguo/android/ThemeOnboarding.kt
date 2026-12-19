@@ -34,11 +34,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 /** Where users can change the theme later; shown in the picker and in the confirmation message. */
-internal const val THEME_SETTINGS_PATH = "「我的 › 软件设置 › 外观设置」"
+internal const val THEME_SETTINGS_PATH = "「Của tôi › Cài đặt ứng dụng › Giao diện」"
 
 internal fun themeAppliedMessage(style: AppThemeStyle, chosen: Boolean): String =
-    if (chosen) "已应用「${style.label}」，可在${THEME_SETTINGS_PATH}中随时切换"
-    else "已保留「${style.label}」，可在${THEME_SETTINGS_PATH}中随时切换"
+    if (chosen) "Đã áp dụng「${style.label}」, có thể đổi bất cứ lúc nào tại $THEME_SETTINGS_PATH"
+    else "Đã giữ nguyên「${style.label}」, có thể đổi bất cứ lúc nào tại $THEME_SETTINGS_PATH"
 
 /**
  * First-launch theme picker (0.7.3). Tapping a card previews it inside the dialog only; nothing is saved
@@ -55,9 +55,9 @@ internal fun ThemeOnboardingDialog(current: AppThemeStyle, onConfirm: (AppThemeS
                 modifier = Modifier.padding(16.dp).widthIn(max = 440.dp).fillMaxWidth().testTag("theme_onboarding")) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text("选择你喜欢的界面风格", color = Ink, fontSize = 21.sp, lineHeight = 28.sp,
+                    Text("Chọn phong cách giao diện bạn thích", color = Ink, fontSize = 21.sp, lineHeight = 28.sp,
                         fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-                    Text("三套主题的页面布局各不相同，点选即可预览配色。之后也可以在${THEME_SETTINGS_PATH}中随时切换。",
+                    Text("Ba bộ giao diện có bố cục khác nhau, chạm để xem trước. Bạn có thể đổi lại sau tại $THEME_SETTINGS_PATH.",
                         color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
                     Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         AppThemeStyle.entries.forEach { style ->
@@ -69,11 +69,11 @@ internal fun ThemeOnboardingDialog(current: AppThemeStyle, onConfirm: (AppThemeS
                     Button(onClick = { onConfirm(pending) },
                         colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = OnOrange),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("theme_onboarding_confirm")) {
-                        Text("使用「${pending.label}」", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Dùng「${pending.label}」", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     }
                     TextButton(onClick = onSkip, modifier = Modifier.align(Alignment.CenterHorizontally)
                         .heightIn(min = 48.dp).testTag("theme_onboarding_skip")) {
-                        Text("暂不选择，保持「${current.label}」", color = Muted, fontSize = 14.sp)
+                        Text("Bỏ qua, giữ「${current.label}」", color = Muted, fontSize = 14.sp)
                     }
                 }
             }

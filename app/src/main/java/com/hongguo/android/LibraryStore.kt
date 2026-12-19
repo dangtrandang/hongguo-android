@@ -26,7 +26,7 @@ class LibraryStore internal constructor(private val preferences: SharedPreferenc
     fun reload() = synchronized(LOCK) {
         try { mutableState.value = LibraryCodec.decodeChecked(preferences.getString(snapshotKey, null)) }
         catch (_: Exception) {
-            mutableState.value = mutableState.value.copy(storageError = "本机片单读取失败，原数据已保留，已暂停写入。请稍后重试读取。")
+            mutableState.value = mutableState.value.copy(storageError = "Không đọc được danh sách phim trên máy, dữ liệu gốc được giữ nguyên và tạm dừng ghi. Vui lòng thử đọc lại sau.")
         }
     }
 

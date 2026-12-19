@@ -33,7 +33,7 @@ internal fun playbackSpeedLabel(speed: Float): String = "${speed.toString().remo
 
 internal val PlaybackQualities = listOf("", "480p", "720p", "1080p")
 
-internal fun playbackQualityLabel(quality: String): String = quality.ifEmpty { "自动" }
+internal fun playbackQualityLabel(quality: String): String = quality.ifEmpty { "Tự động" }
 
 /** Notice when a manually chosen quality had to fall back to a nearby available track. */
 internal fun qualityFallbackNotice(requested: String, actualDefinition: String): String? {
@@ -42,7 +42,7 @@ internal fun qualityFallbackNotice(requested: String, actualDefinition: String):
     val actualPx = com.hongguo.api.service.AppSource.pixelsOf(actualDefinition)
     if (wantedPx <= 0 || actualPx <= 0 || kotlin.math.abs(actualPx - wantedPx) <= 48) return null
     val display = if (actualDefinition.matches(Regex("\\d+"))) "${actualDefinition}p" else actualDefinition
-    return "本集无 $requested，已自动切换为 $display"
+    return "Tập này không có $requested, đã tự chuyển sang $display"
 }
 
 /** One track owns all three progress layers, aligned to the slider's circular thumb. */

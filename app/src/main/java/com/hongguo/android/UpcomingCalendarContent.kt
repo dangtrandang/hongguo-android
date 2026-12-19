@@ -83,7 +83,7 @@ internal fun UpcomingCalendarContent(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                board = previous.copy(loading = false, error = readableFailure(error, "加载预约榜"), failedPage = page)
+                board = previous.copy(loading = false, error = readableFailure(error, "Tải BXH đặt trước"), failedPage = page)
             }
         }
     }
@@ -101,16 +101,16 @@ internal fun UpcomingCalendarContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            UpcomingBoardTab("官方预约榜", selected = !showMine, tag = "calendar_official_upcoming") { showMine = false }
-            UpcomingBoardTab("我的预约", selected = showMine, tag = "calendar_my_upcoming") { showMine = true }
+            UpcomingBoardTab("BXH đặt trước chính thức", selected = !showMine, tag = "calendar_official_upcoming") { showMine = false }
+            UpcomingBoardTab("Đặt trước của tôi", selected = showMine, tag = "calendar_my_upcoming") { showMine = true }
             Spacer(Modifier.weight(1f))
             if (!showMine) {
                 IconButton(onClick = { load(1) }, enabled = !board.loading, modifier = Modifier.testTag("calendar_refresh_official_upcoming")) {
-                    Icon(AppIcons.Refresh, "刷新官方预约榜", tint = Ink)
+                    Icon(AppIcons.Refresh, "Làm mới BXH đặt trước", tint = Ink)
                 }
             } else if (signedIn) {
                 TextButton(onClick = accountModel::refresh, enabled = !account.busy, modifier = Modifier.testTag("calendar_sync_reservations")) {
-                    Text(if (account.busy) "同步中…" else "同步预约", color = AccentInk, fontSize = 13.sp)
+                    Text(if (account.busy) "Đang đồng bộ…" else "Đồng bộ", color = AccentInk, fontSize = 13.sp)
                 }
             }
         }
@@ -141,7 +141,7 @@ internal fun UpcomingCalendarContent(
                         LoadAheadFooter("calendar_official_upcoming_loading_more")
                     }
                     board.page > 0 && board.entries.isEmpty() -> item {
-                        EmptyPrompt("暂无待上线作品", "可以刷新榜单或稍后查看。")
+                        EmptyPrompt("Chưa có phim sắp ra mắt", "Hãy làm mới bảng xếp hạng hoặc xem lại sau.")
                     }
                 }
             }
@@ -179,7 +179,7 @@ private fun OfficialUpcomingRow(entry: UpcomingRankEntry) {
                 if (details.isNotEmpty()) {
                     Text(details, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(entry.expectedPublishText.ifBlank { "待公布上线时间" }, color = AccentInk, fontSize = 12.sp,
+                Text(entry.expectedPublishText.ifBlank { "Chưa công bố lịch ra mắt" }, color = AccentInk, fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (entry.rank > 0) Text(entry.rank.toString(), color = Muted, fontSize = 13.sp,

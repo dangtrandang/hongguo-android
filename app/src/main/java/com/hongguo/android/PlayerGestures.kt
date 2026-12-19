@@ -357,7 +357,7 @@ private fun PlayerLevelButton(control: PlayerLevelControl, open: Boolean, onTogg
         ) {
             Icon(
                 imageVector = if (control == PlayerLevelControl.BRIGHTNESS) AppIcons.Brightness else AppIcons.VolumeUp,
-                contentDescription = "${if (open) "关闭" else "调节"}${control.label}",
+                contentDescription = "${if (open) "Đóng" else "Điều chỉnh"} ${control.label}",
                 tint = if (open) Orange else Color.White,
                 modifier = Modifier.size(22.dp),
             )
@@ -500,13 +500,13 @@ internal fun PlayerSystemStatusIndicator(modifier: Modifier = Modifier) {
 
     val clockText = remember(nowMillis) { formatPlayerClock(nowMillis) }
     val statusDescription = buildString {
-        append("当前时间 ")
+        append("Giờ hiện tại ")
         append(clockText)
         if (batteryPercent >= 0) {
-            append("，电量 ")
+            append(", pin ")
             append(batteryPercent)
             append('%')
-            if (charging) append("，充电中")
+            if (charging) append(", đang sạc")
         }
     }
 

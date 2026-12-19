@@ -6,13 +6,13 @@ import org.junit.Test
 
 class DanmakuDensityTest {
     @Test fun `sparse sits on the left and is looser`() {
-        assertEquals("稀疏", DanmakuPrefs.densityLabel(0))
+        assertEquals("Thưa", DanmakuPrefs.densityLabel(0))
         assertEquals(1.6f, DanmakuPrefs.densityLinePitch(0), 0.001f)
         assertEquals(36f, DanmakuPrefs.densityGapDp(0), 0.001f)
     }
 
     @Test fun `standard keeps the original spacing`() {
-        assertEquals("标准", DanmakuPrefs.densityLabel(DanmakuPrefs.DENSITY_STANDARD))
+        assertEquals("Vừa", DanmakuPrefs.densityLabel(DanmakuPrefs.DENSITY_STANDARD))
         assertEquals(1.12f, DanmakuPrefs.densityLinePitch(DanmakuPrefs.DENSITY_STANDARD), 0.001f)
         assertEquals(24f, DanmakuPrefs.densityGapDp(DanmakuPrefs.DENSITY_STANDARD), 0.001f)
     }

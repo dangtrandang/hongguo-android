@@ -306,7 +306,7 @@ private fun SeriesReviewsContent(
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("reviews_subtitle"))
             }
             IconButton(onClick = onDismiss, modifier = Modifier.testTag("reviews_close")) {
-                Icon(AppIcons.Close, contentDescription = "关闭剧评", tint = Muted)
+                Icon(AppIcons.Close, contentDescription = "Đóng đánh giá phim", tint = Muted)
             }
         }
         if (items.isEmpty()) {

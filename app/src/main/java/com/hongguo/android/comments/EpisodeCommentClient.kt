@@ -49,10 +49,10 @@ internal class EpisodeCommentClient(
             PlaybackDevice.Identity(credentials.deviceId, credentials.installId, credentials.device["cdid"].orEmpty(),
                 appRequestCookie(credentials), credentials.device["klink_egdi"])
         } else {
-            anonymousIdentity() ?: throw AccountProtocolException("暂时无法连接匿名评论服务，请稍后重试。")
+            anonymousIdentity() ?: throw AccountProtocolException("Tạm thời không thể kết nối dịch vụ bình luận ẩn danh, vui lòng thử lại sau.")
         }
         if (!validIdentifier(device.deviceId) || !validIdentifier(device.iid)) {
-            throw AccountProtocolException("评论服务的设备资料无效，请稍后重试。")
+            throw AccountProtocolException("Thông tin thiết bị cho dịch vụ bình luận không hợp lệ, vui lòng thử lại sau.")
         }
         checkSession()
         val request = signedRequest(path, body, device)
@@ -62,7 +62,7 @@ internal class EpisodeCommentClient(
         return try {
             transport.execute(request, beforeExecute = checkSession) { response ->
                 if (response.code != 200) {
-                    throw AccountProtocolException("评论服务暂时不可用（HTTP ${response.code}）。", response.code,
+                    throw AccountProtocolException("Dịch vụ bình luận tạm thời không khả dụng (HTTP ${response.code}).", response.code,
                         businessRefusal = response.code in setOf(400, 401, 403, 404, 429))
                 }
                 parseObject(cloudResponse(response))
@@ -85,11 +85,11 @@ internal class EpisodeCommentClient(
         val signed = signer.signPlayback("https://$host$path", profile.toSortedMap(), body, clock)
         val url = signed.url.toHttpUrl()
         check(url.scheme == "https" && url.host == host && url.port == 443 && url.encodedPath == path &&
-            url.username.isEmpty() && url.password.isEmpty()) { "评论请求地址无效。" }
-        val query = checkNotNull(url.encodedQuery) { "评论请求参数无效。" }
+            url.username.isEmpty() && url.password.isEmpty()) { "Địa chỉ yêu cầu bình luận không hợp lệ." }
+        val query = checkNotNull(url.encodedQuery) { "Tham số yêu cầu bình luận không hợp lệ." }
         val headers = PlayerSign.headers(query, body, clock, device.deviceId)
         headers.putAll(signed.headers)
-        headers["x-ss-req-ticket"] = checkNotNull(url.queryParameter("_rticket")) { "评论请求时间戳无效。" }
+        headers["x-ss-req-ticket"] = checkNotNull(url.queryParameter("_rticket")) { "Dấu thời gian yêu cầu bình luận không hợp lệ." }
 
         return Request.Builder().url(url)
             .post(body.toRequestBody("application/json; charset=utf-8".toMediaType()).oneShot())

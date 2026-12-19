@@ -94,21 +94,21 @@ class OfficialLoginActivity : ComponentActivity() {
             setPadding(dp(12), dp(8), dp(12), dp(8))
         }
         bar.addView(Button(this).apply {
-            text = "返回"
-            contentDescription = "取消官网登录"
+            text = "Quay lại"
+            contentDescription = "Hủy đăng nhập web"
             styleLoginButton(this)
             setOnClickListener { closeLogin(null) }
         })
         bar.addView(TextView(this).apply {
-            text = "红果官网登录"
+            text = "Đăng nhập web Hongguo"
             textSize = 17f
             setTextColor(Color.rgb(41, 36, 33))
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             gravity = android.view.Gravity.CENTER
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         complete = Button(this).apply {
-            text = "完成登录"
-            contentDescription = "完成官网登录并确认账号"
+            text = "Hoàn tất"
+            contentDescription = "Hoàn tất đăng nhập web và xác nhận tài khoản"
             isEnabled = false
             styleLoginButton(this, prominent = true)
             setOnClickListener { finishWithOfficialSession() }
@@ -116,15 +116,15 @@ class OfficialLoginActivity : ComponentActivity() {
         bar.addView(complete)
         root.addView(bar)
         status = TextView(this).apply {
-            text = "在官网完成登录后，点“完成登录”返回确认。页面可双指放大。"
+            text = "Sau khi đăng nhập trên trang web, bấm「Hoàn tất」để quay lại xác nhận. Có thể phóng to bằng hai ngón tay."
             textSize = 14f
             setTextColor(Color.rgb(107, 98, 92))
             setPadding(dp(20), dp(8), dp(20), dp(12))
         }
         root.addView(status)
         openLogin = Button(this).apply {
-            text = "打开官网登录窗口"
-            contentDescription = "打开官网的手机号或扫码登录窗口"
+            text = "Mở cửa sổ đăng nhập web"
+            contentDescription = "Mở cửa sổ đăng nhập bằng số điện thoại hoặc mã QR trên web"
             isEnabled = false
             styleLoginButton(this)
             setOnClickListener { openOfficialLoginDialog() }
@@ -178,14 +178,14 @@ class OfficialLoginActivity : ComponentActivity() {
         view.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val allowed = request != null && isAllowedFrameNavigation(request.url, request.isForMainFrame)
-                if (!allowed) showStatus("请在红果官网内完成登录，可返回重试。")
+                if (!allowed) showStatus("Vui lòng hoàn tất đăng nhập trên trang chính thức Hongguo, có thể quay lại thử lại.")
                 return !allowed
             }
 
             @Deprecated("Deprecated in Java")
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
                 val allowed = url != null && isOfficialNavigation(Uri.parse(url))
-                if (!allowed) showStatus("请在红果官网内完成登录，可返回重试。")
+                if (!allowed) showStatus("Vui lòng hoàn tất đăng nhập trên trang chính thức Hongguo, có thể quay lại thử lại.")
                 return !allowed
             }
 
@@ -209,23 +209,23 @@ class OfficialLoginActivity : ComponentActivity() {
 
             override fun onReceivedSslError(view: WebView?, handler: SslErrorHandler?, error: SslError?) {
                 handler?.cancel()
-                showStatus("官网安全连接未成功，请稍后重试。")
+                showStatus("Kết nối bảo mật tới trang web không thành công, vui lòng thử lại sau.")
             }
 
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                if (request?.isForMainFrame == true) showStatus("官网暂时无法打开，请返回后重试。")
+                if (request?.isForMainFrame == true) showStatus("Trang web tạm không mở được, vui lòng quay lại và thử lại.")
             }
 
             override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, errorResponse: WebResourceResponse?) {
-                if (request?.isForMainFrame == true) showStatus("官网暂时无法打开，请返回后重试。")
+                if (request?.isForMainFrame == true) showStatus("Trang web tạm không mở được, vui lòng quay lại và thử lại.")
             }
 
             override fun onFormResubmission(view: WebView?, dontResend: android.os.Message?, resend: android.os.Message?) {
                 dontResend?.sendToTarget()
-                showStatus("请在页面中重新确认本次操作。")
+                showStatus("Vui lòng xác nhận lại thao tác trên trang.")
             }
         }
-        view.setDownloadListener { _, _, _, _, _ -> showStatus("请在当前官网页面完成登录。") }
+        view.setDownloadListener { _, _, _, _, _ -> showStatus("Vui lòng hoàn tất đăng nhập trên trang web hiện tại.") }
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(view, false)
@@ -251,7 +251,7 @@ class OfficialLoginActivity : ComponentActivity() {
             name in setOf("sessionid", "sessionid_ss") && it.substringAfter('=', "").isNotBlank()
         }
         if (!hasSession) {
-            showStatus("尚未取得官网登录状态，请先在页面中完成登录。")
+            showStatus("Chưa lấy được trạng thái đăng nhập web, vui lòng đăng nhập trên trang trước.")
             return
         }
         // The main process still verifies the profile. A browser cookie is never UI login success.
@@ -267,8 +267,8 @@ class OfficialLoginActivity : ComponentActivity() {
             mainHandler.postDelayed({
                 if (!closing && browser === view) {
                     view.evaluateJavascript("Boolean(document.querySelector('[class*=\"pc-login-dialog-\"]'))") { visible ->
-                        showStatus(if (visible == "true") "请在官网弹窗中选择手机号或扫码登录，完成后点“完成登录”。可双指放大。"
-                            else "官网尚未打开登录窗口，请稍候后再点一次。")
+                        showStatus(if (visible == "true") "Vui lòng chọn đăng nhập bằng SĐT hoặc mã QR trong hộp thoại web, xong bấm「Hoàn tất」. Có thể phóng to bằng hai ngón."
+                            else "Trang web chưa mở cửa sổ đăng nhập, vui lòng đợi giây lát rồi bấm lại.")
                     }
                 }
             }, 800)

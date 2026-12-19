@@ -17,9 +17,9 @@ internal fun releaseLabel(text: String, publishAtMs: Long, nowMs: Long = System.
     if (clean.isNotEmpty() && (publishAtMs <= 0 || clean.any { it.isDigit() })) return clean
     if (publishAtMs <= 0) return ""
     val at = Instant.ofEpochMilli(publishAtMs).atZone(PLATFORM_ZONE)
-    val year = if (at.year != ZonedDateTime.ofInstant(Instant.ofEpochMilli(nowMs), PLATFORM_ZONE).year) "${at.year}年" else ""
+    val year = if (at.year != ZonedDateTime.ofInstant(Instant.ofEpochMilli(nowMs), PLATFORM_ZONE).year) "/${at.year}" else ""
     val clock = if (at.hour != 0 || at.minute != 0) " %02d:%02d".format(at.hour, at.minute) else ""
-    return "预计$year${at.monthValue}月${at.dayOfMonth}日${clock}上线"
+    return "Dự kiến ra mắt ${at.dayOfMonth}/${at.monthValue}$year$clock"
 }
 
 /** Human-readable date group heading for upcoming reservation schedules. */
@@ -28,15 +28,15 @@ internal fun releaseDateHeading(text: String, publishAtMs: Long, nowMs: Long = S
         val at = Instant.ofEpochMilli(publishAtMs).atZone(PLATFORM_ZONE)
         val today = Instant.ofEpochMilli(nowMs).atZone(PLATFORM_ZONE).toLocalDate()
         val days = java.time.temporal.ChronoUnit.DAYS.between(today, at.toLocalDate())
-        val dateStr = "${at.monthValue}月${at.dayOfMonth}日"
+        val dateStr = "${at.dayOfMonth}/${at.monthValue}"
         return when {
-            days < 0 -> "$dateStr · 即将上线"
-            days == 0L -> "今日上线 · $dateStr"
-            days == 1L -> "明日上线 · $dateStr"
-            days <= 30L -> "${days}天后 · $dateStr"
-            else -> if (at.year != today.year) "${at.year}年$dateStr" else dateStr
+            days < 0 -> "$dateStr · Sắp ra mắt"
+            days == 0L -> "Ra mắt hôm nay · $dateStr"
+            days == 1L -> "Ra mắt ngày mai · $dateStr"
+            days <= 30L -> "Còn $days ngày · $dateStr"
+            else -> if (at.year != today.year) "$dateStr/${at.year}" else dateStr
         }
     }
     val clean = text.replace(Regex("\\s+"), " ").trim().take(40)
-    return if (clean.isNotEmpty()) clean else "上线时间待公布"
+    return if (clean.isNotEmpty()) clean else "Chưa công bố lịch ra mắt"
 }

@@ -34,31 +34,31 @@ internal class AccountStore(context: Context) : AccountPersistence {
                 while (true) {
                     val count = input.read(buffer)
                     if (count < 0) break
-                    if (result.size() + count > MAX_BYTES) throw IOException("账号文件过大")
+                    if (result.size() + count > MAX_BYTES) throw IOException("Tệp tài khoản quá lớn")
                     result.write(buffer, 0, count)
                 }
                 result.toByteArray()
             }
-            if (encoded.size < 32 || encoded[0] != VERSION) throw IOException("账号文件格式无效")
+            if (encoded.size < 32 || encoded[0] != VERSION) throw IOException("Định dạng tệp tài khoản không hợp lệ")
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, encoded.copyOfRange(1, 13)))
             cipher.updateAAD(AAD)
             AccountDiskCodec.decode(String(cipher.doFinal(encoded.copyOfRange(13, encoded.size)), Charsets.UTF_8))
         } catch (_: Exception) {
             // Preserve the file for recovery; do not silently replace inaccessible credentials.
-            throw IOException("无法读取本机加密账号资料，请退出账号后重新登录")
+            throw IOException("Không đọc được dữ liệu tài khoản mã hóa trên máy, vui lòng đăng xuất và đăng nhập lại")
         }
     }
 
     override fun save(value: AccountDisk) = synchronized(LOCK) {
         val bytes = AccountDiskCodec.encode(value).toByteArray(Charsets.UTF_8)
-        if (bytes.size > MAX_BYTES - 64) throw IOException("账号本机资料过大，请清理后重试")
+        if (bytes.size > MAX_BYTES - 64) throw IOException("Dữ liệu tài khoản trên máy quá lớn, vui lòng dọn dẹp và thử lại")
         val encoded = try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key())
             cipher.updateAAD(AAD)
             byteArrayOf(VERSION) + cipher.iv + cipher.doFinal(bytes)
-        } catch (_: Exception) { throw IOException("无法加密保存账号资料") }
+        } catch (_: Exception) { throw IOException("Không thể mã hóa và lưu dữ liệu tài khoản") }
         var output: java.io.FileOutputStream? = null
         try {
             output = file.startWrite()
@@ -67,7 +67,7 @@ internal class AccountStore(context: Context) : AccountPersistence {
             file.finishWrite(output)
         } catch (_: Exception) {
             output?.let { file.failWrite(it) }
-            throw IOException("账号资料保存失败，请检查本机剩余空间")
+            throw IOException("Lưu dữ liệu tài khoản thất bại, vui lòng kiểm tra dung lượng trống")
         }
     }
 
@@ -75,7 +75,7 @@ internal class AccountStore(context: Context) : AccountPersistence {
         // This is deliberately confined to the account snapshot. Guest LibraryStore is independent.
         file.delete()
         if (listOf(file.baseFile, File(file.baseFile.path + ".bak"), File(file.baseFile.path + ".new")).any { it.exists() }) {
-            throw IOException("本机账号登录资料未能清除")
+            throw IOException("Không thể xóa dữ liệu đăng nhập trên máy")
         }
     }
 
@@ -112,16 +112,16 @@ internal object AccountDiskCodec {
     private fun library(cache: AccountCache) = Json.parse(LibraryCodec.encode(LibrarySnapshot(cache.favorites, cache.history)))
 
     private fun websiteOnly(value: AccountCredentials?): AccountCredentials? = value?.also {
-        if (it.source != AccountCredentialSource.WEBSITE) throw IOException("待验证的官网登录资料来源无效")
+        if (it.source != AccountCredentialSource.WEBSITE) throw IOException("Nguồn dữ liệu đăng nhập web cần xác minh không hợp lệ")
     }
 
     private fun decodeWebsiteCredentials(value: Any?): AccountCredentials? {
         if (value == null) return null
-        if (value !is String) throw IOException("待验证的官网登录资料格式无效")
+        if (value !is String) throw IOException("Định dạng dữ liệu đăng nhập web cần xác minh không hợp lệ")
         // This optional field did not exist in old snapshots. Its new entries must have an explicit
         // website provenance; the general credential decoder's legacy default must not grant it.
         if (map(Json.parse(value))["source"] != AccountCredentialSource.WEBSITE.name)
-            throw IOException("待验证的官网登录资料来源无效")
+            throw IOException("Nguồn dữ liệu đăng nhập web cần xác minh không hợp lệ")
         return websiteOnly(AccountCredentials.fromJson(value))
     }
 
@@ -147,14 +147,14 @@ internal object AccountDiskCodec {
 
     fun decode(value: String): AccountDisk {
         val root = map(Json.parse(value))
-        if (number(root["version"]) != 1L) throw IOException("账号数据版本不支持")
+        if (number(root["version"]) != 1L) throw IOException("Phiên bản dữ liệu tài khoản không được hỗ trợ")
         val profileRaw = map(root["profile"])
         val profile = (profileRaw["id"] as? String)?.takeIf(::validBusinessAccountId)?.let {
             CloudProfile(it, (profileRaw["nickname"] as? String).orEmpty().take(256),
                 ProfileRules.safeImageUrl(profileRaw["avatar"]).orEmpty())
         }
         val credentials = (root["credentials"] as? String)?.let { AccountCredentials.fromJson(it) }
-        if ((profile == null) != (credentials == null)) throw IOException("账号数据不完整")
+        if ((profile == null) != (credentials == null)) throw IOException("Dữ liệu tài khoản không đầy đủ")
         val websiteCredentials = decodeWebsiteCredentials(root["websiteCredentials"])
         val websiteProfile = map(root["websiteProfile"]).takeIf { websiteCredentials != null && it.isNotEmpty() }?.let {
             WebsiteProfile((it["nickname"] as? String)?.trim()?.take(64)?.ifEmpty { null }, ProfileRules.safeImageUrl(it["avatar"]))

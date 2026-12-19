@@ -146,13 +146,13 @@ internal fun EpisodeCommentsDrawer(
                 val posted = withContext(NonCancellable) { sendComment(trimmed) }
                 if (activeThread === thread) thread.record(posted)
                 if (draft == submitted) draft = ""
-                sendStatus = SendStatus("已发送", failed = false)
+                sendStatus = SendStatus("Đã gửi", failed = false)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: EpisodeCommentSendUnconfirmedException) {
-                sendStatus = SendStatus("发送结果未确认，草稿已保留。请先刷新确认是否已发布，再决定是否重发。", failed = true)
+                sendStatus = SendStatus("Chưa xác nhận được kết quả gửi, bản nháp đã được giữ lại. Hãy làm mới kiểm tra trước khi gửi lại.", failed = true)
             } catch (e: Exception) {
-                sendStatus = SendStatus(e.message ?: "暂时无法发表评论，请稍后重试。", failed = true)
+                sendStatus = SendStatus(e.message ?: "Tạm thời không thể gửi bình luận, vui lòng thử lại sau.", failed = true)
             } finally {
                 sending = false
             }
@@ -162,7 +162,7 @@ internal fun EpisodeCommentsDrawer(
     BoxWithConstraints(modifier = modifier) {
         val compact = maxHeight < 220.dp
         EpisodeDrawerFrame(
-            episodeLabel = "第 $episodeNumber 集",
+            episodeLabel = "Tập $episodeNumber",
             canClose = !sending,
             onRefresh = if (thread.loading) null else thread::refresh,
             onDismiss = onDismiss,
@@ -197,7 +197,7 @@ internal fun EpisodeCommentsDrawerPlaceholder(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    EpisodeDrawerFrame("试播", canClose = true, onRefresh = if (loading) null else onRetry,
+    EpisodeDrawerFrame("Xem thử", canClose = true, onRefresh = if (loading) null else onRetry,
         onDismiss = onDismiss, modifier = modifier) {
         Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
             if (loading) DrawerLoading(message) else DrawerFailure(message, onRetry)
@@ -244,14 +244,14 @@ private fun EpisodeDrawerFrame(
                 .background(DrawerInk.copy(alpha = .28f), CircleShape))
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Text("本集评论", color = DrawerInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                    Text("Bình luận tập này", color = DrawerInk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     Text(episodeLabel, color = DrawerAccent, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp, end = 4.dp)
                             .background(DrawerAccent.copy(alpha = .11f), CircleShape).padding(horizontal = 7.dp, vertical = 4.dp))
                 }
-                DrawerIconButton(AppIcons.Refresh, "刷新评论", onRefresh != null, { onRefresh?.invoke() })
-                DrawerIconButton(AppIcons.Close, "关闭本集评论", canClose, onDismiss, Modifier.testTag("episodeComments.done"))
+                DrawerIconButton(AppIcons.Refresh, "Làm mới bình luận", onRefresh != null, { onRefresh?.invoke() })
+                DrawerIconButton(AppIcons.Close, "Đóng bình luận tập này", canClose, onDismiss, Modifier.testTag("episodeComments.done"))
             }
         }
         content()
@@ -316,7 +316,7 @@ private class EpisodeCommentsThread {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (version == readVersion) error = e.message ?: "暂时无法读取评论，请稍后重试。"
+            if (version == readVersion) error = e.message ?: "Tạm thời không thể tải bình luận, vui lòng thử lại sau."
         } finally {
             if (version == readVersion) loading = false
         }
@@ -365,13 +365,13 @@ private fun EpisodeCommentsList(thread: EpisodeCommentsThread, emojiReady: Boole
                 Box(Modifier.fillMaxWidth().heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
                     when {
                         error != null -> DrawerFailure(error, thread::retry)
-                        thread.loading -> DrawerLoading("正在读取评论")
+                        thread.loading -> DrawerLoading("Đang tải bình luận")
                         else -> Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(7.dp),
                         ) {
                             Icon(AppIcons.Comment, contentDescription = null, tint = DrawerMuted, modifier = Modifier.size(16.dp))
-                            Text("本集暂无评论", color = DrawerMuted, fontSize = 13.sp)
+                            Text("Tập này chưa có bình luận", color = DrawerMuted, fontSize = 13.sp)
                         }
                     }
                 }
@@ -392,7 +392,7 @@ private fun DrawerLoading(message: String) {
 private fun DrawerFailure(message: String, onRetry: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(message, color = DrawerMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
-        TextButton(onClick = onRetry, colors = drawerTextButtonColors()) { Text("重新加载") }
+        TextButton(onClick = onRetry, colors = drawerTextButtonColors()) { Text("Tải lại") }
     }
 }
 
@@ -404,7 +404,7 @@ private fun drawerTextButtonColors() = ButtonDefaults.textButtonColors(
 
 @Composable
 private fun EpisodeCommentRow(comment: EpisodeComment, emojiReady: Boolean) {
-    val name = comment.author.ifBlank { "红果用户" }
+    val name = comment.author.ifBlank { "Người dùng Hongguo" }
     val initial = name.substring(0, name.offsetByCodePoints(0, 1))
     Row(Modifier.fillMaxWidth().testTag("episodeComments.row.${comment.id}"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(34.dp).clip(CircleShape).background(DrawerControl).clearAndSetSemantics {},
@@ -418,7 +418,7 @@ private fun EpisodeCommentRow(comment: EpisodeComment, emojiReady: Boolean) {
             EpisodeCommentText(comment.text, emojiReady)
             val metadata = listOfNotNull(
                 comment.createdAtMillis?.let { SeriesReviewFormat.time(it / 1000L) }?.takeIf { it.isNotBlank() },
-                comment.likes.takeIf { it > 0 }?.let { "$it 赞" },
+                comment.likes.takeIf { it > 0 }?.let { "$it thích" },
             ).joinToString(" · ")
             if (metadata.isNotEmpty()) Text(metadata, color = DrawerMuted, fontSize = 11.sp)
         }
@@ -514,14 +514,14 @@ private fun EpisodeCommentComposer(
                             cursorBrush = SolidColor(DrawerAccent),
                             maxLines = if (compact) 1 else 3,
                             modifier = Modifier.fillMaxWidth().testTag("episodeComments.input")
-                                .semantics { contentDescription = "写下本集评论" }
+                                .semantics { contentDescription = "Viết bình luận cho tập này" }
                                 .background(DrawerControl, RoundedCornerShape(12.dp)),
                             decorationBox = { input ->
                                 Box(
                                     Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 8.dp),
                                     contentAlignment = Alignment.CenterStart,
                                 ) {
-                                    if (draft.isEmpty()) Text("写下本集评论", color = DrawerMuted, fontSize = 14.sp,
+                                    if (draft.isEmpty()) Text("Viết bình luận cho tập này", color = DrawerMuted, fontSize = 14.sp,
                                         modifier = Modifier.clearAndSetSemantics {})
                                     input()
                                 }
@@ -538,10 +538,10 @@ private fun EpisodeCommentComposer(
                         Box(Modifier.size(width = 58.dp, height = 44.dp), contentAlignment = Alignment.Center) {
                             if (sending) {
                                 CircularProgressIndicator(Modifier.size(16.dp).clearAndSetSemantics {
-                                    contentDescription = "正在发送"
+                                    contentDescription = "Đang gửi"
                                 }, strokeWidth = 2.dp, color = DrawerAccent)
                             } else {
-                                Text("发送", color = if (canSend) EpisodeCommentsFooterColor else DrawerMuted,
+                                Text("Gửi", color = if (canSend) EpisodeCommentsFooterColor else DrawerMuted,
                                     fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
@@ -556,7 +556,7 @@ private fun EpisodeCommentComposer(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(AppIcons.Person, contentDescription = null, tint = DrawerAccent, modifier = Modifier.size(17.dp))
-                        Text("登录后发表评论", color = DrawerAccent, modifier = Modifier.weight(1f),
+                        Text("Đăng nhập để bình luận", color = DrawerAccent, modifier = Modifier.weight(1f),
                             fontSize = 14.sp, fontWeight = FontWeight.Medium)
                         Icon(AppIcons.ChevronRight, contentDescription = null, tint = DrawerAccent, modifier = Modifier.size(14.dp))
                     }

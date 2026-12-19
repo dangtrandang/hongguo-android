@@ -22,7 +22,7 @@ internal data class EpisodeComment(
 internal data class EpisodeCommentPage(val comments: List<EpisodeComment>, val nextCursor: String?)
 
 internal class EpisodeCommentSendUnconfirmedException :
-    IllegalStateException("发送结果尚未确认，请刷新评论核对，避免重复发送。")
+    IllegalStateException("Chưa xác nhận được kết quả gửi, vui lòng làm mới bình luận để kiểm tra và tránh gửi trùng.")
 
 internal object EpisodeCommentProtocol {
     const val HOST = "api5-normal-sinfonlinea.fqnovel.com"
@@ -48,8 +48,8 @@ internal object EpisodeCommentProtocol {
     fun sendBody(seriesId: String, episodeId: String, text: String): ByteArray {
         validateIds(seriesId, episodeId)
         val clean = text.trim()
-        require(clean.isNotEmpty()) { "请输入评论。" }
-        require(clean.codePointCount(0, clean.length) <= MAX_TEXT_LENGTH) { "评论不能超过 $MAX_TEXT_LENGTH 字。" }
+        require(clean.isNotEmpty()) { "Vui lòng nhập bình luận." }
+        require(clean.codePointCount(0, clean.length) <= MAX_TEXT_LENGTH) { "Bình luận không được vượt quá $MAX_TEXT_LENGTH ký tự." }
 
         val shark = JSONObject().put("enter_from", "MainFragmentActivity").put("page_list", "MainFragmentActivity").put("previous_page", "")
         val business = JSONObject().put("book_id", seriesId).put("has_aigc_content", false).put("ignore_urge_rule", false)
@@ -88,7 +88,7 @@ internal object EpisodeCommentProtocol {
             }
         }
         if (hasConflict && exact.isEmpty()) {
-            throw AccountProtocolException("评论结果与当前分集不一致，请刷新评论。")
+            throw AccountProtocolException("Kết quả bình luận không khớp với tập hiện tại, vui lòng làm mới.")
         }
         val comments = (if (hasConflict) exact else compatible).distinctBy(EpisodeComment::id)
 
@@ -110,7 +110,7 @@ internal object EpisodeCommentProtocol {
     }
 
     private fun validateIds(seriesId: String, episodeId: String) {
-        require(validIdentifier(seriesId) && validIdentifier(episodeId)) { "剧集或分集编号无效。" }
+        require(validIdentifier(seriesId) && validIdentifier(episodeId)) { "Mã phim hoặc mã tập không hợp lệ." }
     }
 
     private fun validateCursor(cursor: String) {
@@ -121,17 +121,17 @@ internal object EpisodeCommentProtocol {
         scalar(parseObject(cursor).opt("offset")).toLongOrNull()
     } catch (_: AccountProtocolException) { null }
 
-    private fun invalidCursor() = AccountProtocolException("评论分页未能继续，请刷新评论。")
+    private fun invalidCursor() = AccountProtocolException("Không thể tải thêm trang bình luận, vui lòng làm mới.")
 
-    private fun invalidResult() = AccountProtocolException("评论服务未返回有效数据，请稍后重试。")
+    private fun invalidResult() = AccountProtocolException("Dịch vụ bình luận không trả về dữ liệu hợp lệ, vui lòng thử lại sau.")
 
     private fun checkResult(root: JSONObject, sending: Boolean) {
         fun checkCode(raw: Any?) {
             val code = scalar(raw).toIntOrNull() ?: throw if (sending) EpisodeCommentSendUnconfirmedException() else invalidResult()
             if (code == 1003 || code == 103006) {
-                throw AccountProtocolException("登录会话已失效，请重新登录。", code, requiresLogin = true, businessRefusal = true)
+                throw AccountProtocolException("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.", code, requiresLogin = true, businessRefusal = true)
             }
-            if (code != 0) throw AccountProtocolException("红果未接受评论请求（错误码 $code）。", code, businessRefusal = true)
+            if (code != 0) throw AccountProtocolException("Hongguo từ chối yêu cầu bình luận (mã lỗi $code).", code, businessRefusal = true)
         }
         checkCode(root.opt("code"))
         root.optJSONObject("BaseResp")?.takeIf { it.has("StatusCode") }?.let { checkCode(it.opt("StatusCode")) }
@@ -174,7 +174,7 @@ internal object EpisodeCommentProtocol {
         if (!validIdentifier(id) || text.isEmpty()) return null
         val user = common.optJSONObject("user_info")
         val base = user?.optJSONObject("base_info")
-        val author = base?.str("user_name").orEmpty().ifEmpty { user?.str("user_name").orEmpty().ifEmpty { "红果用户" } }
+        val author = base?.str("user_name").orEmpty().ifEmpty { user?.str("user_name").orEmpty().ifEmpty { "Người dùng Hongguo" } }
         val timestamp = common.str("create_timestamp").toLongOrNull()?.takeIf { it in 1..Long.MAX_VALUE / 1000 }
         val likes = row.optJSONObject("stat")?.str("digg_count")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
         return EpisodeComment(id, author.takeScalars(120), avatar(base, user), text.takeScalars(2000), timestamp?.times(1000), likes)

@@ -194,7 +194,7 @@ class AccountRepositoryTest {
         assertEquals(listOf(series.id), api.reserved)
         assertTrue(repo.state.value.reservations.any { it.card.id == series.id })
         assertTrue(repo.state.value.reservationBusyIds.isEmpty())
-        assertTrue(repo.state.value.message!!.contains("确认"))
+        assertTrue(repo.state.value.message!!.contains("xác nhận"))
         assertEquals(series.id, repo.state.value.reservationResult!!.seriesId)
         assertEquals(series.title, repo.state.value.reservationResult!!.title)
         assertEquals(repo.state.value.message, repo.state.value.reservationResult!!.message)
@@ -213,10 +213,10 @@ class AccountRepositoryTest {
         api.afterReserve = { api.reservationsError = AccountProtocolException("read refused", 101144, businessRefusal = true) }
         repo.reserve(upcomingWork, repo.ownerKey); runCurrent()
         assertEquals(listOf(series.id), api.reserved)
-        assertTrue(repo.state.value.message!!.contains("不确定"))
-        assertTrue(repo.state.value.message!!.contains("回读"))
+        assertTrue(repo.state.value.message!!.contains("chưa chắc chắn"))
+        assertTrue(repo.state.value.message!!.contains("đọc lại"))
         assertTrue(repo.state.value.message!!.contains("101144"))
-        assertFalse(repo.state.value.message!!.contains("未写入"))
+        assertFalse(repo.state.value.message!!.contains("chưa ghi"))
     }
 
     @Test fun upcomingRowListedByItemIdCountsAsReserved() = runTest {
@@ -231,24 +231,24 @@ class AccountRepositoryTest {
         val repo = repository(signedStore(), api); runCurrent()
         repo.reserve(upcomingWork, repo.ownerKey); runCurrent()
         assertEquals(1, api.reserved.size)
-        assertTrue(repo.state.value.message!!.contains("未确认"))
+        assertTrue(repo.state.value.message!!.contains("chưa xác nhận"))
         api.reserveError = java.io.IOException("offline")
         repo.reserve(upcomingWork, repo.ownerKey); runCurrent()
         assertEquals(1, api.reserved.size)
-        assertTrue(repo.state.value.message!!.contains("不确定"))
+        assertTrue(repo.state.value.message!!.contains("chưa chắc chắn"))
     }
 
     @Test fun businessRefusalOfAReservationIsReportedAsNotWritten() = runTest {
         val api = Gateway(); api.reserveError = AccountProtocolException("账号接口不可用（错误码 101144）", 101144, businessRefusal = true)
         val repo = repository(signedStore(), api); runCurrent()
         repo.reserve(upcomingWork, repo.ownerKey); runCurrent()
-        assertTrue(repo.state.value.message!!.contains("风控"))
-        assertTrue(repo.state.value.message!!.contains("未写入"))
+        assertTrue(repo.state.value.message!!.contains("rủi ro"))
+        assertTrue(repo.state.value.message!!.contains("chưa ghi"))
         assertEquals(repo.state.value.message, repo.state.value.reservationResult!!.message)
         assertTrue(repo.state.value.reservationBusyIds.isEmpty())
         // An HTTP status is not a business answer: the outcome stays unknown.
-        assertTrue(AccountRepository.reserveFailure(AccountProtocolException("HTTP 502", 502), true).contains("不确定"))
-        assertTrue(AccountRepository.reserveFailure(AccountProtocolException("x", 4, businessRefusal = true), true).contains("错误码 4"))
+        assertTrue(AccountRepository.reserveFailure(AccountProtocolException("HTTP 502", 502), true).contains("chưa chắc chắn"))
+        assertTrue(AccountRepository.reserveFailure(AccountProtocolException("x", 4, businessRefusal = true), true).contains("mã lỗi 4"))
     }
 
     @Test fun refusalDuringReservationPrecheckRetainsTheCodeAndDoesNotSubmit() = runTest {
@@ -258,10 +258,10 @@ class AccountRepositoryTest {
         repo.reserve(upcomingWork, repo.ownerKey); runCurrent()
         assertTrue(api.reserved.isEmpty())
         val result = repo.state.value.reservationResult!!
-        assertTrue(result.message.contains("读取预约列表"))
+        assertTrue(result.message.contains("Đọc danh sách đặt trước"))
         assertTrue(result.message.contains("101144"))
-        assertTrue(result.message.contains("未提交"))
-        assertFalse(result.message.contains("检查网络"))
+        assertTrue(result.message.contains("chưa gửi"))
+        assertFalse(result.message.contains("kiểm tra mạng"))
     }
 
     @Test fun dismissingAnOlderReservationResultDoesNotClearTheNewerResult() = runTest {
@@ -296,7 +296,7 @@ class AccountRepositoryTest {
         api.reserveError = AccountProtocolException("expired", 1003, requiresLogin = true, businessRefusal = true)
         repo.reserve(upcomingWork, repo.ownerKey); runCurrent()
         assertEquals(AccountSessionStatus.SIGNED_OUT, repo.state.value.sessionStatus)
-        assertTrue(repo.state.value.reservationResult!!.message.contains("重新登录"))
+        assertTrue(repo.state.value.reservationResult!!.message.contains("đăng nhập lại"))
         assertTrue(repo.state.value.reservationBusyIds.isEmpty())
     }
 
@@ -345,7 +345,7 @@ class AccountRepositoryTest {
         assertNull(store.value.credentials)
         assertTrue(store.value.accounts.isEmpty())
         assertFalse(repo.state.value.localClearFailed)
-        assertTrue(repo.state.value.message.orEmpty().contains("账号缓存"))
+        assertTrue(repo.state.value.message.orEmpty().contains("bộ nhớ đệm tài khoản"))
         val restarted = repository(store, api); runCurrent()
         assertEquals(AccountSessionStatus.SIGNED_OUT, restarted.state.value.sessionStatus)
         assertNull(restarted.ownerKey)
@@ -833,7 +833,7 @@ class AccountRepositoryTest {
         assertEquals(1, api.setFavoriteCalls)
         assertTrue(repo.state.value.favorites.any { it.card.id == card.id })
         assertFalse(card.id in repo.state.value.favoriteUncertainIds)
-        assertEquals("已收藏", repo.state.value.message)
+        assertEquals("Đã lưu yêu thích", repo.state.value.message)
     }
 
     @Test fun confirmedFavoriteWithPartialMetadataKeepsItsTitleAndPosterAfterRefresh() = runTest {

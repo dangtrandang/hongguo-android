@@ -261,7 +261,7 @@ internal fun ImmersiveHome(
         Row(Modifier.fillMaxWidth().alpha(topBarAlpha).statusBarsPadding().padding(top = if (wide) 0.dp else 6.dp, start = 12.dp + railClearance, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = model::refreshHome, modifier = Modifier.testTag("immersive_refresh")) {
-                Icon(AppIcons.Refresh, "刷新推荐", tint = Color.White)
+                Icon(AppIcons.Refresh, "Làm mới đề xuất", tint = Color.White)
             }
             // 竖屏保留 tab 下划线；横屏不画：下划线离文字太远，而且压在画面上显乱。
             val tabs = rememberTabIndicator()
@@ -282,7 +282,7 @@ internal fun ImmersiveHome(
                 }
             }
             IconButton(onClick = { model.selectTab(AppTab.SEARCH) }, modifier = Modifier.testTag("immersive_search")) {
-                Icon(AppIcons.Search, "搜索", tint = Color.White)
+                Icon(AppIcons.Search, "Tìm kiếm", tint = Color.White)
             }
         }
     }
@@ -380,7 +380,7 @@ private fun ImmersiveFeedPage(card: DramaCard, page: Int, favorite: Boolean, wat
                     .border(0.75.dp, Color.White.copy(alpha = 0.24f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(AppIcons.Play, "已暂停", Modifier.size(36.dp), tint = Color.White.copy(alpha = .94f))
+                Icon(AppIcons.Play, "Đã tạm dừng", Modifier.size(36.dp), tint = Color.White.copy(alpha = .94f))
             }
         }
         if (commentsVisible) return@BoxWithConstraints
@@ -459,7 +459,7 @@ private fun FeedTitle(card: DramaCard, page: Int, roomy: Boolean, onOpenDetail: 
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .clickable(role = Role.Button, onClickLabel = "查看详情", onClick = onOpenDetail)
+            .clickable(role = Role.Button, onClickLabel = "Xem chi tiết", onClick = onOpenDetail)
             .testTag("immersive_detail_$page")
             .padding(end = 2.dp, top = 1.dp, bottom = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -695,7 +695,7 @@ private fun TheaterTopBar(state: HongguoUiState, model: HongguoViewModel) {
         NewDramaCalendarEntryButton(model, "theater_calendar")
         RankEntryButton(model, "theater_rank")
         IconButton(onClick = { model.selectTab(AppTab.SEARCH) }, modifier = Modifier.testTag("theater_search")) {
-            Icon(AppIcons.Search, "搜索", tint = Ink)
+            Icon(AppIcons.Search, "Tìm kiếm", tint = Ink)
         }
     }
 }

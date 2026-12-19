@@ -237,11 +237,11 @@ class DanmakuPrefsTest {
     }
 
     @Test fun `labels and scales follow the selected step`() {
-        assertEquals("特大", DanmakuPrefs.fontLabel(4))
+        assertEquals("Rất lớn", DanmakuPrefs.fontLabel(4))
         assertEquals(1.55f, DanmakuPrefs.fontScale(4))
-        assertEquals("很慢", DanmakuPrefs.speedLabel(0))
+        assertEquals("Rất chậm", DanmakuPrefs.speedLabel(0))
         assertEquals(1.9f, DanmakuPrefs.speedScale(0))
-        assertEquals("很快", DanmakuPrefs.speedLabel(4))
+        assertEquals("Rất nhanh", DanmakuPrefs.speedLabel(4))
         assertEquals(0.42f, DanmakuPrefs.speedScale(4))
     }
 
@@ -252,9 +252,9 @@ class DanmakuPrefsTest {
     }
 
     @Test fun `text effects clamp to the three choices`() {
-        assertEquals("白字", DanmakuPrefs.effectLabel(0))
-        assertEquals("黑边", DanmakuPrefs.effectLabel(1))
-        assertEquals("阴影", DanmakuPrefs.effectLabel(9))
+        assertEquals("Chữ trắng", DanmakuPrefs.effectLabel(0))
+        assertEquals("Viền đen", DanmakuPrefs.effectLabel(1))
+        assertEquals("Đổ bóng", DanmakuPrefs.effectLabel(9))
         assertEquals(DanmakuPrefs.EFFECT_LABELS.lastIndex, DanmakuSettings(effect = 12).normalized().effect)
         assertEquals(DanmakuPrefs.EFFECT_DEFAULT, DanmakuSettings().effect)
     }

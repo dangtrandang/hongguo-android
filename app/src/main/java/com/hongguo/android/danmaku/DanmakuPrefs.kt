@@ -15,7 +15,7 @@ object DanmakuPrefs {
     val OPACITY_LABELS = OPACITY_STEPS.map { "$it%" }
 
     /** 屏占比五档：占播放区域的 1/6、1/4、1/3、1/2 或全部高度。 */
-    val COVERAGE_LABELS = listOf("1/6", "1/4", "1/3", "1/2", "全屏")
+    val COVERAGE_LABELS = listOf("1/6", "1/4", "1/3", "1/2", "Toàn màn hình")
     const val COVERAGE_DEFAULT = 1
     /** 最早一版存的是 0=1/4、1=1/3、2=1/2、3=全屏，旧值读进来要往后挪一格。 */
     const val COVERAGE_LEGACY_DEFAULT = 0
@@ -31,12 +31,12 @@ object DanmakuPrefs {
      * 字号五档。相对基准的倍数拉开到 0.5～1.55，最小值足够小、最大值足够醒目，
      * 相邻两档之间能明显看出差别。
      */
-    val FONT_LABELS = listOf("极小", "小", "标准", "大", "特大")
+    val FONT_LABELS = listOf("Rất nhỏ", "Nhỏ", "Vừa", "Lớn", "Rất lớn")
     const val FONT_DEFAULT = 2
     private val FONT_SCALES = floatArrayOf(0.5f, 0.72f, 0.95f, 1.22f, 1.55f)
 
     /** 速度五档。最快的跨屏时间压到基准的 0.42 倍，最慢拉到 1.9 倍，档位之间不再挤在一起。 */
-    val SPEED_LABELS = listOf("很慢", "慢", "标准", "快", "很快")
+    val SPEED_LABELS = listOf("Rất chậm", "Chậm", "Vừa", "Nhanh", "Rất nhanh")
     const val SPEED_DEFAULT = 2
     private val SPEED_SCALES = floatArrayOf(1.9f, 1.45f, 1f, 0.62f, 0.42f)
 
@@ -44,14 +44,14 @@ object DanmakuPrefs {
      * 密度两档：标准就是现在的排布；稀疏把行距拉到 1.6 倍字高、同一条轨道上前后两句的间距拉到 1.5 倍。
      * 只改视觉排布，不改变拉取数量。
      */
-    val DENSITY_LABELS = listOf("稀疏", "标准")
+    val DENSITY_LABELS = listOf("Thưa", "Vừa")
     const val DENSITY_STANDARD = 1
     const val DENSITY_DEFAULT = DENSITY_STANDARD
     private val DENSITY_LINE_PITCH = floatArrayOf(1.6f, 1.12f)
     private val DENSITY_GAP_DP = floatArrayOf(36f, 24f)
 
     /** 文字效果三档：纯白字、细黑边、黑阴影，默认用黑边。 */
-    val EFFECT_LABELS = listOf("白字", "黑边", "阴影")
+    val EFFECT_LABELS = listOf("Chữ trắng", "Viền đen", "Đổ bóng")
     const val EFFECT_DEFAULT = 1
     const val EFFECT_WHITE = 0
     const val EFFECT_STROKE = 1

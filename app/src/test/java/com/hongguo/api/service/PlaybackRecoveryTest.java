@@ -47,10 +47,10 @@ public class PlaybackRecoveryTest {
     @Test public void rejectionAndEmptyResponseMessagesDoNotBlameTheNetwork() {
         String refused = com.hongguo.android.DramaRepositoryKt.readableFailure(
                 new AppSource.PlaybackRejectedException("播放服务拒绝请求（HTTP 403）"), "准备播放");
-        assertTrue(refused.contains("403")); assertFalse(refused.contains("检查网络"));
+        assertTrue(refused.contains("403")); assertFalse(refused.contains("kiểm tra mạng"));
         String empty = com.hongguo.android.DramaRepositoryKt.readableFailure(
                 new AppSource.EmptyPlaybackResponseException(), "准备播放");
-        assertTrue(empty.contains("空响应")); assertFalse(empty.contains("检查网络"));
+        assertTrue(empty.contains("phản hồi rỗng")); assertFalse(empty.contains("kiểm tra mạng"));
     }
 
     @Test public void firstPlayAndNextEpisodeEachRecoverAnEmptyReplyInTheSameSession() throws Exception {
@@ -306,7 +306,7 @@ public class PlaybackRecoveryTest {
         assertSame(denied, assertThrows(PublicEpisodeSource.GuestUnavailableException.class,
                 () -> AppSource.fetch("1", "auto", "99")));
         String message = com.hongguo.android.DramaRepositoryKt.readableFailure(denied, "准备播放");
-        assertTrue(message.contains("播放服务") && message.contains("官网备用线路") && message.contains("稍后重试"));
+        assertTrue(message.contains("Dịch vụ phát") && message.contains("tuyến web dự phòng") && message.contains("thử lại sau"));
         assertEquals(1, calls.get());
     }
 

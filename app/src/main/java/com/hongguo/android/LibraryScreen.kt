@@ -380,7 +380,7 @@ private fun TheaterResumeCard(
                             .clip(CircleShape)
                             .background(Color.Black.copy(alpha = 0.62f))
                             .clickable(role = Role.Button, onClick = onRemove)
-                            .semantics { contentDescription = "从本设备移除《${entry.card.title}》的观看记录" },
+                            .semantics { contentDescription = "Xóa lịch sử xem của ${entry.card.title} khỏi thiết bị" },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(AppIcons.Close, null, Modifier.size(15.dp), tint = Color.White)
@@ -445,12 +445,12 @@ private fun CinemaPosterTile(
 ) {
     val badgeText = progressEntry.completedCaption ?: when {
         progressEntry.episodeIndex > 0 && entry.card.episodeCount > 0 ->
-            "看至 ${progressEntry.episodeIndex}/${entry.card.episodeCount} 集"
+            "Đã xem ${progressEntry.episodeIndex}/${entry.card.episodeCount} tập"
         progressEntry.episodeIndex > 0 ->
-            "第 ${progressEntry.episodeIndex} 集 · ${libraryPositionLabel(progressEntry.positionMs)}"
+            "Tập ${progressEntry.episodeIndex} · ${libraryPositionLabel(progressEntry.positionMs)}"
         entry.card.episodeCount > 0 ->
-            "全 ${entry.card.episodeCount} 集"
-        else -> "查看剧集"
+            "Trọn bộ ${entry.card.episodeCount} tập"
+        else -> "Xem các tập"
     }
     val showBar = isHistory || progressEntry.episodeIndex > 0
 
@@ -502,7 +502,7 @@ private fun CinemaPosterTile(
             }
             if (managing) {
                 RemoveBadge(
-                    description = if (isHistory) "从本设备移除《${entry.card.title}》的观看记录" else "取消收藏《${entry.card.title}》",
+                    description = if (isHistory) "Xóa lịch sử xem của ${entry.card.title} khỏi thiết bị" else "Bỏ lưu ${entry.card.title}",
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .testTag(removeTag),
@@ -524,16 +524,16 @@ private fun CinemaPosterTile(
 
 internal val LibraryEntry.completedCaption: String?
     get() = when {
-        seriesCompleted -> "已看完"
-        completed && episodeIndex in 1 until card.episodeCount -> "接着看第 ${episodeIndex + 1} 集"
-        completed && episodeIndex > 0 -> "第 $episodeIndex 集已看完"
+        seriesCompleted -> "Đã xem hết"
+        completed && episodeIndex in 1 until card.episodeCount -> "Xem tiếp tập ${episodeIndex + 1}"
+        completed && episodeIndex > 0 -> "Đã xem xong tập $episodeIndex"
         else -> null
     }
 
 private fun entryCaption(entry: LibraryEntry) = entry.completedCaption ?: when {
-    entry.episodeIndex > 0 -> "第${entry.episodeIndex}集 · ${libraryPositionLabel(entry.positionMs)}"
-    entry.card.episodeCount > 0 -> "${entry.card.episodeCount} 集"
-    else -> "查看剧集"
+    entry.episodeIndex > 0 -> "Tập ${entry.episodeIndex} · ${libraryPositionLabel(entry.positionMs)}"
+    entry.card.episodeCount > 0 -> "${entry.card.episodeCount} tập"
+    else -> "Xem các tập"
 }
 
 /** One poster of the three-across library grid, shared by cloud lists and sub-pages. */
@@ -591,12 +591,12 @@ internal fun LocalLibraryList(
     ) {
         if (error != null) item { FailurePanel(error, model::reloadLibrary, "${kind}_storage_retry") }
         if (history && managing && entries.isNotEmpty()) item {
-            Text("从本设备移除", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Text("Xóa khỏi thiết bị", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
         }
         if (entries.isEmpty() && error == null) item {
             EmptyPrompt(
-                if (history) "还没有观看记录" else "还没有收藏的剧集",
-                if (history) "开始播放后，这里会记住集数和进度。" else "在剧集详情或播放器中收藏，喜欢的故事就会留在这里。",
+                if (history) "Chưa có lịch sử xem" else "Chưa có phim yêu thích",
+                if (history) "Khi bắt đầu xem, số tập và tiến độ sẽ được lưu tại đây." else "Hãy lưu phim từ trang chi tiết hoặc trình phát để xem lại tại đây.",
             )
         }
         itemsIndexed(entries.chunked(columns), key = { _, row -> row.first().card.id }) { rowIndex, row ->
@@ -612,7 +612,7 @@ internal fun LocalLibraryList(
                         onOpen = { model.openLibrary(entry) },
                         badge = {
                             if (managing) RemoveBadge(
-                                if (history) "从本设备移除《${entry.card.title}》的观看记录" else "取消收藏${entry.card.title}",
+                                if (history) "Xóa lịch sử xem của ${entry.card.title} khỏi thiết bị" else "Bỏ lưu ${entry.card.title}",
                                 Modifier.align(Alignment.TopEnd).testTag("${itemPrefix}_remove_$index"),
                             ) {
                                 if (history) model.removeHistory(entry.card.id) else model.removeFavorite(entry.card)
@@ -631,8 +631,8 @@ internal fun LocalClearDialog(history: Boolean, model: HongguoViewModel, onDismi
     val kind = if (history) "history" else "favorites"
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (history) "清空观看历史？" else "清空全部收藏？") },
-        text = { Text(if (history) "从本设备移除当前列表中的全部观看记录，账号云端记录仍会保留。" else "将移除当前列表中的全部收藏。") },
+        title = { Text(if (history) "Xóa sạch lịch sử xem?" else "Xóa toàn bộ yêu thích?") },
+        text = { Text(if (history) "Sẽ xóa toàn bộ lịch sử xem trên thiết bị này; dữ liệu đám mây vẫn được giữ nguyên." else "Sẽ xóa toàn bộ phim trong danh sách yêu thích hiện tại.") },
         confirmButton = {
             TextButton(
                 onClick = {
@@ -640,8 +640,8 @@ internal fun LocalClearDialog(history: Boolean, model: HongguoViewModel, onDismi
                     if (history) model.clearHistory() else model.clearFavorites()
                 },
                 modifier = Modifier.testTag("confirm_clear_$kind"),
-            ) { Text("确认清空") }
+            ) { Text("Xác nhận xóa") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
     )
 }
