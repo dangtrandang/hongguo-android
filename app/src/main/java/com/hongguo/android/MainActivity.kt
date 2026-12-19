@@ -68,6 +68,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hongguo.account.AccountSessionStatus
 import com.hongguo.account.AccountViewModel
+import com.hongguo.android.screentranslate.ScreenTranslationHost
 import com.hongguo.tv.TvMode
 
 private val GlassRailWidth = 60.dp
@@ -146,6 +147,12 @@ class MainActivity : ComponentActivity() {
                 val directPlayLoading = state.selectedCard != null && !playerShown && !showDetailPage && state.loadingDetail
                 // Keep the underlying navigation tree mounted while the player overlays it, so returning to
                 // Immersive Home resumes smoothly at the exact same card without rebuilding the pager.
+                val screenTranslationKey = "${state.tab.name}|${state.selectedCard?.id.orEmpty()}|$showDetailPage|${state.playerOpen}"
+                ScreenTranslationHost(
+                    activity = this@MainActivity,
+                    screenKey = screenTranslationKey,
+                    hideBubble = state.playerOpen,
+                ) {
                 Box(Modifier.fillMaxSize()) {
                     val showNav = !feedCommentsOpen && !showDetailPage && state.tab !in setOf(
                         AppTab.SEARCH, AppTab.RANK, AppTab.NEW_DRAMA_CALENDAR, AppTab.ACCOUNT, AppTab.SETTINGS, AppTab.THEME_STYLE,
@@ -397,6 +404,7 @@ class MainActivity : ComponentActivity() {
                 // A startup update prompt waits until the theme picker has been answered, so two dialogs never stack.
                 UpdateDialogs(updateState, updateModel, this@MainActivity, deferred = state.themeOnboardingPending)
                 ReservationResultDialog(accountState.reservationResult, accountModel::consumeReservationResult)
+                }
                 }
             }
         }
