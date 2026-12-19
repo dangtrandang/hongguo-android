@@ -36,7 +36,7 @@ data class UpdateUiState(
     val installPermissionRequired: Boolean = false,
     val source: UpdateSource = UpdateSource.AUTO,
     val activeSource: UpdateSource? = null,
-    val automaticChecksEnabled: Boolean = true,
+    val automaticChecksEnabled: Boolean = false,
 )
 
 class UpdateViewModel internal constructor(
@@ -62,7 +62,7 @@ class UpdateViewModel internal constructor(
     private val installer = UpdateInstaller(application)
     private val mutableState = MutableStateFlow(UpdateUiState(source = runCatching {
         UpdateSource.valueOf(preferences.getString("source", UpdateSource.AUTO.name).orEmpty())
-    }.getOrDefault(UpdateSource.AUTO), automaticChecksEnabled = preferences.getBoolean("automatic_checks", true)))
+    }.getOrDefault(UpdateSource.AUTO), automaticChecksEnabled = preferences.getBoolean("automatic_checks", false)))
     val state = mutableState.asStateFlow()
     private var checkingJob: Job? = null
     private var downloadJob: Job? = null
@@ -117,7 +117,7 @@ class UpdateViewModel internal constructor(
                     backgroundDownloading = false,
                     installPermissionRequired = !allowed,
                     error = null,
-                    status = if (allowed) "更新包已校验，点击安装" else "请允许安装更新，返回后继续安装",
+                    status = if (allowed) "Gói cập nhật đã xác minh, bấm để cài đặt" else "Vui lòng cấp quyền cài đặt cập nhật, quay lại để tiếp tục",
                 )
             }
             return
@@ -132,7 +132,7 @@ class UpdateViewModel internal constructor(
         checkingJob?.cancel()
         preferences.edit().putString("source", source.name).apply()
         mutableState.update { it.copy(source = source, activeSource = null, checking = false, error = null,
-            status = "已选择${source.label}") }
+            status = "Đã chọn ${source.label}") }
         if (recheck) check(true)
     }
 
@@ -152,12 +152,12 @@ class UpdateViewModel internal constructor(
         checkWasRequestedManually = manual
         mutableState.update { it.copy(visible = manual, checking = true, update = null,
             downloadedFile = null, pendingAutoInstall = false, backgroundDownloading = false,
-            error = null, status = "正在检查更新…", installPermissionRequired = false, activeSource = null) }
+            error = null, status = "Đang kiểm tra cập nhật…", installPermissionRequired = false, activeSource = null) }
         checkingJob = viewModelScope.launch {
             try {
                 val update = checkManifest(source) { active ->
                     if (version == checkVersion) mutableState.update { it.copy(activeSource = active,
-                        status = "正在通过${active.label}检查更新…") }
+                        status = "Đang kiểm tra cập nhật qua ${active.label}…") }
                 }
                 if (version != checkVersion) return@launch
                 val newer = update.isNewerThan(installedVersionCode)
@@ -165,14 +165,14 @@ class UpdateViewModel internal constructor(
                 mutableState.update { it.copy(visible = checkWasRequestedManually || (newer && supported), checking = false,
                     update = update.takeIf { newer && supported },
                     status = when {
-                        !newer -> "当前已是最新版本（${BuildConfig.VERSION_NAME}）"
-                        !supported -> "新版本暂不支持当前系统"
-                        else -> "发现新版本 ${update.versionName}"
-                    }, error = if (newer && !supported) "新版本需要更新的 Android 系统。" else null) }
+                        !newer -> "Đang ở phiên bản mới nhất (${BuildConfig.VERSION_NAME})"
+                        !supported -> "Phiên bản mới không hỗ trợ hệ điều hành hiện tại"
+                        else -> "Phát hiện phiên bản mới ${update.versionName}"
+                    }, error = if (newer && !supported) "Phiên bản mới yêu cầu Android mới hơn." else null) }
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
                 if (version == checkVersion) mutableState.update { it.copy(visible = checkWasRequestedManually, checking = false,
-                    status = "暂时无法检查更新", error = updateFailure(error)) }
+                    status = "Tạm thời không thể kiểm tra cập nhật", error = updateFailure(error)) }
             }
         }
     }
@@ -185,7 +185,7 @@ class UpdateViewModel internal constructor(
             it.copy(
                 visible = false,
                 backgroundDownloading = true,
-                notice = if (alreadyHidden) it.notice else "已转为后台静默下载，完成后自动安装",
+                notice = if (alreadyHidden) it.notice else "Đã chuyển sang tải ngầm, sẽ tự cài đặt khi hoàn tất",
             )
         }
     }
@@ -226,8 +226,8 @@ class UpdateViewModel internal constructor(
                 downloadedFile = null,
                 pendingAutoInstall = false,
                 error = null,
-                notice = if (background) "已开始后台静默下载，完成后自动安装" else null,
-                status = if (background) "正在后台下载更新…" else "正在下载更新…",
+                notice = if (background) "Đã bắt đầu tải ngầm, sẽ tự cài đặt khi hoàn tất" else null,
+                status = if (background) "Đang tải ngầm bản cập nhật…" else "Đang tải bản cập nhật…",
                 installPermissionRequired = false,
             )
         }
@@ -237,7 +237,7 @@ class UpdateViewModel internal constructor(
                     if (version == downloadVersion) mutableState.update {
                         it.copy(
                             activeSource = active,
-                            status = "正在通过${active.label}下载更新…",
+                            status = "Đang tải bản cập nhật qua ${active.label}…",
                         )
                     }
                 }
@@ -259,7 +259,7 @@ class UpdateViewModel internal constructor(
                         downloadProgress = 1f,
                         downloadedFile = file,
                         pendingAutoInstall = true,
-                        status = if (allowed) "更新包已校验，正在启动安装…" else "更新包已校验，请先允许安装未知应用",
+                        status = if (allowed) "Gói cập nhật đã xác minh, đang mở trình cài đặt…" else "Gói cập nhật đã xác minh, vui lòng cấp quyền cài đặt ứng dụng không rõ nguồn gốc",
                         installPermissionRequired = !allowed,
                         error = null,
                     )
@@ -274,9 +274,9 @@ class UpdateViewModel internal constructor(
                             backgroundDownloading = false,
                             downloadProgress = null,
                             pendingAutoInstall = false,
-                            status = "更新包下载失败",
+                            status = "Tải gói cập nhật thất bại",
                             error = updateFailure(error),
-                            notice = if (wasBackground) "后台更新下载失败，点此查看重试" else null,
+                            notice = if (wasBackground) "Tải ngầm bản cập nhật thất bại, bấm để xem và thử lại" else null,
                         )
                     }
                 }
@@ -294,7 +294,7 @@ class UpdateViewModel internal constructor(
                 downloadProgress = null,
                 pendingAutoInstall = false,
                 notice = null,
-                status = "已取消下载，可稍后重试",
+                status = "Đã hủy tải xuống, có thể thử lại sau",
                 error = null,
             )
         }
@@ -329,7 +329,7 @@ class UpdateViewModel internal constructor(
                     visible = true,
                     installPermissionRequired = true,
                     error = null,
-                    status = "更新包已校验，请先允许安装未知应用",
+                    status = "Gói cập nhật đã xác minh, vui lòng cấp quyền cài đặt ứng dụng không rõ nguồn gốc",
                 )
             }
             return
@@ -348,13 +348,13 @@ class UpdateViewModel internal constructor(
                     installPermissionRequired = true,
                     pendingAutoInstall = false,
                     error = null,
-                    status = "请允许安装更新，返回后继续安装",
+                    status = "Vui lòng cấp quyền cài đặt cập nhật, quay lại để tiếp tục",
                 )
             }
             try { activity.startActivity(permissionIntent()) }
             catch (_: Exception) {
                 awaitingPermission = false
-                mutableState.update { it.copy(visible = true, error = "无法打开安装权限设置，请在系统设置中允许此应用安装更新。") }
+                mutableState.update { it.copy(visible = true, error = "Không thể mở cài đặt quyền cài đặt, vui lòng bật quyền trong Cài đặt hệ thống.") }
             }
             return
         }
@@ -364,7 +364,7 @@ class UpdateViewModel internal constructor(
                 installPermissionRequired = false,
                 pendingAutoInstall = false,
                 error = null,
-                status = "正在打开系统安装器…",
+                status = "Đang mở trình cài đặt hệ thống…",
             )
         }
         installJob = viewModelScope.launch {
@@ -375,10 +375,10 @@ class UpdateViewModel internal constructor(
                     return@launch
                 }
                 activity.startActivity(intent)
-                mutableState.update { it.copy(status = "请在系统安装器中确认更新") }
+                mutableState.update { it.copy(status = "Vui lòng xác nhận cập nhật trong trình cài đặt hệ thống") }
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
-                mutableState.update { it.copy(visible = true, status = "暂时无法安装更新", error = updateFailure(error)) }
+                mutableState.update { it.copy(visible = true, status = "Tạm thời không thể cài đặt cập nhật", error = updateFailure(error)) }
             }
         }
     }
@@ -388,7 +388,7 @@ class UpdateViewModel internal constructor(
             awaitingPermission = false
             if (hasInstallPermission()) openInstaller(activity)
             else mutableState.update {
-                it.copy(visible = true, status = "尚未允许安装更新，可再次打开设置", installPermissionRequired = true)
+                it.copy(visible = true, status = "Chưa được cấp quyền cài đặt cập nhật, có thể mở lại Cài đặt", installPermissionRequired = true)
             }
             return
         }
@@ -408,16 +408,16 @@ class UpdateViewModel internal constructor(
 private fun updateFailure(error: Throwable): String {
     val causes = generateSequence(error) { it.cause }.take(6).toList()
     return when {
-        causes.any { it.message == "UPDATE_CHECK_TIMEOUT" } -> "当前线路连接超时，可切换加速线路后重试。"
+        causes.any { it.message == "UPDATE_CHECK_TIMEOUT" } -> "Kết nối tuyến hiện tại quá hạn, hãy chuyển sang tuyến tăng tốc và thử lại."
         causes.any { it.message.orEmpty().startsWith("UPDATE_MANIFEST_") || it.message.orEmpty().startsWith("UPDATE_APK_") } ->
-            "更新信息校验失败，请切换线路或稍后重试。"
-        causes.any { it.message.orEmpty().startsWith("UPDATE_CHECK_") } -> "更新线路暂不可用，请切换其他线路或稍后重试。"
-        causes.any { it is SocketTimeoutException } -> "连接超时，请检查网络后重试。"
-        causes.any { it is UnknownHostException || it is SSLException } -> "无法连接更新服务，请检查网络或稍后重试。"
+            "Xác minh thông tin cập nhật thất bại, hãy đổi tuyến hoặc thử lại sau."
+        causes.any { it.message.orEmpty().startsWith("UPDATE_CHECK_") } -> "Tuyến cập nhật tạm thời không khả dụng, hãy thử tuyến khác hoặc thử lại sau."
+        causes.any { it is SocketTimeoutException } -> "Kết nối quá hạn, vui lòng kiểm tra mạng và thử lại."
+        causes.any { it is UnknownHostException || it is SSLException } -> "Không thể kết nối máy chủ cập nhật, vui lòng kiểm tra mạng hoặc thử lại sau."
         else -> {
             val message = error.message.orEmpty()
             if (message.isNotBlank() && message.length <= 120 && !message.contains(Regex("https?://|[?&](token|sig|key)=", RegexOption.IGNORE_CASE))) message
-            else "操作未完成，请稍后重试。"
+            else "Thao tác chưa hoàn tất, vui lòng thử lại sau."
         }
     }
 }

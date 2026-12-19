@@ -4,11 +4,11 @@ import java.net.URI
 import java.util.Locale
 
 enum class UpdateSource(val label: String) {
-    AUTO("自动切换"),
-    DIRECT("GitHub 直连"),
-    PROXY_PRIMARY("加速线路 1"),
-    PROXY_BACKUP("加速线路 2"),
-    PROXY_MONLOR("加速线路 3"),
+    AUTO("Tự động"),
+    DIRECT("GitHub trực tiếp"),
+    PROXY_PRIMARY("Tuyến tăng tốc 1"),
+    PROXY_BACKUP("Tuyến tăng tốc 2"),
+    PROXY_MONLOR("Tuyến tăng tốc 3"),
 }
 
 data class UpdateRoute(val source: UpdateSource, val url: String)

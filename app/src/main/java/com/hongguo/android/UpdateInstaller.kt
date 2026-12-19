@@ -53,7 +53,7 @@ class UpdateInstaller(context: Context) {
         val coroutine = currentCoroutineContext()
         val checkCancelled = {
             coroutine.ensureActive()
-            if (Thread.currentThread().isInterrupted) throw CancellationException("更新下载已取消")
+            if (Thread.currentThread().isInterrupted) throw CancellationException("Đã hủy tải cập nhật")
         }
         return runInterruptible(Dispatchers.IO) {
             var locked = false
@@ -68,7 +68,7 @@ class UpdateInstaller(context: Context) {
                 throw cancelled
             } catch (_: InterruptedException) {
                 Thread.currentThread().interrupt()
-                throw CancellationException("更新下载已取消")
+                throw CancellationException("Đã hủy tải cập nhật")
             } catch (error: Exception) {
                 checkCancelled()
                 throw friendly(error)
@@ -87,7 +87,7 @@ class UpdateInstaller(context: Context) {
     ): File {
         UpdateArtifactChecks.validateMetadata(update.sizeBytes, update.sha256)
         val routes = try { UpdateSources.routes(update.apkUrl, source) }
-        catch (_: IllegalArgumentException) { throw UpdateInstallException("更新下载地址无效") }
+        catch (_: IllegalArgumentException) { throw UpdateInstallException("Địa chỉ tải cập nhật không hợp lệ") }
         validateUpdateVersion(update)
         val directory = updatesDirectory()
         val final = File(directory, "update-${update.versionCode}-${update.sha256.lowercase(Locale.ROOT)}.apk")
@@ -95,7 +95,7 @@ class UpdateInstaller(context: Context) {
         if (final.canonicalFile.parentFile != directory || partial.canonicalFile != partial ||
             Files.isSymbolicLink(partial.toPath()) || (partial.exists() && !partial.isFile)
         ) {
-            throw UpdateInstallException("更新缓存文件无效，请重新下载")
+            throw UpdateInstallException("Tệp đệm cập nhật không hợp lệ, vui lòng tải lại")
         }
         // Keep the current APK's bytes across retries, while removing older intermediates.
         directory.listFiles()?.filter { it != partial && it.name.startsWith("update-") && it.name.endsWith(".part.apk") }
@@ -114,7 +114,7 @@ class UpdateInstaller(context: Context) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: UpdateInstallException) {
-                if (!final.delete()) throw UpdateInstallException("无法清理损坏的更新包，请稍后重试")
+                if (!final.delete()) throw UpdateInstallException("Không thể xóa gói cập nhật bị hỏng, vui lòng thử lại sau")
                 // A verified hash with a wrong package/version is a bad release, not a network error.
                 // Stop here; an explicit retry can fetch a fresh copy after invalid cache is removed.
                 throw error
@@ -137,16 +137,16 @@ class UpdateInstaller(context: Context) {
     /** Invoke only after hasInstallPermission is true and in response to the user's Install action. */
     fun installerIntent(file: File): Intent = FILE_LOCK.withLock {
         try {
-            if (!hasInstallPermission()) throw UpdateInstallException("请先允许本应用安装更新，再点击安装")
+            if (!hasInstallPermission()) throw UpdateInstallException("Vui lòng cấp quyền cài đặt cập nhật cho ứng dụng trước khi cài")
             val safe = file.canonicalFile
-            if (safe.parentFile != updatesDirectory() || !safe.isFile) throw UpdateInstallException("更新文件已失效，请重新下载")
-            val update = VERIFIED[safe.path] ?: throw UpdateInstallException("请先下载并校验更新包，再点击安装")
+            if (safe.parentFile != updatesDirectory() || !safe.isFile) throw UpdateInstallException("Tệp cập nhật đã hết hiệu lực, vui lòng tải lại")
+            val update = VERIFIED[safe.path] ?: throw UpdateInstallException("Vui lòng tải và xác minh gói cập nhật trước khi cài")
             UpdateArtifactChecks.verify(safe, update.sizeBytes, update.sha256)
             validateArchive(safe, update)
             val uri = FileProvider.getUriForFile(app, "${app.packageName}.updates.fileprovider", safe)
             Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
-                clipData = ClipData.newRawUri("应用更新", uri)
+                clipData = ClipData.newRawUri("Cập nhật ứng dụng", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             }
         } catch (error: Exception) {
@@ -163,7 +163,7 @@ class UpdateInstaller(context: Context) {
         val cache = app.cacheDir.canonicalFile
         val directory = File(cache, "updates").canonicalFile
         if (directory.parentFile != cache || (!directory.isDirectory && !directory.mkdirs())) {
-            throw UpdateInstallException("无法创建更新缓存，请检查设备存储空间")
+            throw UpdateInstallException("Không thể tạo bộ nhớ đệm cập nhật, vui lòng kiểm tra dung lượng trống")
         }
         return directory
     }
@@ -173,10 +173,10 @@ class UpdateInstaller(context: Context) {
 
     private fun validateUpdateVersion(update: AppUpdate) {
         if (update.versionCode <= 0 || update.versionCode <= versionCode(installedPackage())) {
-            throw UpdateInstallException("该版本已安装或已失效，请重新检查更新")
+            throw UpdateInstallException("Phiên bản này đã được cài đặt hoặc đã hết hiệu lực, vui lòng kiểm tra lại")
         }
         if (update.versionName.isBlank() || update.minSdk < 1 || update.minSdk > Build.VERSION.SDK_INT) {
-            throw UpdateInstallException("此更新不支持当前 Android 版本")
+            throw UpdateInstallException("Bản cập nhật này không hỗ trợ phiên bản Android hiện tại")
         }
     }
 
@@ -184,19 +184,19 @@ class UpdateInstaller(context: Context) {
     private fun validateArchive(file: File, update: AppUpdate) {
         validateUpdateVersion(update)
         val archive = app.packageManager.getPackageArchiveInfo(file.absolutePath, signatureFlags())
-            ?: throw UpdateInstallException("更新包不是有效的 Android 安装包，请重新下载")
+            ?: throw UpdateInstallException("Gói cập nhật không phải tệp cài đặt Android hợp lệ, vui lòng tải lại")
         if (archive.packageName != app.packageName || versionCode(archive) != update.versionCode || archive.versionName != update.versionName) {
-            throw UpdateInstallException("更新包的应用或版本与发布信息不一致，已停止安装")
+            throw UpdateInstallException("Ứng dụng hoặc phiên bản trong gói cập nhật không khớp thông tin phát hành, đã dừng cài đặt")
         }
         val minimum = archive.applicationInfo?.minSdkVersion
-            ?: throw UpdateInstallException("无法读取更新包兼容信息，请重新下载")
+            ?: throw UpdateInstallException("Không thể đọc thông tin tương thích của gói cập nhật, vui lòng tải lại")
         if (minimum != update.minSdk || minimum > Build.VERSION.SDK_INT) {
-            throw UpdateInstallException("更新包的 Android 兼容信息与发布信息不一致")
+            throw UpdateInstallException("Thông tin tương thích Android của gói cập nhật không khớp thông tin phát hành")
         }
         val installedSigners = signerDigests(installedPackage())
         val archiveSigners = signerDigests(archive)
         if (installedSigners.isEmpty() || archiveSigners.isEmpty() || installedSigners != archiveSigners) {
-            throw UpdateInstallException("更新包签名与当前应用不一致，无法覆盖安装")
+            throw UpdateInstallException("Chữ ký gói cập nhật không khớp ứng dụng hiện tại, không thể cài đặt đè")
         }
     }
 
@@ -218,13 +218,13 @@ class UpdateInstaller(context: Context) {
 
     private fun friendly(error: Exception): UpdateInstallException = when (error) {
         is UpdateInstallException -> error
-        is UnknownHostException -> UpdateInstallException("网络连接不可用，请检查网络后重试")
-        is SocketTimeoutException -> UpdateInstallException("下载更新超时，请稍后重试")
-        is SSLException -> UpdateInstallException("更新连接验证失败，请检查网络和设备时间")
-        is SecurityException -> UpdateInstallException("无法访问更新存储或安装信息，请稍后重试")
+        is UnknownHostException -> UpdateInstallException("Không có kết nối mạng, vui lòng kiểm tra và thử lại")
+        is SocketTimeoutException -> UpdateInstallException("Tải cập nhật quá hạn, vui lòng thử lại sau")
+        is SSLException -> UpdateInstallException("Xác thực kết nối cập nhật thất bại, vui lòng kiểm tra mạng và ngày giờ thiết bị")
+        is SecurityException -> UpdateInstallException("Không thể truy cập bộ nhớ cập nhật hoặc thông tin cài đặt, vui lòng thử lại sau")
         else -> if (error.message.orEmpty().contains("ENOSPC", true) || error.message.orEmpty().contains("no space", true))
-            UpdateInstallException("设备存储空间不足，请清理后重试")
-        else UpdateInstallException("更新下载或校验失败，请重新下载后重试")
+            UpdateInstallException("Thiết bị không đủ dung lượng trống, vui lòng dọn dẹp và thử lại")
+        else UpdateInstallException("Tải hoặc xác minh gói cập nhật thất bại, vui lòng tải lại và thử lại")
     }
 
     companion object {
@@ -239,24 +239,24 @@ internal object UpdateArtifactChecks {
 
     fun checkedUrl(raw: String): URI {
         return try { UpdateSources.checkedTransportUri(raw) }
-        catch (_: IllegalArgumentException) { throw UpdateInstallException("更新下载地址不受支持，已停止下载") }
+        catch (_: IllegalArgumentException) { throw UpdateInstallException("Địa chỉ tải cập nhật không được hỗ trợ, đã dừng tải") }
     }
 
     fun validateMetadata(size: Long, sha256: String) {
         if (size !in 4..MAX_APK_BYTES || !sha256.matches(Regex("[0-9a-fA-F]{64}"))) {
-            throw UpdateInstallException("更新发布信息不完整，请重新检查更新")
+            throw UpdateInstallException("Thông tin phát hành bản cập nhật không đầy đủ, vui lòng kiểm tra lại")
         }
     }
 
     fun verify(file: File, size: Long, sha256: String, checkCancelled: () -> Unit = {}) {
         validateMetadata(size, sha256)
         checkCancelled()
-        if (!file.isFile || file.length() != size) throw UpdateInstallException("更新包大小校验失败，请重新下载")
+        if (!file.isFile || file.length() != size) throw UpdateInstallException("Xác minh kích thước gói cập nhật thất bại, vui lòng tải lại")
         val digest = MessageDigest.getInstance("SHA-256")
         FileInputStream(file).use { input ->
             val header = ByteArray(4)
             if (input.read(header) != 4 || !header.contentEquals(byteArrayOf(0x50, 0x4b, 0x03, 0x04))) {
-                throw UpdateInstallException("更新包格式无效，请重新下载")
+                throw UpdateInstallException("Định dạng gói cập nhật không hợp lệ, vui lòng tải lại")
             }
             digest.update(header)
             val buffer = ByteArray(64 * 1024)
@@ -266,13 +266,13 @@ internal object UpdateArtifactChecks {
                 val count = input.read(buffer)
                 if (count < 0) break
                 if (count > 0) { received += count; digest.update(buffer, 0, count) }
-                if (received > size) throw UpdateInstallException("更新包大小校验失败，请重新下载")
+                if (received > size) throw UpdateInstallException("Xác minh kích thước gói cập nhật thất bại, vui lòng tải lại")
             }
-            if (received != size) throw UpdateInstallException("更新包大小校验失败，请重新下载")
+            if (received != size) throw UpdateInstallException("Xác minh kích thước gói cập nhật thất bại, vui lòng tải lại")
         }
         checkCancelled()
         val expected = ByteArray(32) { sha256.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
-        if (!MessageDigest.isEqual(expected, digest.digest())) throw UpdateInstallException("更新包完整性校验失败，请重新下载")
+        if (!MessageDigest.isEqual(expected, digest.digest())) throw UpdateInstallException("Xác minh tính toàn vẹn gói cập nhật thất bại, vui lòng tải lại")
     }
 
     fun hex(bytes: ByteArray): String {
@@ -310,12 +310,12 @@ internal object UpdateRouteExecutor {
                 checkCancelled()
                 if (retry.failure is CancellationException) throw retry.failure
                 if (retry.failure is InterruptedIOException && retry.failure !is SocketTimeoutException) {
-                    throw CancellationException("更新下载已取消")
+                    throw CancellationException("Đã hủy tải cập nhật")
                 }
                 lastFailure = retry.failure
             }
         }
-        throw lastFailure ?: UpdateInstallException("没有可用的更新下载线路")
+        throw lastFailure ?: UpdateInstallException("Không có tuyến tải cập nhật khả dụng")
     }
 }
 
@@ -330,7 +330,7 @@ internal class UpdateDownloadStallGuard(private val nanoTime: () -> Long = Syste
             progressBytes = totalBytes
             progressAt = now
         } else if (now - progressAt >= 30_000_000_000L) {
-            throw SocketTimeoutException("更新下载停滞，请稍后重试")
+            throw SocketTimeoutException("Tải cập nhật bị đình trệ, vui lòng thử lại sau")
         }
     }
 }

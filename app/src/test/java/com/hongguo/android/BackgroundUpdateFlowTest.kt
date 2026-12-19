@@ -83,7 +83,7 @@ class BackgroundUpdateFlowTest {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = UpdateViewModel(
                 application = TestApplication(),
-                preferences = MemoryPreferences(),
+                preferences = MemoryPreferences().apply { edit().putBoolean("automatic_checks", true).apply() },
                 checkManifest = check,
                 installedVersionCode = installedVersion,
                 deviceSdk = 36,
@@ -119,7 +119,7 @@ class BackgroundUpdateFlowTest {
         assertFalse(model.state.value.visible)
         assertTrue(model.state.value.downloading)
         assertTrue(model.state.value.backgroundDownloading)
-        assertTrue(model.state.value.notice.orEmpty().contains("后台静默下载"))
+        assertTrue(model.state.value.notice.orEmpty().contains("tải ngầm"))
         assertEquals(0.25f, model.state.value.downloadProgress!!, 1e-4f)
         assertEquals(UpdateSource.PROXY_PRIMARY, model.state.value.activeSource)
 
@@ -165,7 +165,7 @@ class BackgroundUpdateFlowTest {
         assertFalse(model.state.value.visible)
         assertTrue(model.state.value.downloading)
         assertTrue(model.state.value.backgroundDownloading)
-        assertTrue(model.state.value.notice.orEmpty().contains("后台静默下载"))
+        assertTrue(model.state.value.notice.orEmpty().contains("tải ngầm"))
 
         // Re-opening checkForUpdates shows the live progress sheet without spawning a duplicate download.
         model.checkForUpdates()
@@ -250,7 +250,7 @@ class BackgroundUpdateFlowTest {
         assertFalse(model.state.value.backgroundDownloading)
         assertFalse(model.state.value.pendingAutoInstall)
         assertNotNull(model.state.value.error)
-        assertTrue(model.state.value.notice.orEmpty().contains("失败"))
+        assertTrue(model.state.value.notice.orEmpty().contains("thất bại"))
 
         model.showUpdateDialog()
         assertTrue(model.state.value.visible)

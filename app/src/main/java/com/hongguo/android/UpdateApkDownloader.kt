@@ -43,7 +43,7 @@ internal class UpdateApkDownloader(
                 } catch (error: IOException) {
                     checkCancelled()
                     if (error is InterruptedIOException && error !is SocketTimeoutException) {
-                        throw CancellationException("更新下载已取消")
+                        throw CancellationException("Đã hủy tải cập nhật")
                     }
                     if (LOCAL_WRITE_FAILURE.containsMatchIn(error.message.orEmpty())) throw error
                     val saved = destination.length()
@@ -96,11 +96,11 @@ internal class UpdateApkDownloader(
                 val status = connection.responseCode
                 checkCancelled()
                 if (status in REDIRECT_STATUSES) {
-                    if (redirects == MAX_REDIRECTS) throw UpdateInstallException("更新下载重定向次数过多，请稍后重试")
+                    if (redirects == MAX_REDIRECTS) throw UpdateInstallException("Chuyển hướng tải cập nhật quá nhiều lần, vui lòng thử lại sau")
                     val location = connection.getHeaderField("Location")
-                        ?: throw UpdateInstallException("更新下载地址暂不可用")
+                        ?: throw UpdateInstallException("Địa chỉ tải cập nhật tạm thời không khả dụng")
                     current = try { UpdateSources.resolveRedirect(current, location) }
-                    catch (_: IllegalArgumentException) { throw UpdateInstallException("更新下载地址无效") }
+                    catch (_: IllegalArgumentException) { throw UpdateInstallException("Địa chỉ tải cập nhật không hợp lệ") }
                     continue
                 }
 
@@ -122,12 +122,12 @@ internal class UpdateApkDownloader(
                     (declared >= 0 && declared != expectedSize - start)
                 ) {
                     if (start > 0) throw UnusableRange()
-                    throw UpdateInstallException("更新包响应与发布信息不一致，请稍后重新检查更新")
+                    throw UpdateInstallException("Phản hồi gói cập nhật không khớp thông tin phát hành, vui lòng kiểm tra lại")
                 }
                 connection.inputStream.use { input ->
                     checkCancelled()
                     if (start > 0 && destination.length() != start) {
-                        throw UpdateInstallException("更新下载缓存已变化，请重试")
+                        throw UpdateInstallException("Bộ nhớ đệm tải cập nhật đã thay đổi, vui lòng thử lại")
                     }
                     FileOutputStream(destination, start > 0).use { output ->
                         var received = start
@@ -142,7 +142,7 @@ internal class UpdateApkDownloader(
                             if (count < 0) break
                             if (count > expectedSize - received) {
                                 output.channel.truncate(start)
-                                throw UpdateInstallException("更新包大小与发布信息不一致，请重新检查更新")
+                                throw UpdateInstallException("Kích thước gói cập nhật không khớp thông tin phát hành, vui lòng kiểm tra lại")
                             }
                             received += count
                             stall.received(received - start)
@@ -154,7 +154,7 @@ internal class UpdateApkDownloader(
                                 lastProgress = now
                             }
                         }
-                        if (received != expectedSize) throw UpdateInstallException("更新包下载不完整，请重试")
+                        if (received != expectedSize) throw UpdateInstallException("Gói cập nhật tải chưa đầy đủ, vui lòng thử lại")
                         output.fd.sync()
                     }
                 }
@@ -164,16 +164,16 @@ internal class UpdateApkDownloader(
                 connection.disconnect()
             }
         }
-        throw UpdateInstallException("更新下载地址暂不可用")
+        throw UpdateInstallException("Địa chỉ tải cập nhật tạm thời không khả dụng")
     }
 
     private fun discard(file: File) {
-        if (file.exists() && !file.delete()) throw UpdateInstallException("无法清理损坏的更新包，请稍后重试")
+        if (file.exists() && !file.delete()) throw UpdateInstallException("Không thể xóa gói cập nhật bị hỏng, vui lòng thử lại sau")
     }
 
-    private fun httpError(status: Int) = UpdateInstallException("更新下载失败，请稍后重试（HTTP $status）")
+    private fun httpError(status: Int) = UpdateInstallException("Tải cập nhật thất bại, vui lòng thử lại sau (HTTP $status)")
 
-    private class UnusableRange : IOException("当前线路暂无法继续下载更新包，请稍后重试")
+    private class UnusableRange : IOException("Tuyến hiện tại tạm không thể tiếp tục tải gói cập nhật, vui lòng thử lại sau")
 
     private companion object {
         const val MAX_REDIRECTS = 5

@@ -13,8 +13,14 @@ android {
         targetSdk = 36
         versionCode = providers.gradleProperty("appVersionCode").orElse("55").get().toInt()
         versionName = providers.gradleProperty("appVersionName").orElse("0.9.1").get()
-        buildConfigField("String", "UPDATE_REPOSITORY", "\"OOIUa/hongguo-android\"")
-        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"https://github.com/OOIUa/hongguo-android/releases/latest/download/update.json\"")
+        val updateRepository = providers.gradleProperty("appUpdateRepository")
+            .orElse("dangtrandang/hongguo-android")
+            .get()
+        val updateManifestUrl = providers.gradleProperty("appUpdateManifestUrl")
+            .orElse("https://github.com/$updateRepository/releases/latest/download/update.json")
+            .get()
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"$updateRepository\"")
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateManifestUrl\"")
         testInstrumentationRunner = "com.hongguo.android.HongguoTestRunner"
     }
     buildTypes {

@@ -105,11 +105,11 @@ internal fun parseUpdateNotes(raw: String): List<ReleaseNoteSection> {
 }
 
 private fun updateSourceShortLabel(source: UpdateSource): String = when (source) {
-    UpdateSource.AUTO -> "自动"
-    UpdateSource.DIRECT -> "直连"
-    UpdateSource.PROXY_PRIMARY -> "加速1"
-    UpdateSource.PROXY_BACKUP -> "加速2"
-    UpdateSource.PROXY_MONLOR -> "加速3"
+    UpdateSource.AUTO -> "Tự động"
+    UpdateSource.DIRECT -> "Trực tiếp"
+    UpdateSource.PROXY_PRIMARY -> "Tăng tốc 1"
+    UpdateSource.PROXY_BACKUP -> "Tăng tốc 2"
+    UpdateSource.PROXY_MONLOR -> "Tăng tốc 3"
 }
 
 /** Installation and download remain owned by the update model, including return from Settings. */
@@ -203,7 +203,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    text = if (update != null) "v${update.versionName}" else "检查更新",
+                                    text = if (update != null) "v${update.versionName}" else "Kiểm tra cập nhật",
                                     color = Ink,
                                     fontSize = 21.sp,
                                     fontWeight = FontWeight.ExtraBold,
@@ -211,7 +211,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                 if (update != null) {
                                     Surface(shape = CircleShape, color = SoftOrange) {
                                         Text(
-                                            text = "新版本",
+                                            text = "Bản mới",
                                             color = AccentInk,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
@@ -221,7 +221,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                 }
                             }
                             Text(
-                                text = "当前 v${BuildConfig.VERSION_NAME} · 红果独立版 Android",
+                                text = "Hiện tại v${BuildConfig.VERSION_NAME} · Hongguo VN Android",
                                 color = Muted,
                                 fontSize = 12.sp,
                             )
@@ -237,7 +237,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                         ) {
                             Icon(
                                 AppIcons.Close,
-                                contentDescription = if (state.downloading) "转入后台下载" else "关闭",
+                                contentDescription = if (state.downloading) "Chuyển sang tải ngầm" else "Đóng",
                                 modifier = Modifier.size(16.dp),
                                 tint = Muted,
                             )
@@ -250,7 +250,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         UpdateMetaPill(
-                            label = "安装包",
+                            label = "Gói cài đặt",
                             value = if (update != null && update.sizeBytes > 0) updateSize(update.sizeBytes) else "—",
                             modifier = Modifier.weight(1f),
                         )
@@ -275,7 +275,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
-                                Text("线路 ▾", color = if (routeActive) AccentInk else Muted, fontSize = 11.sp)
+                                Text("Tuyến ▾", color = if (routeActive) AccentInk else Muted, fontSize = 11.sp)
                                 Text(
                                     text = updateSourceShortLabel(state.source),
                                     color = if (routeActive) AccentInk else Ink,
@@ -287,8 +287,8 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                             }
                         }
                         UpdateMetaPill(
-                            label = "校验",
-                            value = if (state.downloadedFile != null) "通过 ✓" else "SHA-256",
+                            label = "Xác minh",
+                            value = if (state.downloadedFile != null) "Hợp lệ ✓" else "SHA-256",
                             valueColor = if (state.downloadedFile != null) StatusOk else Ink,
                             modifier = Modifier.weight(1f),
                         )
@@ -339,8 +339,8 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                     }
                                 }
                             }
-                            val routeHint = state.activeSource?.let { "当前命中：${it.label}" }
-                                ?: if (state.source == UpdateSource.AUTO) "直连失败时依次尝试加速线路" else "已指定 ${state.source.label}"
+                            val routeHint = state.activeSource?.let { "Đang dùng: ${it.label}" }
+                                ?: if (state.source == UpdateSource.AUTO) "Tự thử các tuyến tăng tốc nếu kết nối trực tiếp thất bại" else "Đã chọn ${state.source.label}"
                             Text(routeHint, color = Muted, fontSize = 11.sp)
                         }
                     }
@@ -369,7 +369,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                 ) {
                                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.5.dp, color = Orange)
                                     Text(
-                                        text = "正在通过${(state.activeSource ?: state.source).label}检查版本…",
+                                        text = "Đang kiểm tra phiên bản qua ${(state.activeSource ?: state.source).label}…",
                                         color = Ink,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
@@ -393,9 +393,9 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                             section.title?.let { heading ->
                                                 val (bg, fg) = when {
-                                                    heading.contains("新增") -> SoftOrange to AccentInk
-                                                    heading.contains("优化") -> StatusBlueSoft to StatusBlue
-                                                    heading.contains("修复") -> StatusOkSoft to StatusOk
+                                                    heading.contains("新增") || heading.contains("Mới", ignoreCase = true) -> SoftOrange to AccentInk
+                                                    heading.contains("优化") || heading.contains("Tối ưu", ignoreCase = true) -> StatusBlueSoft to StatusBlue
+                                                    heading.contains("修复") || heading.contains("Sửa", ignoreCase = true) -> StatusOkSoft to StatusOk
                                                     else -> Cream to Ink
                                                 }
                                                 Surface(shape = RoundedCornerShape(6.dp), color = bg) {
@@ -471,7 +471,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                         tint = StatusWarn,
                                     )
                                     Text(
-                                        text = "需授权「安装未知应用」，允许后返回本页即可自动继续安装。",
+                                        text = "Cần cấp quyền「Cài đặt ứng dụng không rõ nguồn gốc」, quay lại trang này sẽ tự động tiếp tục cài đặt.",
                                         color = StatusWarn,
                                         fontSize = 12.sp,
                                         lineHeight = 19.sp,
@@ -497,7 +497,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                     ) {
                                         Icon(AppIcons.ErrorOutline, null, Modifier.size(16.dp), tint = StatusWarn)
                                         Text(
-                                            text = state.status.ifBlank { "当前线路暂时无法完成更新" },
+                                            text = state.status.ifBlank { "Tuyến hiện tại tạm không thể hoàn tất cập nhật" },
                                             color = StatusWarn,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -518,7 +518,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                                 },
                                         ) {
                                             Text(
-                                                text = "改用${fallbackSource.label}重试",
+                                                text = "Thử lại bằng ${fallbackSource.label}",
                                                 color = Color.White,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold,
@@ -526,7 +526,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                             )
                                         }
                                         Text(
-                                            text = if (showErrorDetails) "收起详情" else "查看详情",
+                                            text = if (showErrorDetails) "Ẩn chi tiết" else "Xem chi tiết",
                                             color = StatusWarn,
                                             fontSize = 12.sp,
                                             modifier = Modifier
@@ -585,7 +585,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                                 " · ${updateSize(done)}/${updateSize(update.sizeBytes)}"
                                             } else ""
                                             Text(
-                                                text = "下载中 $pct%$sizeNote",
+                                                text = "Đang tải $pct%$sizeNote",
                                                 color = if (rawProgress > 0.45f) OnOrange else AccentInk,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -598,7 +598,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                                 trackColor = SoftOrange,
                                             )
                                             Text(
-                                                text = "正在下载更新…",
+                                                text = "Đang tải bản cập nhật…",
                                                 color = AccentInk,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -614,18 +614,18 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                             .clickable(onClick = model::cancelDownload),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Icon(AppIcons.Close, contentDescription = "取消下载", modifier = Modifier.size(18.dp), tint = Ink)
+                                        Icon(AppIcons.Close, contentDescription = "Hủy tải xuống", modifier = Modifier.size(18.dp), tint = Ink)
                                     }
                                 }
                                 UpdatePrimaryPillButton(
-                                    label = "后台静默下载",
+                                    label = "Tải ngầm",
                                     containerColor = Cream,
                                     contentColor = Ink,
                                     tag = "update_background",
                                     onClick = model::minimizeToBackground,
                                 )
                                 Text(
-                                    text = "当前命中：${(state.activeSource ?: state.source).label} · 完成后自动校验并安装",
+                                    text = "Đang dùng: ${(state.activeSource ?: state.source).label} · Tự xác minh và cài đặt khi hoàn tất",
                                     color = Muted,
                                     fontSize = 11.sp,
                                     textAlign = TextAlign.Center,
@@ -635,7 +635,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
 
                             state.checking -> {
                                 UpdatePrimaryPillButton(
-                                    label = "后台继续检查",
+                                    label = "Tiếp tục kiểm tra ngầm",
                                     containerColor = Cream,
                                     contentColor = Ink,
                                     tag = "update_cancel",
@@ -645,7 +645,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
 
                             state.installPermissionRequired -> {
                                 UpdatePrimaryPillButton(
-                                    label = "去授权并继续安装",
+                                    label = "Cấp quyền và tiếp tục cài đặt",
                                     containerColor = Orange,
                                     contentColor = OnOrange,
                                     tag = "update_permission",
@@ -655,7 +655,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
 
                             state.downloadedFile != null -> {
                                 UpdatePrimaryPillButton(
-                                    label = "校验通过 · 立即安装",
+                                    label = "Đã xác minh · Cài đặt ngay",
                                     containerColor = StatusOk,
                                     contentColor = Color.White,
                                     tag = "update_install",
@@ -666,7 +666,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
 
                             state.error != null -> {
                                 UpdatePrimaryPillButton(
-                                    label = if (update != null) "重新下载" else "重试",
+                                    label = if (update != null) "Tải lại" else "Thử lại",
                                     containerColor = Orange,
                                     contentColor = OnOrange,
                                     tag = "update_retry",
@@ -674,7 +674,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
                                 )
                                 if (update != null) {
                                     UpdatePrimaryPillButton(
-                                        label = "后台静默重试",
+                                        label = "Thử tải ngầm lại",
                                         containerColor = Cream,
                                         contentColor = Ink,
                                         tag = "update_download_background",
@@ -685,14 +685,14 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
 
                             update != null -> {
                                 UpdatePrimaryPillButton(
-                                    label = "立即下载更新",
+                                    label = "Tải bản cập nhật ngay",
                                     containerColor = Orange,
                                     contentColor = OnOrange,
                                     tag = "update_download",
                                     onClick = model::downloadUpdate,
                                 )
                                 UpdatePrimaryPillButton(
-                                    label = "后台静默下载",
+                                    label = "Tải ngầm",
                                     containerColor = Cream,
                                     contentColor = Ink,
                                     tag = "update_download_background",
@@ -702,7 +702,7 @@ internal fun UpdateDialogs(state: UpdateUiState, model: UpdateViewModel, activit
 
                             else -> {
                                 UpdatePrimaryPillButton(
-                                    label = "关闭",
+                                    label = "Đóng",
                                     containerColor = Cream,
                                     contentColor = Ink,
                                     tag = "update_cancel",
