@@ -316,4 +316,42 @@ class ScreenTranslateCoreTest {
         assertEquals(mapOf("动作" to "Hành động"), parsed)
         assertTrue(ScreenTranslationManager.parseBatchResponse("not json", listOf("动作")).isEmpty())
     }
+
+    @Test fun bubbleDockMathSnapsClampsAndComputesDockedAndExpandedPositions() {
+        val hostW = 1600f
+        val hostH = 2560f
+        val bubblePx = 102f
+        val marginPx = 25.5f
+        val tabW = 51f
+
+        assertEquals(BubbleSide.LEFT, BubbleDockMath.snapSide(centerX = 799f, hostWidth = hostW))
+        assertEquals(BubbleSide.RIGHT, BubbleDockMath.snapSide(centerX = 800f, hostWidth = hostW))
+        assertEquals(BubbleSide.RIGHT, BubbleDockMath.snapSide(centerX = 1500f, hostWidth = hostW))
+
+        assertEquals(marginPx, BubbleDockMath.clampY(-50f, hostH, bubblePx, marginPx), 0.01f)
+        assertEquals(hostH - bubblePx - marginPx, BubbleDockMath.clampY(3000f, hostH, bubblePx, marginPx), 0.01f)
+        assertEquals(900f, BubbleDockMath.clampY(900f, hostH, bubblePx, marginPx), 0.01f)
+
+        assertEquals(marginPx, BubbleDockMath.expandedX(BubbleSide.LEFT, hostW, bubblePx, marginPx), 0.01f)
+        assertEquals(hostW - bubblePx - marginPx, BubbleDockMath.expandedX(BubbleSide.RIGHT, hostW, bubblePx, marginPx), 0.01f)
+
+        assertEquals(0f, BubbleDockMath.dockedX(BubbleSide.LEFT, hostW, tabW), 0.01f)
+        assertEquals(hostW - tabW, BubbleDockMath.dockedX(BubbleSide.RIGHT, hostW, tabW), 0.01f)
+
+        assertEquals(
+            BubbleDockMath.MIN_Y_FRACTION,
+            BubbleDockMath.yFraction(0f, hostH),
+            0.001f,
+        )
+        assertEquals(
+            BubbleDockMath.MAX_Y_FRACTION,
+            BubbleDockMath.yFraction(hostH, hostH),
+            0.001f,
+        )
+        assertEquals(
+            hostH * 0.68f,
+            BubbleDockMath.yFromFraction(0.68f, hostH, bubblePx, marginPx),
+            0.1f,
+        )
+    }
 }
